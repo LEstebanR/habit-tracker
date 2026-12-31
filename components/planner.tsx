@@ -493,10 +493,10 @@ export function Planner({
       </main>
 
       <footer className="border-rule sticky top-[100vh] mt-20 border-t py-4">
-        <div className="gap-x-8 sm:flex sm:items-center">
+        <div>
           <nav
             aria-label={t('Pie de página', 'Footer')}
-            className="flex flex-wrap gap-x-8"
+            className="flex flex-wrap justify-center gap-x-8"
           >
             <Link
               href={localize('/instalar', lang)}
