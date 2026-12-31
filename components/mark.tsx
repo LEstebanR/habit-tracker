@@ -1,7 +1,7 @@
 import type { Day } from '@/lib/dates'
 
 // Cuatro equis trazadas distinto para que la hoja no parezca sellada.
-const STROKES = [
+export const STROKES = [
   ['M5 5.500C9 9 15 15.500 19.500 19', 'M19 4.500C14.500 9.500 9 15 5 20'],
   [
     'M4.500 6.500C10 10 14.500 14 19 19.500',
@@ -13,6 +13,9 @@ const STROKES = [
   ],
   ['M5 5C10.500 9 15.500 14.500 19 20', 'M18 4C15 10 10 15.500 5 19'],
 ]
+
+export const strokeFor = (day: Day) =>
+  (Number(day.slice(8)) * 7 + Number(day.slice(5, 7))) % STROKES.length
 
 export function Mark({
   day,
@@ -26,8 +29,7 @@ export function Mark({
   delay?: number
   className?: string
 }) {
-  const [down, up] =
-    STROKES[(Number(day.slice(8)) * 7 + Number(day.slice(5, 7))) % 4]
+  const [down, up] = STROKES[strokeFor(day)]
   return (
     <svg
       viewBox="0 0 24 24"

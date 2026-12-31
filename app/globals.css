@@ -3,44 +3,40 @@
 /* Fuente de verdad: DESIGN.md */
 :root {
   color-scheme: light dark;
-
-  --paper: oklch(0.972 0.004 230);
-  --sheet: oklch(0.995 0.001 230);
-  --ink: oklch(0.26 0.05 252);
-  --ink-soft: oklch(0.48 0.035 250);
-  --rule: oklch(0.885 0.014 235);
-  --rule-strong: oklch(0.68 0.035 240);
-  --shade: oklch(0.955 0.008 235);
-  --highlight: oklch(0.93 0.19 113);
-  --on-highlight: oklch(0.26 0.05 252);
-  --error: oklch(0.5 0.18 27);
-
-  --level-0: oklch(0.935 0.009 235);
-  --level-1: oklch(0.82 0.045 240);
-  --level-2: oklch(0.65 0.075 244);
-  --level-3: oklch(0.46 0.08 248);
-  --level-4: oklch(0.26 0.05 252);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --paper: oklch(0.185 0.018 250);
-    --sheet: oklch(0.225 0.02 250);
-    --ink: oklch(0.93 0.012 230);
-    --ink-soft: oklch(0.73 0.025 238);
-    --rule: oklch(0.32 0.022 248);
-    --rule-strong: oklch(0.52 0.03 245);
-    --shade: oklch(0.255 0.021 250);
-    --highlight: oklch(0.87 0.17 113);
-    --on-highlight: oklch(0.22 0.04 252);
-    --error: oklch(0.76 0.13 25);
+/* Los tokens se declaran también en las zonas de modo fijo de la portada para
+   que light-dark() se resuelva con el color-scheme de cada una. */
+:root,
+.theme-light,
+.theme-ink {
+  --paper: light-dark(oklch(0.972 0.004 230), oklch(0.185 0.018 250));
+  --sheet: light-dark(oklch(0.995 0.001 230), oklch(0.225 0.02 250));
+  --ink: light-dark(oklch(0.26 0.05 252), oklch(0.93 0.012 230));
+  --ink-soft: light-dark(oklch(0.48 0.035 250), oklch(0.73 0.025 238));
+  --rule: light-dark(oklch(0.885 0.014 235), oklch(0.32 0.022 248));
+  --rule-strong: light-dark(oklch(0.68 0.035 240), oklch(0.52 0.03 245));
+  --shade: light-dark(oklch(0.955 0.008 235), oklch(0.255 0.021 250));
+  --highlight: light-dark(oklch(0.93 0.19 113), oklch(0.87 0.17 113));
+  --on-highlight: light-dark(oklch(0.26 0.05 252), oklch(0.22 0.04 252));
+  --error: light-dark(oklch(0.5 0.18 27), oklch(0.76 0.13 25));
+  --level-0: light-dark(oklch(0.935 0.009 235), oklch(0.285 0.02 250));
+  --level-1: light-dark(oklch(0.82 0.045 240), oklch(0.41 0.04 245));
+  --level-2: light-dark(oklch(0.65 0.075 244), oklch(0.57 0.05 240));
+  --level-3: light-dark(oklch(0.46 0.08 248), oklch(0.75 0.04 235));
+  --level-4: light-dark(oklch(0.26 0.05 252), oklch(0.94 0.012 230));
+  /* Franja de tinta de la portada: se separa del fondo en ambos modos. */
+  --band: light-dark(oklch(0.22 0.045 252), oklch(0.245 0.035 252));
+}
 
-    --level-0: oklch(0.285 0.02 250);
-    --level-1: oklch(0.41 0.04 245);
-    --level-2: oklch(0.57 0.05 240);
-    --level-3: oklch(0.75 0.04 235);
-    --level-4: oklch(0.94 0.012 230);
-  }
+.theme-light {
+  color-scheme: light;
+  color: var(--ink);
+}
+
+.theme-ink {
+  color-scheme: dark;
+  color: var(--ink);
 }
 
 @theme inline {
@@ -55,6 +51,7 @@
   --color-shade: var(--shade);
   --color-highlight: var(--highlight);
   --color-on-highlight: var(--on-highlight);
+  --color-band: var(--band);
   --color-error: var(--error);
   --breakpoint-sheet: 70rem;
   --ease-pen: cubic-bezier(0.22, 0.8, 0.3, 1);
@@ -104,76 +101,177 @@
   @apply border-rule-strong bg-sheet text-ink min-h-11 w-full rounded-[3px] border px-3 text-base;
 }
 
-/* Trazo de resaltador: más bajo que la caja del texto, no pisa otra línea. */
-.highlighter {
-  position: relative;
-  isolation: isolate;
-  display: inline-block;
-}
-
-.highlighter::before {
-  content: '';
-  position: absolute;
-  inset: 9% 0 -3%;
-  z-index: -1;
-  background: var(--highlight);
-  clip-path: polygon(0.6% 4%, 99.2% 0, 100% 95%, 0 100%);
-  transform-origin: left;
-}
-
 .pen path {
   stroke: currentColor;
   stroke-linecap: round;
   fill: none;
 }
 
-/* Cuadro del año: la casilla vacía queda debajo y la tinta entra encima. */
-.year-cell {
-  position: relative;
-  background: var(--level-0);
-}
-
-.year-cell::after {
-  content: '';
+/* Portada
+   Papel sobre una mesa de resaltador: sombras de tinta, perspectiva real. */
+.flood {
   position: absolute;
   inset: 0;
-  border-radius: inherit;
-  background: var(--fill);
+  z-index: -1;
+  display: grid;
 }
 
-.grow-line {
-  transform-origin: left;
+.flood span {
+  margin-block: -1px;
+  background: var(--highlight);
+}
+
+.hero-title {
+  font-size: min(38.5vw, 13rem);
+  line-height: 0.86;
+  letter-spacing: -0.015em;
+}
+
+.closing-title {
+  font-size: min(24.5vw, 27rem);
+  line-height: 0.86;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+}
+
+@utility page-shadow {
+  box-shadow:
+    0 1px 0 oklch(0.26 0.05 252 / 0.25),
+    0 10px 18px -8px oklch(0.26 0.05 252 / 0.35),
+    0 50px 70px -30px oklch(0.26 0.05 252 / 0.55);
+}
+
+.desk {
+  position: relative;
+  margin-top: 3.5rem;
+  padding-bottom: 5rem;
+  perspective: 1500px;
+  perspective-origin: 50% -10%;
+}
+
+.page,
+.page-1 {
+  transform-style: preserve-3d;
+  transform: rotateX(calc((var(--tilt, 0) + var(--py, 0) * -2) * 1deg))
+    rotateY(calc(var(--px, 0) * 2.5deg)) rotateZ(var(--turn, 0deg))
+    translate3d(var(--dx, 0), var(--dy, 0), 0);
+}
+
+.page {
+  @apply bg-sheet page-shadow font-display text-ink-soft absolute inset-x-0 top-0 bottom-20 p-4 text-4xl leading-none font-bold;
+}
+
+.page::first-letter {
+  text-transform: uppercase;
+}
+
+.page-1 {
+  position: relative;
+  --turn: -0.8deg;
+}
+
+.page-2 {
+  --turn: 2.2deg;
+  --dy: -1.5rem;
+  filter: brightness(0.97);
+}
+
+.page-3 {
+  --turn: -3.4deg;
+  --dy: -1.9rem;
+  filter: brightness(0.93);
+}
+
+.phone-stage {
+  perspective: 1300px;
+}
+
+.phone {
+  @apply border-ink page-shadow mx-auto h-[42rem] w-[21.5rem] max-w-full rounded-[2.75rem] border-[10px];
+  background: var(--ink);
+  transform: rotateY(calc((0.5 - var(--s, 0.5)) * -46deg + var(--px, 0) * 5deg))
+    rotateX(calc((0.5 - var(--s, 0.5)) * 18deg))
+    rotateZ(calc((0.5 - var(--s, 0.5)) * -7deg - 2deg));
+}
+
+.story-step {
+  opacity: 0;
+  transform: translateY(2.5rem);
+  transition:
+    opacity 220ms,
+    transform 420ms var(--ease-pen);
+}
+
+.story-step.is-past {
+  transform: translateY(-2.5rem);
+}
+
+.story-step.is-on {
+  opacity: 1;
+  transform: none;
+  transition-delay: 90ms;
+}
+
+@media (width >= 70rem) {
+  .hero-title {
+    font-size: min(25.6vw, 44dvh, 27rem);
+    line-height: 0.9;
+    white-space: nowrap;
+  }
+
+  .desk {
+    --tilt: calc(26 - var(--s, 0.4) * 26);
+    margin-top: 4.25rem;
+    margin-inline: auto;
+    max-width: 82rem;
+  }
+
+  .page {
+    @apply px-7 py-6;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .story-step {
+    transition: none;
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .highlighter-draw::before {
-    animation: sweep 420ms 150ms var(--ease-pen) backwards;
+  .flood span {
+    transform-origin: left;
+    animation: sweep 460ms calc(var(--i) * 95ms) var(--ease-pen) backwards;
+  }
+
+  .flood span:nth-child(even) {
+    transform-origin: right;
+  }
+
+  .desk > * {
+    animation: land 720ms calc(420ms + var(--i, 0) * 110ms) var(--ease-pen)
+      backwards;
+  }
+
+  .desk > .page-2 {
+    --i: 1;
+  }
+
+  .desk > .page-1 {
+    --i: 2;
+  }
+
+  .count {
+    animation: rise 260ms var(--ease-pen);
   }
 
   /* Secuencias de la portada: ver components/in-view.tsx */
-  [data-view='wait'] :is(.pen, .grow-line) {
-    opacity: 0;
-  }
-
-  [data-view='wait'] .year-cell::after {
-    opacity: 0;
-  }
-
   [data-view='play'] .pen path {
     stroke-dasharray: 1;
-    animation: draw 110ms var(--d) var(--ease-pen) backwards;
+    animation: draw 110ms calc(1100ms + var(--d)) var(--ease-pen) backwards;
   }
 
   [data-view='play'] .pen path + path {
-    animation-delay: calc(var(--d) + 80ms);
-  }
-
-  [data-view='play'] .year-cell::after {
-    animation: ink 260ms var(--d) var(--ease-pen) backwards;
-  }
-
-  [data-view='play'] .grow-line {
-    animation: sweep 260ms var(--d) var(--ease-pen) backwards;
+    animation-delay: calc(1180ms + var(--d));
   }
 
   /* La marca que pone la persona no espera turno. */
@@ -204,10 +302,17 @@
   }
 }
 
-@keyframes ink {
+@keyframes land {
   from {
     opacity: 0;
-    transform: scale(0.6);
+    transform: translateY(22rem) rotateX(50deg) rotateZ(5deg);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.12em);
   }
 }
 

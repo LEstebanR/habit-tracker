@@ -5,7 +5,6 @@
 - **Artefacto:** aplicación personal de uso diario, en celular y escritorio.
 - **Nombre:** Hoy también. «Hoy» va siempre con resaltador en la portada.
 - **Acción principal:** marcar hoy.
-- **Portada:** la hoja real, con la columna de hoy vacía para que la persona la marque.
 - **Adjetivos:** sobria, directa, de papel, constante.
 - **Rechaza:** tarjetas con ícono, XP, llamas, insignias y saludos.
 
@@ -13,7 +12,7 @@
 
 Una planilla impresa que se llena a mano: hábitos en filas, días en columnas, equis de tinta. La hoja es la interfaz; no hay tablero alrededor.
 
-**Gesto propio:** la columna de hoy pasada con resaltador. El amarillo significa «hoy» y no se usa para nada más, salvo el nombre en la portada y el ícono.
+**Gesto propio:** la columna de hoy pasada con resaltador. En la app, el amarillo significa «hoy» y no se usa para nada más.
 
 ## Tipografía
 
@@ -38,7 +37,7 @@ Tokens OKLCH en `app/globals.css`, con modo oscuro propio según el sistema.
 ## Forma y espacio
 
 - Radio de 3 px en controles y 2 px en el gráfico. La hoja no tiene radio.
-- Sin sombras. La estructura la dan las líneas.
+- En la app, sin sombras: la estructura la dan las líneas. En la portada las hojas y el teléfono sí proyectan sombra (`page-shadow`).
 - La hoja abre y cierra con una línea de 2 px. Cada lunes lleva línea fuerte.
 
 ## Disposición
@@ -51,10 +50,21 @@ Tokens OKLCH en `app/globals.css`, con modo oscuro propio según el sistema.
 
 - Marcar es inmediato. Si falla el guardado, se revierte y se avisa.
 - En la app, la única animación es el trazo de la equis (190 ms).
-- En la portada todo movimiento es escribir sobre papel, una sola vez: el resaltador pasa sobre «Hoy», la hoja se llena día por día, el año se entinta semana por semana y se subraya cada semana cumplida. Nada flota, rebota ni se repite.
 - Con `prefers-reduced-motion` todo aparece ya dibujado.
 - Días futuros: casilla vacía, sin botón.
 - Eliminar pide confirmación y dice cuántas marcas se pierden.
+
+## Portada
+
+Papel sobre una mesa de resaltador. Misma tinta, papel y amarillo que la app, pero con escala y profundidad.
+
+1. **Inicio:** el marcador inunda la pantalla a pasadas, las hojas caen y la de este mes se llena sola. Se inclinan con el puntero y el scroll. La columna de hoy queda vacía para que la persona la marque.
+2. **De un día a un año:** el scroll aleja la cámara de una sola equis a su mes, a los doce meses y al gráfico, donde cada día vuela a su cuadro. Un solo canvas (`zoom-story.tsx`).
+3. **Frecuencia:** franja de tinta con una meta que se puede cambiar; la racha se calcula con la lógica real.
+4. **Celular:** la vista semanal de verdad dentro de un marco.
+5. **Cierre:** vuelve el resaltador.
+
+Reglas: lo que se muestra es siempre el producto, no una ilustración. Los títulos grandes son de pocas palabras. Las zonas de modo fijo usan `theme-light` o `theme-ink`. Con `prefers-reduced-motion` no hay recorrido: se muestra el año ya armado.
 
 ## Accesibilidad
 

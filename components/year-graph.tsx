@@ -76,19 +76,16 @@ export function YearGraph({
               key={d.day}
               data-day={d.day}
               data-today={d.day === today ? '' : undefined}
-              className={`year-cell aspect-square rounded-[2px] ${
+              className={`aspect-square rounded-[2px] ${
                 d.day === today
                   ? 'outline-highlight outline-2 -outline-offset-1'
                   : ''
               } ${d.day > today ? 'opacity-45' : ''}`}
-              style={
-                {
-                  gridColumn: d.column + 1,
-                  gridRow: d.row + 2,
-                  '--fill': `var(--level-${d.level})`,
-                  '--d': `${d.column * 24 + d.row * 14}ms`,
-                } as React.CSSProperties
-              }
+              style={{
+                gridColumn: d.column + 1,
+                gridRow: d.row + 2,
+                background: `var(--level-${d.level})`,
+              }}
             />
           ))}
         </div>

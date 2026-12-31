@@ -25,7 +25,7 @@ export function GoogleButton() {
       >
         {state === 'busy' ? 'Abriendo Google…' : 'Entrar con Google'}
       </button>
-      <p role="status" className="text-error mt-2 max-w-72 text-sm">
+      <p role="status" className="text-error mt-2 max-w-72 text-sm empty:mt-0">
         {state === 'failed' &&
           'No se pudo conectar con Google. Inténtalo otra vez en un momento.'}
       </p>

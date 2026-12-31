@@ -1,0 +1,392 @@
+'use client'
+
+import { useEffect, useRef, useState } from 'react'
+
+import {
+  MONTHS,
+  parts,
+  startOfWeek,
+  diffDays,
+  weekday,
+  makeDay,
+} from '@/lib/dates'
+import type { GraphDay } from '@/lib/habits'
+
+import { STROKES, strokeFor } from './mark'
+
+const STEPS = [
+  { title: 'Un día', text: 'Una equis. No hay nada más que llenar.' },
+  { title: 'Un mes', text: 'Ya se ve el ritmo. También los huecos.' },
+  { title: 'Doce meses', text: 'Cada equis sigue donde la pusiste.' },
+  {
+    title: 'Un año',
+    text: 'Cada cuadro es un día. Mientras más intenso, más hábitos cumpliste.',
+  },
+]
+
+const MONTH_W = 8.8
+const MONTH_H = 8.8
+
+type Camera = { x: number; y: number; size: number }
+
+const clamp = (n: number) => Math.min(1, Math.max(0, n))
+const span = (n: number, from: number, to: number) =>
+  clamp((n - from) / (to - from))
+const smooth = (n: number) => n * n * (3 - 2 * n)
+const mix = (a: number, b: number, t: number) => a + (b - a) * t
+
+/** Zoom con punto fijo: la escala cambia parejo y el encuadre no se desvía. */
+function zoom(a: Camera, b: Camera, t: number): Camera {
+  const size = Math.exp(mix(Math.log(a.size), Math.log(b.size), t))
+  const k = (1 / size - 1 / b.size) / (1 / a.size - 1 / b.size)
+  return { x: mix(b.x, a.x, k), y: mix(b.y, a.y, k), size }
+}
+
+/**
+ * El scroll aleja la cámara: una equis, su mes, los doce meses, y al final cada
+ * día vuela a su lugar en el gráfico del año.
+ */
+export function ZoomStory({ days }: { days: GraphDay[] }) {
+  const section = useRef<HTMLElement>(null)
+  const canvas = useRef<HTMLCanvasElement>(null)
+  const [step, setStep] = useState(0)
+
+  useEffect(() => {
+    const root = section.current
+    const board = canvas.current
+    const ctx = board?.getContext('2d')
+    if (!root || !board || !ctx) return
+
+    const still = matchMedia('(prefers-reduced-motion: reduce)')
+    const dark = matchMedia('(prefers-color-scheme: dark)')
+    const paths = STROKES.map((pair) => pair.map((d) => new Path2D(d)))
+    let width = 0
+    let height = 0
+    let colors: Record<string, string> = {}
+    let font = ''
+    let frame = 0
+    let shown = -1
+
+    // El canvas no entiende var(): se resuelve cada token con su propio color.
+    const readColors = () => {
+      const read = (name: string) => {
+        board.style.color = `var(--${name})`
+        return getComputedStyle(board).color
+      }
+      colors = Object.fromEntries(
+        ['sheet', 'rule', 'ink-soft', 'highlight', 'on-highlight'].map((n) => [
+          n,
+          read(n),
+        ])
+      )
+      for (let i = 0; i < 5; i++) colors[i] = read(`level-${i}`)
+      font = getComputedStyle(root.querySelector('h2')!).fontFamily
+    }
+
+    const measure = () => {
+      width = board.clientWidth
+      height = board.clientHeight
+      const ratio = Math.min(devicePixelRatio, 2)
+      board.width = width * ratio
+      board.height = height * ratio
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0)
+    }
+
+    /** -1 a 0 mientras la sección entra; 0 a 1 mientras está fija. */
+    const progress = () => {
+      if (still.matches) return 1
+      const { top, height: tall } = root.getBoundingClientRect()
+      return top > 0
+        ? -Math.min(1, top / height)
+        : clamp(-top / (tall - height))
+    }
+
+    const cross = (
+      day: string,
+      x: number,
+      y: number,
+      size: number,
+      drawn: number,
+      alpha: number
+    ) => {
+      const pair = paths[strokeFor(day)]
+      ctx.save()
+      ctx.globalAlpha = alpha
+      ctx.translate(x, y)
+      ctx.scale(size / 24, size / 24)
+      ctx.lineCap = 'round'
+      pair.forEach((path, i) => {
+        const part = span(drawn, i * 0.5, i * 0.5 + 0.5)
+        if (!part) return
+        ctx.lineWidth = i ? 2.6 : 3
+        ctx.setLineDash(part < 1 ? [part * 21, 60] : [])
+        ctx.stroke(path)
+      })
+      ctx.restore()
+    }
+
+    const draw = (p: number) => {
+      const wide = width >= 900
+      const columns = wide ? 4 : 3
+      const rows = 12 / columns
+      const area = wide
+        ? { x: width * 0.38, y: 72, w: width * 0.58, h: height - 112 }
+        : { x: 20, y: height * 0.36, w: width - 40, h: height * 0.6 }
+
+      const place = (d: GraphDay) => {
+        const { year, month } = parts(d.day)
+        const first = startOfWeek(makeDay(year, month, 1))
+        return {
+          month,
+          x: (month % columns) * MONTH_W + weekday(d.day),
+          y:
+            Math.floor(month / columns) * MONTH_H +
+            1.3 +
+            Math.floor(diffDays(d.day, first) / 7),
+        }
+      }
+
+      // Un mes del centro, para que al alejarse queden vecinos a los lados.
+      const center = wide ? 5 : 4
+      const focusIndex = days.findIndex(
+        (d) =>
+          parts(d.day).month === center && parts(d.day).date > 9 && d.level > 3
+      )
+      const focus = days[focusIndex]
+      const at = place(focus)
+
+      const close: Camera = {
+        x: at.x + 0.5,
+        y: at.y + 0.5,
+        size: Math.min(area.w, area.h) * 0.86,
+      }
+      const month: Camera = {
+        x: (center % columns) * MONTH_W + 3.5,
+        y: Math.floor(center / columns) * MONTH_H + 3.6,
+        size: Math.min(area.w / 9, area.h / 9),
+      }
+      const all: Camera = {
+        x: (columns * MONTH_W - 1.8) / 2,
+        y: (rows * MONTH_H - 1.5) / 2,
+        size: Math.min(
+          area.w / (columns * MONTH_W - 0.6),
+          area.h / (rows * MONTH_H - 0.4)
+        ),
+      }
+
+      const toMonth = smooth(span(p, 0.08, 0.32))
+      const toAll = smooth(span(p, 0.42, 0.62))
+      const toGraph = span(p, 0.68, 0.94)
+      const camera = toAll
+        ? zoom(month, all, toAll)
+        : zoom(close, month, toMonth)
+      const { size } = camera
+      const originX = area.x + area.w / 2 - camera.x * size
+      const originY = area.y + area.h / 2 - camera.y * size
+
+      // Gráfico final, a todo el ancho del contenido.
+      const margin = wide ? Math.max(32, (width - 1280) / 2) : 16
+      // En el celular el año va en dos semestres para que los cuadros respiren.
+      const across = wide ? 53 : 27
+      const pitch = (width - margin * 2) / across
+      const box = pitch * (wide ? 0.86 : 0.82)
+      const graphY = wide ? height * 0.54 : height * 0.42
+      const spot = (column: number, row: number) => ({
+        x: margin + (column % across) * pitch,
+        y:
+          graphY + Math.floor(column / across) * (7 * pitch + 44) + row * pitch,
+      })
+
+      ctx.clearRect(0, 0, width, height)
+
+      // Papel de cada mes
+      // Los meses vecinos entran al alejarse, para no cruzarse con el texto.
+      const others = span(toAll, 0.05, 0.6)
+      if (toGraph < 1) {
+        for (let m = 0; m < 12; m++) {
+          const left = clamp(1 - (toGraph * 1.3 - (m / 12) * 0.9) * 5)
+          const paper = left * (m === center ? 1 : others)
+          if (!paper) continue
+          const x = originX + (m % columns) * MONTH_W * size
+          const y = originY + Math.floor(m / columns) * MONTH_H * size
+          const pad = 0.45 * size
+          const w = 7 * size + pad * 2
+          const h = 7.3 * size + pad * 2
+          if (x > width || y > height || x + w < 0 || y + h < 0) continue
+          ctx.save()
+          ctx.globalAlpha = paper
+          ctx.shadowColor = 'rgb(10 25 50 / 0.2)'
+          ctx.shadowBlur = Math.min(40, size)
+          ctx.shadowOffsetY = Math.min(18, size * 0.4)
+          ctx.fillStyle = colors.sheet
+          ctx.fillRect(x - pad, y - pad, w, h)
+          ctx.restore()
+          ctx.save()
+          ctx.globalAlpha = paper
+          ctx.fillStyle = colors['ink-soft']
+          ctx.font = `700 ${size * 1.05}px ${font}`
+          ctx.textBaseline = 'alphabetic'
+          const name = MONTHS[m]
+          ctx.fillText(
+            name[0].toUpperCase() + name.slice(1),
+            x,
+            y + 0.82 * size
+          )
+          ctx.restore()
+        }
+      }
+
+      days.forEach((d, i) => {
+        const cell = place(d)
+        // Salen en fila, del primer día al último.
+        const t = smooth(clamp(toGraph * 4.5 - (i / days.length) * 3.5))
+        const lift = Math.sin(t * Math.PI) * -height * 0.09
+        const end = spot(d.column, d.row)
+        const x = mix(originX + cell.x * size, end.x, t)
+        const y = mix(originY + cell.y * size, end.y, t) + lift
+        const s = mix(size, box, t)
+        if (x > width || y > height || x + s < 0 || y + s < 0) return
+        const shownCell = cell.month === center ? 1 : others
+
+        if (t < 1) {
+          ctx.globalAlpha = (1 - t) * shownCell
+          if (i === focusIndex) {
+            ctx.fillStyle = colors.highlight
+            ctx.fillRect(x, y, s, s)
+          }
+          ctx.strokeStyle = colors.rule
+          ctx.lineWidth = 1
+          ctx.strokeRect(x, y, s, s)
+        }
+        if (t > 0) {
+          ctx.globalAlpha = t
+          ctx.fillStyle = colors[d.level]
+          ctx.beginPath()
+          ctx.roundRect(x, y, s, s, Math.min(2, s / 5))
+          ctx.fill()
+        }
+        if (d.level && t < 1) {
+          // Las equis aparecen desde la primera hacia afuera.
+          const far = Math.abs(i - focusIndex)
+          const drawn =
+            i === focusIndex
+              ? span(p, -0.45, -0.02)
+              : cell.month === center
+                ? clamp(toMonth * 2.2 - far / 22)
+                : clamp(toAll * 2.4 - far / 190)
+          if (drawn > 0) {
+            ctx.strokeStyle =
+              colors[i === focusIndex ? 'on-highlight' : d.level]
+            const inset = s * 0.1
+            cross(
+              d.day,
+              x + inset,
+              y + inset,
+              s - inset * 2,
+              drawn,
+              (1 - t) * shownCell
+            )
+          }
+        }
+      })
+      ctx.globalAlpha = 1
+
+      // De cerca, la hoja se desvanece bajo el título.
+      const wash = 1 - span(toMonth, 0.8, 1)
+      if (wash > 0) {
+        const edge = wide
+          ? ctx.createLinearGradient(area.x * 0.72, 0, area.x + 60, 0)
+          : ctx.createLinearGradient(0, area.y * 0.8, 0, area.y + 30)
+        edge.addColorStop(0, `rgb(0 0 0 / ${wash})`)
+        edge.addColorStop(1, 'rgb(0 0 0 / 0)')
+        ctx.save()
+        ctx.globalCompositeOperation = 'destination-out'
+        ctx.fillStyle = edge
+        ctx.fillRect(0, 0, width, height)
+        ctx.restore()
+      }
+
+      const labels = span(p, 0.93, 0.99)
+      if (labels) {
+        ctx.save()
+        ctx.globalAlpha = labels
+        ctx.fillStyle = colors['ink-soft']
+        ctx.font = `${wide ? 14 : 12}px ${getComputedStyle(document.body).fontFamily}`
+        for (let m = 0; m < 12; m++) {
+          const first = days.find((d) => parts(d.day).month === m)!
+          const column = first.column + (first.row ? 1 : 0)
+          const { x, y } = spot(column, 0)
+          ctx.fillText(MONTHS[m].slice(0, 3), x, y - 10)
+        }
+        ctx.restore()
+      }
+
+      setStep(p < 0.17 ? 0 : p < 0.5 ? 1 : p < 0.8 ? 2 : 3)
+    }
+
+    const tick = () => {
+      const goal = progress()
+      const gap = goal - shown
+      const settled = Math.abs(gap) < 0.0004 || still.matches
+      shown = settled ? goal : shown + gap * 0.16
+      draw(shown)
+      frame = settled ? 0 : requestAnimationFrame(tick)
+    }
+    const wake = () => {
+      if (!frame) frame = requestAnimationFrame(tick)
+    }
+    const reset = () => {
+      readColors()
+      measure()
+      wake()
+    }
+
+    reset()
+    void document.fonts.ready.then(reset)
+    const observer = new ResizeObserver(reset)
+    observer.observe(board)
+    addEventListener('scroll', wake, { passive: true })
+    dark.addEventListener('change', reset)
+    still.addEventListener('change', reset)
+    return () => {
+      cancelAnimationFrame(frame)
+      observer.disconnect()
+      removeEventListener('scroll', wake)
+      dark.removeEventListener('change', reset)
+      still.removeEventListener('change', reset)
+    }
+  }, [days])
+
+  return (
+    <section
+      ref={section}
+      aria-label="De un día a un año"
+      className="relative h-[520vh] motion-reduce:h-dvh"
+    >
+      <div className="sticky top-0 h-dvh overflow-hidden">
+        <canvas
+          ref={canvas}
+          role="img"
+          aria-label="Una equis en un día, que se aleja hasta mostrar un año de marcas como un gráfico de cuadros."
+          className="absolute inset-0 size-full"
+        />
+        <div className="relative mx-auto max-w-[84rem] px-4 pt-20 sm:px-8 sm:pt-24">
+          {STEPS.map(({ title, text }, i) => (
+            <div
+              key={title}
+              aria-hidden={i !== step}
+              className={`story-step absolute max-w-[22rem] ${
+                i === step ? 'is-on' : i < step ? 'is-past' : ''
+              }`}
+            >
+              <h2 className="text-[clamp(4.5rem,9vw,9rem)] leading-[0.86] tracking-[-0.01em]">
+                {title}
+              </h2>
+              <p className="mt-4 text-xl leading-relaxed">{text}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
