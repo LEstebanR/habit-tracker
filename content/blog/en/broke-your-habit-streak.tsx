@@ -81,8 +81,8 @@ export default function Body() {
         this month or this year. That one never goes back to zero.
       </p>
       <p>
-        In <Link href="/en">Hoy también</Link> each habit has its own weekly
-        goal, today doesn’t break the streak until it’s over, and the{' '}
+        In <Link href="/en">Today too</Link> each habit has its own weekly goal,
+        today doesn’t break the streak until it’s over, and the{' '}
         <Link href="/en/demo">year graph</Link> keeps everything you’ve done. If
         you did it yesterday and forgot to mark it, you can go back and put the
         X.

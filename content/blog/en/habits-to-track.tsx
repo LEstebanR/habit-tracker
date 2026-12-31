@@ -138,8 +138,8 @@ export default function Body() {
         <Link href="/en/blog/printable-habit-tracker">
           printable 2027 habit tracker
         </Link>
-        , or in <Link href="/en">Hoy también</Link>, where each habit has its
-        own frequency. If you’ve never used one, start with{' '}
+        , or in <Link href="/en">Today too</Link>, where each habit has its own
+        frequency. If you’ve never used one, start with{' '}
         <Link href="/en/blog/what-is-a-habit-tracker">
           what a habit tracker is
         </Link>

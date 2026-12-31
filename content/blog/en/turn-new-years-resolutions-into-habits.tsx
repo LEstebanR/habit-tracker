@@ -115,8 +115,8 @@ export default function Body() {
         <Link href="/en/blog/printable-habit-tracker">
           printable 2027 habit tracker
         </Link>{' '}
-        or keep it in <Link href="/en">Hoy también</Link>, which counts the
-        weeks you hit your goal.
+        or keep it in <Link href="/en">Today too</Link>, which counts the weeks
+        you hit your goal.
       </p>
     </>
   )

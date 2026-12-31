@@ -1,10 +1,11 @@
 import { findPost, POSTS } from '@/lib/blog'
 import { asLang } from '@/lib/i18n'
 import { ogImage, ogSize } from '@/lib/og'
+import { siteName } from '@/lib/site'
 
 export const size = ogSize
 export const contentType = 'image/png'
-export const alt = 'Hoy también'
+export const alt = 'Hoy también · Today too'
 
 export const generateStaticParams = ({
   params,
@@ -19,5 +20,5 @@ export default async function Image({
 }) {
   const { slug, lang: raw } = await params
   const lang = asLang(raw)
-  return ogImage(findPost(slug, lang)?.meta.title ?? 'Hoy también', lang)
+  return ogImage(findPost(slug, lang)?.meta.title ?? siteName(lang), lang)
 }

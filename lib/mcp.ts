@@ -30,12 +30,12 @@ import {
   type Schedule,
 } from './habits'
 import { localize, tr, type Lang } from './i18n'
-import { absolute, SITE_NAME, SITE_URL } from './site'
+import { absolute, siteName, SITE_URL } from './site'
 import * as store from './store'
 
 const instructions = (lang: Lang) =>
   tr(lang)(
-    `${SITE_NAME} es una planilla de hábitos: cada día que la persona cumple un hábito se pone una equis.
+    `${siteName('es')} es una planilla de hábitos: cada día que la persona cumple un hábito se pone una equis.
 - Un día está marcado o no lo está. No hay cantidades, notas ni recordatorios.
 - Un hábito se hace a diario, en días fijos (weekdays) o cierto número de veces por semana, sin importar cuáles (perWeek). Los dos primeros llevan la racha en días; el último, en semanas con la meta cumplida.
 - En los días fijos, un día que no toca (due: false) no está pendiente ni rompe la racha.
@@ -44,7 +44,7 @@ const instructions = (lang: Lang) =>
 - Marca solo lo que la persona dijo que hizo. Si algo no está en la planilla, pregunta antes de crearlo.
 - Los resultados se muestran en una tarjeta donde la persona puede marcar. No repitas la lista completa: comenta lo importante en una frase.
 - Que hoy falte por marcar no rompe una racha. No regañes por los huecos.`,
-    `${SITE_NAME} is a habit sheet: each day the person keeps a habit, it gets an X.
+    `${siteName('en')} is a habit sheet: each day the person keeps a habit, it gets an X.
 - A day is either marked or not. There are no amounts, notes or reminders.
 - A habit is done daily, on set days (weekdays) or a number of times a week on any days (perWeek). The first two count their streak in days; the last one, in weeks that hit the goal.
 - On set days, a day that isn’t due (due: false) is not pending and doesn’t break the streak.
@@ -200,7 +200,7 @@ export function createServer(userId: string, lang: Lang) {
   const server = new McpServer(
     {
       name: 'hoy-tambien',
-      title: SITE_NAME,
+      title: siteName(lang),
       version: '1.0.0',
       websiteUrl: SITE_URL,
       icons: [{ src: ICON, mimeType: 'image/png', sizes: ['96x96'] }],

@@ -96,7 +96,7 @@ export default function Body() {
         </li>
       </ul>
       <p>
-        You can keep count in <Link href="/en">Hoy también</Link> or on a{' '}
+        You can keep count in <Link href="/en">Today too</Link> or on a{' '}
         <Link href="/en/blog/printable-habit-tracker">printed sheet</Link>.
       </p>
     </>

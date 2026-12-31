@@ -1,6 +1,7 @@
 import Link from 'next/link'
 
 import { localize, tr, type Lang } from '@/lib/i18n'
+import { siteName } from '@/lib/site'
 
 import { Brand } from './brand'
 import { Preferences } from './preferences'
@@ -15,7 +16,7 @@ export const SiteHeader = ({ lang }: { lang: Lang }) => (
         href={`/${lang}`}
         className="font-display flex min-h-11 items-center text-3xl leading-none font-bold"
       >
-        Hoy también
+        {siteName(lang)}
       </Link>
       <Link
         href={`/${lang}/blog`}

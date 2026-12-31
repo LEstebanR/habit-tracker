@@ -113,7 +113,7 @@ export default function Body() {
         </li>
       </ul>
       <p>
-        We make <Link href="/en">Hoy también</Link>, a sheet like the one above,
+        We make <Link href="/en">Today too</Link>, a sheet like the one above,
         with streaks and a graph of your year. There’s a{' '}
         <Link href="/en/demo">demo that doesn’t ask for an account</Link>.
       </p>

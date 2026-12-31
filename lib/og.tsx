@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { ImageResponse } from 'next/og'
 
 import { tr, type Lang } from './i18n'
+import { siteName } from './site'
 
 export const ogSize = { width: 1200, height: 630 }
 
@@ -45,9 +46,9 @@ export async function ogImage(title: string, lang: Lang) {
         }}
       >
         <div style={{ display: 'flex' }}>
-          {title === 'Hoy también'
+          {title === siteName(lang)
             ? tr(lang)('Planilla para tus hábitos', 'A habit tracker on paper')
-            : 'Hoy también'}
+            : siteName(lang)}
         </div>
         <div style={{ display: 'flex', background: '#fdfdfd' }}>
           {[0, 1, 2, 3, 4, 5, 6].map((i) => (

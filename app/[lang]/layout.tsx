@@ -7,7 +7,7 @@ import {
 import { LangProvider } from '@/components/lang'
 import { asLang, LANGS, LOCALE, tr } from '@/lib/i18n'
 import { THEME_SCRIPT } from '@/lib/preferences'
-import { SITE_NAME, SITE_URL } from '@/lib/site'
+import { siteName, SITE_URL } from '@/lib/site'
 
 import '../globals.css'
 
@@ -30,13 +30,14 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const t = tr(lang)
   return {
     metadataBase: new URL(SITE_URL),
-    applicationName: SITE_NAME,
+    applicationName: siteName(lang),
+    manifest: `/${lang}/manifest.webmanifest`,
     title: {
       default: t(
         'Hoy también: habit tracker en español',
-        'Hoy también: a simple habit tracker'
+        'Today too: a simple habit tracker'
       ),
-      template: `%s · ${SITE_NAME}`,
+      template: `%s · ${siteName(lang)}`,
     },
     description: t(
       'Planilla para el seguimiento de hábitos. Pon una equis cada día que cumples, lleva tus rachas y mira tu constancia en el año.',
@@ -44,7 +45,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     ),
     openGraph: {
       type: 'website',
-      siteName: SITE_NAME,
+      siteName: siteName(lang),
       locale: LOCALE[lang],
     },
     twitter: { card: 'summary_large_image' },

@@ -7,7 +7,7 @@ import { PostList } from '@/components/post-list'
 import { findPost, POSTS } from '@/lib/blog'
 import { fullDay } from '@/lib/dates'
 import { alternates, asLang, LOCALE, tr } from '@/lib/i18n'
-import { absolute, SITE_NAME, SITE_URL } from '@/lib/site'
+import { absolute, siteName, SITE_URL } from '@/lib/site'
 
 type Props = { params: Promise<{ lang: string; slug: string }> }
 
@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     openGraph: {
       type: 'article',
       url: `/${lang}/blog/${slug}`,
-      siteName: SITE_NAME,
+      siteName: siteName(lang),
       locale: LOCALE[lang],
       title,
       description,
@@ -49,7 +49,7 @@ export default async function Article({ params }: Props) {
   const url = absolute(`/${lang}/blog/${slug}`)
   const publisher = {
     '@type': 'Organization',
-    name: SITE_NAME,
+    name: siteName(lang),
     url: SITE_URL,
     logo: absolute('/apple-icon'),
   }

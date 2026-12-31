@@ -5,7 +5,7 @@ import { addDays, makeDay, MONTHS, parts, weekday, type Day } from '@/lib/dates'
 import { demoHabits } from '@/lib/demo'
 import { yearGraph } from '@/lib/habits'
 import { localize, tr, type Lang } from '@/lib/i18n'
-import { absolute, SITE_NAME } from '@/lib/site'
+import { absolute, siteName } from '@/lib/site'
 
 import { Depth } from './depth'
 import { GoogleButton } from './google-button'
@@ -95,13 +95,13 @@ export function Landing({ today, lang }: { today: Day; lang: Lang }) {
           '@graph': [
             {
               '@type': 'WebSite',
-              name: SITE_NAME,
+              name: siteName(lang),
               url: absolute(`/${lang}`),
               inLanguage: lang,
             },
             {
               '@type': 'WebApplication',
-              name: SITE_NAME,
+              name: siteName(lang),
               url: absolute(`/${lang}`),
               description: t(
                 'Planilla para el seguimiento de hábitos, con rachas y gráfico anual.',
@@ -124,15 +124,17 @@ export function Landing({ today, lang }: { today: Day; lang: Lang }) {
         >
           <Flood />
           <Depth className="hero mx-auto max-w-[100rem] px-4 pt-3 sm:px-8">
-            <Preferences className="mb-2 justify-end font-semibold" />
+            {/* Por encima del título: su caja sube más que las letras. */}
+            <Preferences className="relative z-10 mb-2 justify-end font-semibold" />
             <h1 className="hero-title">
-              Hoy <span className="sheet:inline block">también</span>
+              {t('Hoy', 'Today')}{' '}
+              <span className="sheet:inline block">{t('también', 'too')}</span>
             </h1>
             <div className="sheet:mt-10 mt-7 flex flex-wrap items-center justify-between gap-x-16 gap-y-6">
               <p className="max-w-[45rem] text-xl leading-relaxed">
                 {t(
                   'Una planilla para el seguimiento de tus hábitos. Escribes lo que quieres sostener, pones una equis cada día que lo haces y ves cómo se llena el año.',
-                  'Spanish for “today, too”. A sheet for tracking your habits: write down what you want to keep up, put an X on every day you do it and watch the year fill in.'
+                  'A sheet for tracking your habits: write down what you want to keep up, put an X on every day you do it and watch the year fill in.'
                 )}
               </p>
               <div className="flex flex-wrap items-start gap-3">

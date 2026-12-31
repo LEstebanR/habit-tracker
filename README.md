@@ -78,6 +78,7 @@ El sistema visual está en [DESIGN.md](DESIGN.md).
 - Los dos textos van juntos donde se usan: `t('Hoy', 'Today')`, con `useT()` en componentes de cliente y `tr(lang)` en el resto. No hay archivos de traducción.
 - Toda página vive en `/es` o `/en`. `proxy.ts` completa la ruta cuando no trae idioma y corrige la que viene en el otro. Las que cambian de nombre (`/es/conectar`, `/en/connect`) están en `PATHS` (`lib/i18n.ts`).
 - El idioma y el tema se comparten con lesteban.dev por cookie, en `.lesteban.dev`: `le_lang` (`es`, `en`) y `le_theme` (`light`, `dark`, `system`). Solo se escriben al usar un selector. Ver `lib/preferences.ts`; si cambia algo ahí, debe cambiar también en el portafolio.
+- El nombre es «Hoy también» en español y «Today too» en inglés (`siteName`, en `lib/site.ts`).
 - Los asistentes responden en `User.lang`, el último idioma en que se abrió la app.
 
 ## Servidor MCP

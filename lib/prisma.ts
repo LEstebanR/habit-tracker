@@ -3,6 +3,7 @@ import { PrismaClient } from '@prisma/client'
 
 const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined
+  prismaUrl: string | undefined
 }
 
 function createPrismaClient() {
@@ -10,6 +11,15 @@ function createPrismaClient() {
   return new PrismaClient({ adapter })
 }
 
-export const prisma = globalForPrisma.prisma ?? createPrismaClient()
+// En desarrollo el cliente se reutiliza entre recargas, salvo que haya cambiado
+// DATABASE_URL: `next dev` recarga .env sin reiniciar.
+const url = process.env.DATABASE_URL
+const cached =
+  globalForPrisma.prismaUrl === url ? globalForPrisma.prisma : undefined
 
-if (process.env.NODE_ENV !== 'production') globalForPrisma.prisma = prisma
+export const prisma = cached ?? createPrismaClient()
+
+if (process.env.NODE_ENV !== 'production') {
+  globalForPrisma.prisma = prisma
+  globalForPrisma.prismaUrl = url
+}

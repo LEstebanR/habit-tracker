@@ -3,7 +3,7 @@
 ## Contexto
 
 - **Artefacto:** aplicación personal de uso diario, en celular y escritorio.
-- **Nombre:** Hoy también. «Hoy» va siempre con resaltador en la portada.
+- **Nombre:** Hoy también; en inglés, Today too. «Hoy» y «Today» van siempre con resaltador en la portada.
 - **Acción principal:** marcar hoy.
 - **Adjetivos:** sobria, directa, de papel, constante.
 - **Rechaza:** tarjetas con ícono, XP, llamas, insignias y saludos.
@@ -85,7 +85,7 @@ Reglas: lo que se muestra es siempre el producto, no una ilustración. Los títu
 ## Idioma y tema
 
 - Selectores de texto, sin íconos ni banderas: dicen a qué se cambia («English», «Modo oscuro»). Van arriba en la portada y al pie en todas las páginas.
-- «Hoy también» no se traduce; en inglés se explica en la primera frase.
+- El nombre se traduce: «Hoy también» en español, «Today too» en inglés.
 - La semana empieza en lunes en los dos idiomas.
 
 ## Asistentes (MCP)
