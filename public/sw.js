@@ -1,6 +1,6 @@
 // Abre la planilla sin conexión y muestra los recordatorios.
 const PAGES = 'paginas-1'
-const FILES = 'archivos-1'
+const FILES = 'archivos-2'
 const MAX_FILES = 150
 // Solo la planilla: lo demás no sirve sin conexión.
 const SHEET = /^\/(es(\/planilla)?|en(\/sheet)?)$/
@@ -19,7 +19,9 @@ self.addEventListener('activate', (event) => {
 })
 
 async function saveFile(request, response) {
-  if (!response.ok) return
+  // En desarrollo un archivo cambia sin cambiar de nombre: esos no se guardan.
+  const fixed = response.headers.get('cache-control')?.includes('immutable')
+  if (!response.ok || !fixed) return
   const cache = await caches.open(FILES)
   await cache.put(request, response)
   const keys = await cache.keys()
