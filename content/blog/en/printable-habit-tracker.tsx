@@ -69,8 +69,8 @@ export default function Body() {
         Paper stays in sight and never sends notifications. On the other hand,
         it doesn’t count streaks and it stays home when you travel. If you’d
         rather have it on your phone, <Link href="/en">Today too</Link> is this
-        same sheet: you mark it with your thumb, it does the counting and it
-        shows you the whole year. You can{' '}
+        same sheet: you mark it on your phone, it does the counting and it shows
+        you the whole year. You can{' '}
         <Link href="/en/demo">try it without an account</Link>.
       </p>
     </>

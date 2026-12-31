@@ -179,7 +179,7 @@ export function Landing({ today, lang }: { today: Day; lang: Lang }) {
           </Depth>
           <div>
             <h2 className="text-7xl leading-[0.86] tracking-[-0.01em] sm:text-9xl">
-              {t('Se marca con el pulgar', 'All it takes is a thumb')}
+              {t('Siempre a la mano', 'Always at hand')}
             </h2>
             <dl className="border-ink mt-10 border-t-2">
               {facts(lang).map(([term, text]) => (

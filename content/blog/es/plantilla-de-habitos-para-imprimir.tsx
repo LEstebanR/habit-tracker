@@ -74,7 +74,7 @@ export default function Body() {
         El papel está a la vista y no tiene notificaciones. A cambio, no cuenta
         rachas y se queda en casa cuando viajas. Si prefieres llevarlo en el
         celular, <Link href="/es">Hoy también</Link> es esta misma planilla:
-        marcas con el pulgar, lleva la cuenta y te muestra el año completo.
+        marcas desde el celular, lleva la cuenta y te muestra el año completo.
         Puedes <Link href="/es/demo">probarla sin cuenta</Link>.
       </p>
     </>
