@@ -17,7 +17,7 @@ Una planilla impresa que se llena a mano: hábitos en filas, días en columnas, 
 
 **Huellas de la mano:** cada una aparece por algo que hizo la persona, nunca de adorno.
 
-- `marker`: el resaltador sobre texto tiene bordes desparejos y dos pasadas.
+- `marker`: el resaltador sobre texto tiene bordes desparejos y color parejo: una franja en medio parece un tachón.
 - `stamp`: al marcar lo último del día cae un sello de tinta con el nombre y la fecha. No mueve la lista.
 - `circled`: el bolígrafo encierra las rachas redondas (7, 21, 30, 66, 100, 200, 300 y 365 días).
 - `WeekRow`: seis equis y la casilla de hoy vacía, en la página que no existe y al pie.

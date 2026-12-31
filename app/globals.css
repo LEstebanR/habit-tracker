@@ -251,7 +251,8 @@
   fill: none;
 }
 
-/* Resaltador de verdad: bordes desparejos y dos pasadas que se montan. */
+/* Resaltador de verdad: bordes desparejos y color parejo.
+   Una franja en medio se lee como un tachón. */
 .marker {
   position: relative;
   isolation: isolate;
@@ -263,12 +264,7 @@
   z-index: -1;
   inset: -0.02em -0.1em;
   content: '';
-  background: linear-gradient(
-    to bottom,
-    var(--highlight) 47%,
-    color-mix(in oklch, var(--highlight), var(--on-highlight) 7%) 47% 55%,
-    var(--highlight) 55%
-  );
+  background: var(--highlight);
   clip-path: polygon(
     0.6% 9%,
     22% 3%,
