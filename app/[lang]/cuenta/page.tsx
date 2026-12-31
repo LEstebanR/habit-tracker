@@ -51,7 +51,11 @@ export default async function Account({ params }: Props) {
         <h1 className="text-7xl leading-[0.86] tracking-[-0.01em] sm:text-9xl">
           {t('Tu cuenta', 'Your account')}
         </h1>
-        <p className="mt-4 text-xl break-words">{user.email}</p>
+        <p className="mt-4 text-xl break-words">
+          <strong className="font-semibold">{user.name}</strong>
+          <br />
+          {user.email}
+        </p>
         <div className="border-ink mt-10 border-y-2">
           {pushKey && (
             <Row title={t('Recordatorio', 'Reminder')}>

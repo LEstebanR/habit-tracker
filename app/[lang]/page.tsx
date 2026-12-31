@@ -35,6 +35,7 @@ export default async function Home({ params }: Props) {
   return (
     <Planner
       mode="account"
+      name={user.name}
       habits={planner.habits}
       loadedAt={planner.loadedAt}
       serverToday={planner.today}

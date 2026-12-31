@@ -4,6 +4,7 @@ import {
   Sofia_Sans_Extra_Condensed,
 } from 'next/font/google'
 
+import { InlineScript } from '@/components/inline-script'
 import { LangProvider } from '@/components/lang'
 import { asLang, LANGS, LOCALE, tr } from '@/lib/i18n'
 import { THEME_SCRIPT } from '@/lib/preferences'
@@ -72,9 +73,9 @@ export default async function RootLayout({
       suppressHydrationWarning
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <InlineScript html={THEME_SCRIPT} />
       </head>
-      <body>
+      <body className="min-h-dvh">
         <LangProvider lang={lang}>{children}</LangProvider>
       </body>
     </html>

@@ -45,11 +45,9 @@ export function Reminder({
   const [busy, setBusy] = useState(false)
   const [status, setStatus] = useState('')
 
+  // A mano: Intl usa espacios distintos en el servidor y en el navegador.
   const label = (h: number) =>
-    new Intl.DateTimeFormat(lang === 'es' ? 'es-CO' : 'en-US', {
-      hour: 'numeric',
-      timeZone: 'UTC',
-    }).format(new Date(Date.UTC(2027, 0, 1, h)))
+    `${h % 12 || 12} ${h < 12 ? t('a. m.', 'AM') : t('p. m.', 'PM')}`
 
   async function save(next: number | null) {
     setBusy(true)

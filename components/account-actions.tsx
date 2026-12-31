@@ -14,7 +14,13 @@ function leave(lang: string) {
   location.replace(`/${lang}`)
 }
 
-export function SignOut() {
+export function SignOut({
+  className = 'btn-line',
+  noteClassName = 'mt-3',
+}: {
+  className?: string
+  noteClassName?: string
+}) {
   const lang = useLang()
   const t = useT()
   const [problem, setProblem] = useState('')
@@ -22,7 +28,7 @@ export function SignOut() {
     <>
       <button
         type="button"
-        className="btn-line"
+        className={className}
         onClick={async () => {
           if (readQueue().length) {
             setProblem(
@@ -43,7 +49,7 @@ export function SignOut() {
       >
         {t('Cerrar sesión', 'Sign out')}
       </button>
-      <p role="status" className="text-error mt-3 empty:mt-0">
+      <p role="status" className={`text-error empty:hidden ${noteClassName}`}>
         {problem}
       </p>
     </>

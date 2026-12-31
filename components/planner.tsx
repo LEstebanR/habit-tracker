@@ -24,15 +24,17 @@ import {
 
 import { localize } from '@/lib/i18n'
 
+import { AccountMenu } from './account-menu'
 import { Brand } from './brand'
 import { Chevron } from './chevron'
 import { GoogleButton } from './google-button'
 import { AddHabit, EditHabit } from './habit-form'
 import { useLang, useT } from './lang'
 import { PausedList } from './paused-list'
-import { Preferences } from './preferences'
+import { LangSwitch, ThemeSwitch } from './preferences'
 import { Select } from './select'
 import { MonthSheet, WeekSheet } from './sheets'
+import { MadeBy } from './site-chrome'
 import { StartLink } from './start-link'
 import { TodayList } from './today-list'
 import {
@@ -71,6 +73,7 @@ async function prepareOffline() {
 
 export function Planner({
   mode,
+  name,
   habits: loaded,
   serverToday,
   loadedAt,
@@ -79,6 +82,8 @@ export function Planner({
   actions,
 }: {
   mode: PlannerMode
+  /** De quién es la cuenta. */
+  name?: string
   habits: Habit[]
   serverToday: Day
   loadedAt?: number
@@ -162,7 +167,7 @@ export function Planner({
   }
 
   return (
-    <div className="mx-auto max-w-[84rem] px-4 pb-24 sm:px-8">
+    <div className="mx-auto min-h-dvh max-w-[84rem] px-4 sm:px-8">
       <header className="flex min-h-20 items-center gap-x-1">
         <Link
           href={mode === 'account' ? `/${lang}` : `/${lang}?inicio`}
@@ -170,26 +175,10 @@ export function Planner({
         >
           <Brand />
         </Link>
-        {mode === 'account' && (
-          <>
-            <Link
-              href={localize('/conectar', lang)}
-              className="btn-quiet font-normal max-sm:hidden"
-            >
-              {t('Conectar asistente', 'Connect assistant')}
-            </Link>
-            <Link
-              href={localize('/cuenta', lang)}
-              className="btn-quiet -mr-4 font-normal"
-            >
-              {t('Cuenta', 'Account')}
-            </Link>
-          </>
-        )}
+        {mode === 'account' && <AccountMenu name={name} />}
+        <ThemeSwitch />
         {mode === 'local' && habits.length > 0 && (
-          <GoogleButton
-            label={t('Guardar en mi cuenta', 'Save to my account')}
-          />
+          <GoogleButton label={t('Crear cuenta', 'Create account')} />
         )}
         {mode === 'demo' && <StartLink />}
       </header>
@@ -449,7 +438,7 @@ export function Planner({
         )}
       </main>
 
-      <footer className="border-rule mt-20 border-t pt-4">
+      <footer className="border-rule sticky top-[100vh] mt-20 border-t py-4">
         <div className="flex flex-wrap items-center gap-x-6">
           <Link
             href={localize('/privacidad', lang)}
@@ -457,7 +446,8 @@ export function Planner({
           >
             {t('Privacidad', 'Privacy')}
           </Link>
-          <Preferences />
+          <MadeBy lang={lang} />
+          <LangSwitch />
         </div>
       </footer>
 

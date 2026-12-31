@@ -60,6 +60,9 @@ Tokens OKLCH en `app/globals.css`, con modo oscuro propio: sigue al sistema hast
 - **En pausa:** los hábitos pausados salen de la hoja y esperan en su propia lista, con la racha guardada.
 - **Cuenta** y **Privacidad:** renglones con título a la izquierda, sin tarjetas.
 
+- **Encabezado de la planilla:** el nombre de la persona abre un menú con su cuenta, los asistentes y cerrar sesión. Es una etiqueta, no un saludo.
+- **Pie:** siempre al fondo de la ventana, aunque la página sea corta.
+
 ## Controles
 
 Son partes de la hoja, no piezas de una librería. Clases en `app/globals.css`; alto mínimo de 48 px, 44 en los enlaces.
@@ -99,7 +102,7 @@ Reglas: lo que se muestra es siempre el producto, no una ilustración. Los títu
 
 ## Idioma y tema
 
-- El idioma es texto, sin banderas: «English», «Español». El tema es un sol o una luna trazados a pluma, con `aria-label`. Los dos muestran a qué se cambia; al pulsar, el dibujo nuevo se traza. Van arriba en la portada y al pie en todas las páginas.
+- El idioma es texto, sin banderas: «English», «Español». El tema es un sol o una luna trazados a pluma, con `aria-label`. Los dos muestran a qué se cambia; al pulsar, el dibujo nuevo se traza. El tema va siempre en el encabezado; el idioma, arriba en la portada y al pie en las demás.
 - El inicio de la portada cambia con el tema: resaltador con tinta de día; tinta con el nombre en resaltador de noche. Así el selector tiene efecto donde se pulsa.
 - El nombre se traduce: «Hoy también» en español, «Today too» en inglés.
 - La semana empieza en lunes en los dos idiomas.

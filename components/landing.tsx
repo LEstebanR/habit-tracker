@@ -12,7 +12,7 @@ import { GoogleButton } from './google-button'
 import { JsonLd } from './json-ld'
 import { LandingBar } from './landing-bar'
 import { PostList } from './post-list'
-import { Preferences } from './preferences'
+import { LangSwitch, ThemeSwitch } from './preferences'
 import { RhythmLab } from './rhythm-lab'
 import { SamplePage, SamplePhone } from './sample'
 import { ResumeSheet } from './resume-sheet'
@@ -129,7 +129,8 @@ export function Landing({ today, lang }: { today: Day; lang: Lang }) {
           <Depth className="hero mx-auto max-w-[100rem] px-4 pt-3 sm:px-8">
             {/* Por encima del título: su caja sube más que las letras. */}
             <div className="relative z-10 mb-2 flex items-center justify-end gap-x-6 font-semibold">
-              <Preferences />
+              <LangSwitch />
+              <ThemeSwitch className="-mx-3" />
               <GoogleButton quiet label={t('Entrar', 'Sign in')} />
             </div>
             <h1 className="hero-title">
