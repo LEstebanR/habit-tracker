@@ -57,6 +57,7 @@ function zoom(a: Camera, b: Camera, t: number): Camera {
 export function ZoomStory({ days }: { days: GraphDay[] }) {
   const section = useRef<HTMLElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
+  const frameBox = useRef<HTMLDivElement>(null)
   const list = useRef<HTMLUListElement>(null)
   const [step, setStep] = useState(0)
   const [entered, setEntered] = useState(false)
@@ -72,12 +73,13 @@ export function ZoomStory({ days }: { days: GraphDay[] }) {
     const paths = STROKES.map((pair) => pair.map((d) => new Path2D(d)))
     let width = 0
     let height = 0
+    let full = 0
     let listEnd = 0
     let listRight = 0
     let colors: Record<string, string> = {}
     let font = ''
     let frame = 0
-    let shown = -1
+    let shown: number | null = null
 
     // El canvas no entiende var(): se resuelve cada token con su propio color.
     const readColors = () => {
@@ -95,15 +97,23 @@ export function ZoomStory({ days }: { days: GraphDay[] }) {
       font = getComputedStyle(root.querySelector('h2')!).fontFamily
     }
 
+    // El encuadre usa la altura con la barra del navegador a la vista y el canvas
+    // la altura sin ella: ninguna cambia mientras se hace scroll en el celular.
     const measure = () => {
       width = board.clientWidth
-      height = board.clientHeight
+      full = board.clientHeight
+      height = frameBox.current!.clientHeight
       const first = list.current!.parentElement!
       listEnd = first.offsetTop + first.offsetHeight
       listRight = first.offsetLeft + first.offsetWidth
       const ratio = Math.min(devicePixelRatio, 2)
-      board.width = width * ratio
-      board.height = height * ratio
+      const w = Math.round(width * ratio)
+      const h = Math.round(full * ratio)
+      // Asignar el tamaño borra el canvas, aunque sea el mismo.
+      if (board.width !== w || board.height !== h) {
+        board.width = w
+        board.height = h
+      }
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0)
     }
 
@@ -111,9 +121,7 @@ export function ZoomStory({ days }: { days: GraphDay[] }) {
     const progress = () => {
       if (still.matches) return 1
       const { top, height: tall } = root.getBoundingClientRect()
-      return top > 0
-        ? -Math.min(1, top / height)
-        : clamp(-top / (tall - height))
+      return top > 0 ? -Math.min(1, top / full) : clamp(-top / (tall - full))
     }
 
     const cross = (
@@ -217,7 +225,7 @@ export function ZoomStory({ days }: { days: GraphDay[] }) {
           graphY + Math.floor(column / across) * (7 * pitch + 44) + row * pitch,
       })
 
-      ctx.clearRect(0, 0, width, height)
+      ctx.clearRect(0, 0, width, full)
 
       // Papel de cada mes
       // Los meses vecinos entran al alejarse, para no cruzarse con el texto.
@@ -232,7 +240,7 @@ export function ZoomStory({ days }: { days: GraphDay[] }) {
           const pad = 0.45 * size
           const w = 7 * size + pad * 2
           const h = 7.3 * size + pad * 2
-          if (x > width || y > height || x + w < 0 || y + h < 0) continue
+          if (x > width || y > full || x + w < 0 || y + h < 0) continue
           ctx.save()
           ctx.globalAlpha = paper
           ctx.shadowColor = 'rgb(10 25 50 / 0.2)'
@@ -265,7 +273,7 @@ export function ZoomStory({ days }: { days: GraphDay[] }) {
         const x = mix(originX + cell.x * size, end.x, t)
         const y = mix(originY + cell.y * size, end.y, t) + lift
         const s = mix(size, box, t)
-        if (x > width || y > height || x + s < 0 || y + s < 0) return
+        if (x > width || y > full || x + s < 0 || y + s < 0) return
         const shownCell = cell.month === center ? 1 : others
 
         if (t < 1) {
@@ -344,7 +352,7 @@ export function ZoomStory({ days }: { days: GraphDay[] }) {
         ctx.save()
         ctx.globalCompositeOperation = 'destination-out'
         ctx.fillStyle = edge
-        ctx.fillRect(0, 0, width, height)
+        ctx.fillRect(0, 0, width, full)
         ctx.restore()
       }
 
@@ -369,9 +377,10 @@ export function ZoomStory({ days }: { days: GraphDay[] }) {
 
     const tick = () => {
       const goal = progress()
-      const gap = goal - shown
+      const from = shown ?? goal
+      const gap = goal - from
       const settled = Math.abs(gap) < 0.0004 || still.matches
-      shown = settled ? goal : shown + gap * 0.16
+      shown = settled ? goal : from + gap * 0.16
       draw(shown)
       frame = settled ? 0 : requestAnimationFrame(tick)
     }
@@ -381,6 +390,9 @@ export function ZoomStory({ days }: { days: GraphDay[] }) {
     const reset = () => {
       readColors()
       measure()
+      // En el mismo cuadro: si se espera al siguiente, se ve un parpadeo.
+      shown ??= progress()
+      draw(shown)
       wake()
     }
 
@@ -404,16 +416,19 @@ export function ZoomStory({ days }: { days: GraphDay[] }) {
     <section
       ref={section}
       aria-label="De un día a un año"
-      className="relative h-[520vh] motion-reduce:h-dvh"
+      className="relative h-[520vh] motion-reduce:h-lvh"
     >
-      <div className="sticky top-0 h-dvh overflow-hidden">
+      <div className="sticky top-0 h-lvh overflow-hidden">
         <canvas
           ref={canvas}
           role="img"
           aria-label="Una equis en un día, que se aleja hasta mostrar un año de marcas como un gráfico de cuadros."
           className="absolute inset-0 size-full"
         />
-        <div className="relative mx-auto max-w-[84rem] px-4 pt-20 sm:px-8 sm:pt-24">
+        <div
+          ref={frameBox}
+          className="relative mx-auto h-svh max-w-[84rem] px-4 pt-20 sm:px-8 sm:pt-24"
+        >
           {STEPS.map(({ title, text }, i) => (
             <div
               key={title}

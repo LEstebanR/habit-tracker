@@ -189,6 +189,7 @@
 .phone {
   @apply border-ink page-shadow mx-auto h-[42rem] w-[21.5rem] max-w-full rounded-[2.75rem] border-[10px];
   background: var(--ink);
+  will-change: transform;
   transform: rotateY(calc((0.5 - var(--s, 0.5)) * -46deg + var(--px, 0) * 5deg))
     rotateX(calc((0.5 - var(--s, 0.5)) * 18deg))
     rotateZ(calc((0.5 - var(--s, 0.5)) * -7deg - 2deg));

@@ -46,7 +46,9 @@ export function Depth({
     }
     const onScroll = () => {
       const { top, height } = el.getBoundingClientRect()
-      const passed = (innerHeight - top) / (innerHeight + height)
+      // No innerHeight: cambia cuando el celular esconde su barra.
+      const screen = document.documentElement.clientHeight
+      const passed = (screen - top) / (screen + height)
       goal.s = Math.min(1, Math.max(0, passed))
       wake()
     }
