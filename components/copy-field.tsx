@@ -9,10 +9,10 @@ export function CopyField({ label, value }: { label: string; value: string }) {
   const t = useT()
   const [copied, setCopied] = useState(false)
   return (
-    <div className="border-ink bg-sheet flex flex-wrap items-center gap-x-4 gap-y-2 border-2 p-2 pl-4">
+    <div className="border-ink bg-sheet flex flex-col gap-3 border-2 p-4 sm:flex-row sm:items-center sm:gap-4 sm:p-2 sm:pl-4">
       <code
         aria-label={label}
-        className="min-w-0 flex-1 basis-64 py-2 font-sans text-lg break-all"
+        className="min-w-0 flex-1 font-sans text-lg [overflow-wrap:anywhere]"
       >
         {value}
       </code>

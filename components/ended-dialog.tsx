@@ -48,7 +48,7 @@ export function EndedDialog({
             `You deleted it on ${shortDay(habit.endedOn!, lang)}. Its ${habit.days.length} marks are still in your charts.`
           )}
         </p>
-        <div className="mt-7 flex flex-wrap gap-2">
+        <div className="choices mt-7">
           <button type="button" className="btn-line" onClick={then(onRestore)}>
             {t('Volver a llevarlo', 'Track it again')}
           </button>

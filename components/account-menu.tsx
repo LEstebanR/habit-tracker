@@ -67,10 +67,10 @@ export function AccountMenu({ name }: { name?: string }) {
           {t('Tu cuenta', 'Your account')}
         </Link>
         <Link href={localize('/conectar', lang)} className={ITEM}>
-          {t('Conectar asistente', 'Connect assistant')}
+          {t('Conectar un asistente', 'Connect an assistant')}
         </Link>
         <Link href={localize('/instalar', lang)} className={ITEM}>
-          {t('Tenerla en el celular', 'Get it on your phone')}
+          {t('En tu celular', 'On your phone')}
         </Link>
         <SignOut className={`${ITEM} border-b-0`} noteClassName="px-4 pb-3" />
       </div>

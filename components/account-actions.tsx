@@ -81,7 +81,7 @@ export function DeleteAccount() {
           'This deletes your habits, all your marks and your assistants’ access. It can’t be undone.'
         )}
       </p>
-      <div className="mt-4 flex flex-wrap gap-2">
+      <div className="choices mt-5">
         <button
           type="button"
           className="btn-danger"

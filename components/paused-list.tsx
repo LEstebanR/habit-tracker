@@ -29,7 +29,7 @@ export function PausedList({
           return (
             <li
               key={habit.id}
-              className="border-rule flex items-center gap-x-4 border-b py-1.5 last:border-b-0"
+              className="border-rule flex items-center gap-x-4 border-b py-3 last:border-b-0"
             >
               <button
                 type="button"

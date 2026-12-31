@@ -381,7 +381,7 @@ export function Planner({
                 <button
                   type="button"
                   aria-label={t(`Ver ${year + 1}`, `Show ${year + 1}`)}
-                  className="btn-icon sheet:hidden"
+                  className="btn-icon sheet:hidden -mr-3.5"
                   onClick={() => goToMonth(year + 1, month)}
                 >
                   <Chevron to="right" />
@@ -424,7 +424,12 @@ export function Planner({
                     {t('Frecuencia', 'Frequency')}
                   </th>
                   <th scope="col" className="py-2 text-right font-normal">
-                    {t(`Días en ${year}`, `Days in ${year}`)}
+                    {t('Días', 'Days')}
+                    {/* El título ya dice el año. */}
+                    <span className="max-sm:hidden">
+                      {' '}
+                      {t('en', 'in')} {year}
+                    </span>
                   </th>
                   <th
                     scope="col"
@@ -432,7 +437,10 @@ export function Planner({
                   >
                     {t('Racha', 'Streak')}
                   </th>
-                  <th scope="col" className="py-2 pr-3 text-right font-normal">
+                  <th
+                    scope="col"
+                    className="py-2 pr-3 pl-5 text-right font-normal"
+                  >
                     {t('Mejor', 'Best')}
                   </th>
                 </tr>
@@ -443,7 +451,7 @@ export function Planner({
                     key={habit.id}
                     className="border-rule hover:bg-shade border-b transition-colors duration-150 last:border-b-0"
                   >
-                    <th scope="row" className="px-3 py-1 font-semibold">
+                    <th scope="row" className="px-3 py-2 font-semibold">
                       <button
                         type="button"
                         className="min-h-11 text-left underline-offset-4 hover:underline"
@@ -472,7 +480,7 @@ export function Planner({
                         ? '–'
                         : streakLabel(currentStreak(habit, today), habit, lang)}
                     </td>
-                    <td className="px-3 py-3 text-right whitespace-nowrap">
+                    <td className="py-3 pr-3 pl-5 text-right whitespace-nowrap">
                       {streakLabel(bestStreak(habit), habit, lang)}
                     </td>
                   </tr>

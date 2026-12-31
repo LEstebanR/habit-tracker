@@ -116,43 +116,46 @@ export function TodayList({
         </p>
       </div>
       {plan.length > 0 && (
-        <ul className="border-ink bg-sheet mt-6 grid overflow-hidden border-y-2 sm:grid-cols-2 lg:grid-cols-3">
-          {plan.map((item) => (
-            <li
-              key={item.habit.id}
-              className="border-rule-strong -mt-px border-t sm:border-r"
-            >
-              <button
-                type="button"
-                aria-pressed={item.done}
-                onClick={() => onToggle(item.habit, today)}
-                className="hover:bg-shade flex h-full min-h-18 w-full items-stretch text-left transition-colors duration-150 focus-visible:-outline-offset-2"
+        <div className="border-ink bg-sheet mt-6 overflow-hidden border-y-2">
+          {/* Cada casilla trae su línea; las del borde quedan fuera. */}
+          <ul className="-mr-px -mb-px grid sm:grid-cols-2 lg:grid-cols-3">
+            {plan.map((item) => (
+              <li
+                key={item.habit.id}
+                className="border-rule-strong border-r border-b"
               >
-                <span
-                  className={`grid w-16 shrink-0 place-items-center ${
-                    item.pending || item.done
-                      ? 'bg-highlight text-on-highlight'
-                      : 'bg-shade'
-                  }`}
+                <button
+                  type="button"
+                  aria-pressed={item.done}
+                  onClick={() => onToggle(item.habit, today)}
+                  className="hover:bg-shade flex h-full min-h-18 w-full items-stretch text-left transition-colors duration-150 focus-visible:-outline-offset-2"
                 >
-                  {item.done && (
-                    <Mark
-                      day={today}
-                      fresh={fresh === item.habit.id + today}
-                      className="size-8"
-                    />
-                  )}
-                </span>
-                <span className="min-w-0 self-center px-4 py-3">
-                  <span className="block text-xl leading-snug font-semibold break-words">
-                    {item.habit.name}
+                  <span
+                    className={`grid w-16 shrink-0 place-items-center ${
+                      item.pending || item.done
+                        ? 'bg-highlight text-on-highlight'
+                        : 'bg-shade'
+                    }`}
+                  >
+                    {item.done && (
+                      <Mark
+                        day={today}
+                        fresh={fresh === item.habit.id + today}
+                        className="size-8"
+                      />
+                    )}
                   </span>
-                  <span className="text-ink-soft block">{note(item)}</span>
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
+                  <span className="min-w-0 self-center px-4 py-3">
+                    <span className="block text-xl leading-snug font-semibold break-words">
+                      {item.habit.name}
+                    </span>
+                    <span className="text-ink-soft block">{note(item)}</span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
     </section>
   )

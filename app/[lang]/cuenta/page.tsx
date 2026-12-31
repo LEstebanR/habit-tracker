@@ -46,7 +46,7 @@ export default async function Account({ params }: Props) {
 
   return (
     <>
-      <SiteHeader lang={lang} />
+      <SiteHeader lang={lang} signedIn />
       <main className="mx-auto max-w-[84rem] px-4 pt-10 pb-20 sm:px-8 sm:pt-16">
         <h1 className="text-7xl leading-[0.86] tracking-[-0.01em] sm:text-9xl">
           {t('Tu cuenta', 'Your account')}
@@ -104,7 +104,7 @@ export default async function Account({ params }: Props) {
           </Row>
         </div>
       </main>
-      <SiteFooter lang={lang} />
+      <SiteFooter lang={lang} signedIn />
     </>
   )
 }

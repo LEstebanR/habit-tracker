@@ -107,7 +107,7 @@ export default async function Connect({ params }: Props) {
 
   return (
     <>
-      <SiteHeader lang={lang} />
+      <SiteHeader lang={lang} signedIn={Boolean(user)} />
       <main>
         <div className="theme-light bg-highlight">
           <div className="mx-auto max-w-[84rem] px-4 pt-10 pb-12 sm:px-8 sm:pt-16 sm:pb-16">
@@ -146,7 +146,7 @@ export default async function Connect({ params }: Props) {
             <h2 className={H2}>{t('Cómo conectarlo', 'How to connect it')}</h2>
             <div className="mt-8 grid gap-x-10 gap-y-10 lg:grid-cols-3">
               {CLIENTS[lang].map(([name, steps]) => (
-                <div key={name} className="border-ink border-t-2 pt-4">
+                <div key={name} className="border-ink border-t-2 pt-6">
                   <h3 className="font-display text-4xl leading-none font-bold">
                     {name}
                   </h3>
@@ -213,7 +213,7 @@ export default async function Connect({ params }: Props) {
           </section>
         </div>
       </main>
-      <SiteFooter lang={lang} />
+      <SiteFooter lang={lang} signedIn={Boolean(user)} />
     </>
   )
 }

@@ -3,6 +3,7 @@
 import Link from 'next/link'
 
 import { useLang, useT } from '@/components/lang'
+import { PublicLink } from '@/components/public-link'
 import { WeekRow } from '@/components/week-row'
 
 export default function NotFound() {
@@ -24,9 +25,9 @@ export default function NotFound() {
         <Link href={`/${lang}`} className="btn-primary">
           {t('Ir al inicio', 'Go home')}
         </Link>
-        <Link href={`/${lang}/blog`} className="btn-quiet">
+        <PublicLink href={`/${lang}/blog`} className="btn-quiet">
           {t('Ver el blog', 'Read the blog')}
-        </Link>
+        </PublicLink>
       </p>
     </main>
   )

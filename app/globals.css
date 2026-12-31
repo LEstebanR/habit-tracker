@@ -115,6 +115,11 @@
   @apply btn hover:bg-rule active:bg-rule-strong/50;
 }
 
+/* Las opciones de una pregunta: apiladas en el celular, en fila si caben. */
+@utility choices {
+  @apply flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center;
+}
+
 @utility btn-icon {
   @apply btn hover:bg-rule active:bg-rule-strong/50 size-12 shrink-0 px-0;
 }

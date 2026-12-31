@@ -5,6 +5,7 @@ import { siteName } from '@/lib/site'
 
 import { Brand } from './brand'
 import { LangSwitch, ThemeSwitch } from './preferences'
+import { PublicLink } from './public-link'
 import { StartLink } from './start-link'
 import { WeekRow } from './week-row'
 
@@ -18,7 +19,13 @@ export const MadeBy = ({ lang }: { lang: Lang }) => (
   </a>
 )
 
-export const SiteHeader = ({ lang }: { lang: Lang }) => (
+type Chrome = {
+  lang: Lang
+  /** Con sesión no se ofrecen el blog ni el demo. */
+  signedIn?: boolean
+}
+
+export const SiteHeader = ({ lang, signedIn }: Chrome) => (
   <header className="theme-light bg-highlight print:hidden">
     <nav
       aria-label={tr(lang)('Principal', 'Main')}
@@ -30,20 +37,23 @@ export const SiteHeader = ({ lang }: { lang: Lang }) => (
       >
         {siteName(lang)}
       </Link>
-      <Link
-        href={`/${lang}/blog`}
-        className="flex min-h-11 items-center font-semibold underline-offset-4 hover:underline max-sm:hidden"
-      >
-        Blog
-      </Link>
+      {!signedIn && (
+        <PublicLink
+          href={`/${lang}/blog`}
+          className="flex min-h-11 items-center font-semibold underline-offset-4 hover:underline max-sm:hidden"
+        >
+          Blog
+        </PublicLink>
+      )}
       <ThemeSwitch />
       <StartLink />
     </nav>
   </header>
 )
 
-export function SiteFooter({ lang }: { lang: Lang }) {
+export function SiteFooter({ lang, signedIn }: Chrome) {
   const t = tr(lang)
+  const item = 'flex min-h-11 items-center underline-offset-4 hover:underline'
   return (
     <footer className="border-rule sticky top-[100vh] border-t print:hidden">
       <div className="mx-auto flex max-w-[84rem] flex-wrap items-center gap-x-8 px-4 py-8 sm:px-8">
@@ -53,22 +63,28 @@ export function SiteFooter({ lang }: { lang: Lang }) {
         >
           <Brand />
         </Link>
+        {!signedIn && (
+          <>
+            <PublicLink href={`/${lang}/blog`} className={item}>
+              Blog
+            </PublicLink>
+            <PublicLink href={`/${lang}/demo`} className={item}>
+              {t('Probar el demo', 'Try the demo')}
+            </PublicLink>
+          </>
+        )}
         {[
-          ['/blog', 'Blog'],
           ['/conectar', t('Conectar un asistente', 'Connect an assistant')],
           ['/instalar', t('En tu celular', 'On your phone')],
-          ['/demo', t('Probar el demo', 'Try the demo')],
           ['/privacidad', t('Privacidad', 'Privacy')],
         ].map(([path, text]) => (
-          <Link
-            key={path}
-            href={localize(path, lang)}
-            className="flex min-h-11 items-center underline-offset-4 hover:underline"
-          >
+          <Link key={path} href={localize(path, lang)} className={item}>
             {text}
           </Link>
         ))}
-        <WeekRow className="order-last mt-6 w-full max-w-56 sm:hidden" />
+        <div className="order-last mt-6 basis-full sm:hidden">
+          <WeekRow className="w-full max-w-56" />
+        </div>
         <MadeBy lang={lang} />
         <LangSwitch />
       </div>
