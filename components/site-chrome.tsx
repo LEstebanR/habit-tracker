@@ -15,7 +15,7 @@ export const MadeBy = ({ lang }: { lang: Lang }) => (
     href={`https://www.lesteban.dev/${lang}`}
     className="flex min-h-11 items-center underline-offset-4 hover:underline"
   >
-    {tr(lang)('Hecha con ❤️ por LEsteban', 'Made with ❤️ by LEsteban')}
+    {tr(lang)('Hecho con ❤️ por LEsteban', 'Made with ❤️ by LEsteban')}
   </a>
 )
 

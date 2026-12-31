@@ -270,11 +270,12 @@ export function usePlanner({
   }
 
   /** Cambia de lugar con el vecino que se ve; los pausados no cuentan. */
-  function move(habit: Habit, neighbor: Habit) {
+  /** Lo pone en el puesto de otro y corre los demás. */
+  function move(habit: Habit, target: Habit) {
     const before = habits
-    const after = before.map((h) =>
-      h.id === habit.id ? neighbor : h.id === neighbor.id ? habit : h
-    )
+    const after = before.filter((h) => h.id !== habit.id)
+    const to = before.findIndex((h) => h.id === target.id)
+    after.splice(to, 0, habit)
     setHabits(after)
     void save(
       (api) => api.orderHabits(after.map((h) => h.id)),

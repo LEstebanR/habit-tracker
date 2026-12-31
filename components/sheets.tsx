@@ -18,8 +18,10 @@ import {
 } from '@/lib/habits'
 
 import { Dots } from './dots'
+import { Grip } from './grip'
 import { useLang, useT } from './lang'
 import { Mark } from './mark'
+import { useReorder } from './use-reorder'
 
 export type SheetProps = {
   habits: Habit[]
@@ -31,6 +33,8 @@ export type SheetProps = {
   hint?: string
   /** Sin esto, los nombres son solo texto. */
   onEdit?: (habit: Habit) => void
+  /** Pone un hábito en el puesto de otro. Sin esto, no se ordenan. */
+  onMove?: (habit: Habit, target: Habit) => void
 }
 
 function Cell({
@@ -129,10 +133,12 @@ export function MonthSheet({
   hint,
   onToggle,
   onEdit,
+  onMove,
 }: SheetProps & { year: number; month: number }) {
   const lang = useLang()
   const t = useT()
   const days = monthDays(year, month)
+  const order = useReorder(habits, onMove)
   const column = (day: Day, i: number) =>
     `${day === today ? 'bg-highlight text-on-highlight' : weekday(day) > 4 ? 'bg-shade' : ''} ${
       i > 0 && weekday(day) === 0 ? 'border-l-rule-strong' : 'border-l-rule'
@@ -140,12 +146,13 @@ export function MonthSheet({
 
   return (
     <table
+      data-sheet={order.sorting ? 'sorting' : ''}
       className="bg-sheet border-ink w-full table-fixed border-collapse border-y-2"
       onKeyDown={moveFocus}
     >
       <thead>
         <tr className="border-rule-strong border-b">
-          <th scope="col" className="w-52 px-3 text-left text-sm font-normal">
+          <th scope="col" className="w-56 px-3 text-left text-sm font-normal">
             {t('Hábito', 'Habit')}
           </th>
           {days.map((day, i) => (
@@ -178,28 +185,35 @@ export function MonthSheet({
       <tbody>
         {habits.map((habit, row) => {
           const done = marks.get(habit.id)!
+          const grip = order.grip(habit)
           return (
             <tr
               key={habit.id}
               data-row
+              {...order.row(habit, row)}
               className="border-rule border-b last:border-b-0"
             >
               <th scope="row" className="p-0 text-left font-normal">
                 {onEdit ? (
-                  <button
-                    type="button"
-                    onClick={() => onEdit(habit)}
-                    title={t(
-                      `Editar o eliminar ${habit.name}`,
-                      `Edit or delete ${habit.name}`
+                  <div className="flex">
+                    {grip && (
+                      <Grip {...grip} name={habit.name} className="w-8" />
                     )}
-                    className="hover:bg-shade flex h-10 w-full items-center gap-2 px-3 text-left focus-visible:-outline-offset-2"
-                  >
-                    <span className="min-w-0 flex-1 truncate">
-                      {habit.name}
-                    </span>
-                    <Dots />
-                  </button>
+                    <button
+                      type="button"
+                      onClick={() => onEdit(habit)}
+                      title={t(
+                        `Editar o eliminar ${habit.name}`,
+                        `Edit or delete ${habit.name}`
+                      )}
+                      className={`hover:bg-shade flex h-10 min-w-0 flex-1 items-center gap-2 pr-3 text-left focus-visible:-outline-offset-2 ${grip ? 'pl-1' : 'pl-3'}`}
+                    >
+                      <span className="min-w-0 flex-1 truncate">
+                        {habit.name}
+                      </span>
+                      <Dots />
+                    </button>
+                  </div>
                 ) : (
                   <span className="block truncate px-3">{habit.name}</span>
                 )}
@@ -242,9 +256,11 @@ export function WeekSheet({
   hint,
   onToggle,
   onEdit,
+  onMove,
 }: SheetProps & { start: Day }) {
   const lang = useLang()
   const t = useT()
+  const order = useReorder(habits, onMove)
   const days = Array.from({ length: 7 }, (_, i) => addDays(start, i))
   const column = (day: Day) =>
     day === today
@@ -254,7 +270,11 @@ export function WeekSheet({
         : ''
 
   return (
-    <div className="bg-sheet border-ink border-y-2" onKeyDown={moveFocus}>
+    <div
+      data-sheet={order.sorting ? 'sorting' : ''}
+      className="bg-sheet border-ink border-y-2"
+      onKeyDown={moveFocus}
+    >
       <div className="border-rule-strong grid grid-cols-7 border-b">
         {days.map((day) => (
           <div
@@ -273,31 +293,36 @@ export function WeekSheet({
       </div>
       {habits.map((habit, row) => {
         const done = marks.get(habit.id)!
+        const grip = order.grip(habit)
         return (
           <div
             key={habit.id}
-            className="border-rule-strong border-b last:border-b-0"
+            {...order.row(habit, row)}
+            className="bg-sheet border-rule-strong border-b last:border-b-0"
           >
-            <button
-              type="button"
-              disabled={!onEdit}
-              onClick={() => onEdit?.(habit)}
-              aria-label={t(
-                `Editar o eliminar ${habit.name}`,
-                `Edit or delete ${habit.name}`
-              )}
-              className="flex min-h-11 w-full items-center gap-3 px-3 text-left focus-visible:-outline-offset-2"
-            >
-              <span className="mr-auto min-w-0 truncate font-semibold">
-                {habit.name}
-              </span>
-              <span className="text-ink-soft shrink-0 text-sm tabular-nums">
-                {weekCount(habit, start)} {t('de', 'of')} {habit.perWeek}
-                <span aria-hidden="true"> · </span>
-                <Streak habit={habit} today={today} />
-              </span>
-              {onEdit && <Dots />}
-            </button>
+            <div className="flex">
+              {grip && <Grip {...grip} name={habit.name} className="w-10" />}
+              <button
+                type="button"
+                disabled={!onEdit}
+                onClick={() => onEdit?.(habit)}
+                aria-label={t(
+                  `Editar o eliminar ${habit.name}`,
+                  `Edit or delete ${habit.name}`
+                )}
+                className={`flex min-h-11 min-w-0 flex-1 items-center gap-3 pr-3 text-left focus-visible:-outline-offset-2 ${grip ? '' : 'pl-3'}`}
+              >
+                <span className="mr-auto min-w-0 truncate font-semibold">
+                  {habit.name}
+                </span>
+                <span className="text-ink-soft shrink-0 text-sm tabular-nums">
+                  {weekCount(habit, start)} {t('de', 'of')} {habit.perWeek}
+                  <span aria-hidden="true"> · </span>
+                  <Streak habit={habit} today={today} />
+                </span>
+                {onEdit && <Dots />}
+              </button>
+            </div>
             <div data-row className="border-rule grid grid-cols-7 border-t">
               {days.map((day, i) => (
                 <div

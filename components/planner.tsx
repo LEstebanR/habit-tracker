@@ -185,6 +185,7 @@ export function Planner({
     fresh,
     onToggle: toggle,
     onEdit: (habit: Habit) => setEditing(habit.id),
+    onMove: move,
   }
 
   return (
@@ -528,6 +529,8 @@ export function Planner({
           onDelete={() => remove(edited)}
           paused={isPaused(edited)}
           onPause={() => pause(edited)}
+          place={place + 1}
+          count={habits.length}
           onUp={place > 0 ? () => move(edited, habits[place - 1]) : undefined}
           onDown={
             place >= 0 && place < habits.length - 1

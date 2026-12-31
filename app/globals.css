@@ -851,6 +851,32 @@
   }
 }
 
+/* Filas que se ordenan arrastrando. En la tabla se mueven las celdas. */
+[data-sheet='sorting'] {
+  cursor: grabbing;
+  user-select: none;
+}
+[data-sheet='sorting'] :is(div[data-habit], tr[data-habit] > *) {
+  translate: 0 var(--shift, 0);
+  transition: translate 160ms var(--ease-pen);
+}
+[data-sheet='sorting'] :is(div[data-dragged], tr[data-dragged] > *) {
+  position: relative;
+  z-index: 2;
+  transition: none;
+}
+div[data-dragged] {
+  box-shadow: 0 10px 24px -8px oklch(0.15 0.03 252 / 0.45);
+}
+@layer base {
+  tr[data-dragged] > * {
+    background: var(--shade);
+    box-shadow:
+      0 2px 0 var(--ink),
+      0 -2px 0 var(--ink);
+  }
+}
+
 /* Tachón del día en que se eliminó un hábito. */
 .graph-day[data-ended] {
   background-image: linear-gradient(

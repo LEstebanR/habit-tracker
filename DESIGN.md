@@ -88,6 +88,7 @@ Son partes de la hoja, no piezas de una librería. Clases en `app/globals.css`; 
 - Eliminar pregunta si se conservan las marcas. Conservado, el hábito sale de la planilla y sigue en el gráfico, con un tachón rojo el día en que se eliminó. Se puede volver a llevar.
 - Las opciones de una pregunta van en `choices`: apiladas y a todo el ancho en el celular, en fila si caben, siempre a 12 px. Ningún botón queda pegado a otro.
 - Con sesión no se enlazan el blog ni el demo (`PublicLink`).
+- Los seis puntos antes del nombre son para arrastrar la fila y ordenar; con el teclado, flechas arriba y abajo. Solo salen si hay más de un hábito.
 - Los tres puntos junto al nombre indican que ahí se edita o se elimina.
 
 ## Portada

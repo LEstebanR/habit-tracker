@@ -75,6 +75,8 @@ export function AddHabit({
 export function EditHabit({
   habit,
   paused,
+  place,
+  count,
   onSave,
   onPause,
   onUp,
@@ -85,6 +87,9 @@ export function EditHabit({
 }: {
   habit: Habit
   paused: boolean
+  /** Puesto en la planilla, desde 1. */
+  place: number
+  count: number
   onSave: (input: HabitInput) => void
   onPause: () => void
   /** Sin función, no hay a dónde moverlo. */
@@ -147,29 +152,24 @@ export function EditHabit({
         <div hidden={confirming} className="flex flex-col gap-5">
           <Fields habit={habit} />
         </div>
-        <div
-          hidden={confirming}
-          className="border-rule-strong mt-7 flex flex-wrap items-center gap-3 border-t pt-5"
-        >
-          <button
-            type="button"
-            className="btn-line"
-            onClick={() => {
-              onPause()
-              dialog.current?.close()
-            }}
+        {!paused && count > 1 && (
+          <div
+            hidden={confirming}
+            role="group"
+            aria-labelledby={`${title}-orden`}
+            className="border-rule-strong mt-7 border-t pt-5"
           >
-            {paused ? t('Reanudar', 'Resume') : t('Pausar', 'Pause')}
-          </button>
-          {!paused && (
-            <>
+            <p id={`${title}-orden`} className="field-label">
+              {t('Orden en la planilla', 'Order on your sheet')}
+            </p>
+            <div className="flex flex-wrap items-center gap-3">
               <button
                 type="button"
                 className="btn-line"
                 disabled={!onUp}
                 onClick={onUp}
               >
-                {t('Subir', 'Move up')}
+                {t('Mover arriba', 'Move up')}
               </button>
               <button
                 type="button"
@@ -177,11 +177,29 @@ export function EditHabit({
                 disabled={!onDown}
                 onClick={onDown}
               >
-                {t('Bajar', 'Move down')}
+                {t('Mover abajo', 'Move down')}
               </button>
-            </>
-          )}
-          <p className="text-ink-soft w-full">
+              <p role="status" className="text-ink-soft tabular-nums">
+                {t(`Puesto ${place} de ${count}`, `${place} of ${count}`)}
+              </p>
+            </div>
+          </div>
+        )}
+        <div
+          hidden={confirming}
+          className="border-rule-strong mt-6 flex items-center gap-4 border-t pt-5"
+        >
+          <button
+            type="button"
+            className="btn-line shrink-0"
+            onClick={() => {
+              onPause()
+              dialog.current?.close()
+            }}
+          >
+            {paused ? t('Reanudar', 'Resume') : t('Pausar', 'Pause')}
+          </button>
+          <p className="text-ink-soft">
             {paused
               ? t(
                   'Está en pausa. Al reanudarlo, la racha sigue donde quedó.',
