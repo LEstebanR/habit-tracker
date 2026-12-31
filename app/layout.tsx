@@ -1,40 +1,40 @@
-import type { Metadata } from 'next'
-import { Geist, Geist_Mono } from 'next/font/google'
-import './globals.css'
-import { Footer } from '@/components/ui/footer'
-import { Toaster } from 'sonner'
+import type { Metadata, Viewport } from 'next'
+import {
+  Atkinson_Hyperlegible_Next,
+  Sofia_Sans_Extra_Condensed,
+} from 'next/font/google'
 
-const geistSans = Geist({
+import './globals.css'
+
+const atkinson = Atkinson_Hyperlegible_Next({
   subsets: ['latin'],
-  variable: '--font-geist-sans',
+  variable: '--font-atkinson',
 })
 
-const geistMono = Geist_Mono({
+const sofia = Sofia_Sans_Extra_Condensed({
   subsets: ['latin'],
-  variable: '--font-geist-mono',
+  variable: '--font-sofia',
 })
 
 export const metadata: Metadata = {
-  description: 'Habit tracker',
-  title: 'Habit tracker',
+  title: 'Planilla de hábitos',
+  description:
+    'Una planilla para marcar tus hábitos cada día y ver tu constancia en el año.',
+}
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#f4f7f8' },
+    { media: '(prefers-color-scheme: dark)', color: '#0d1319' },
+  ],
 }
 
 export default function RootLayout({
   children,
-}: Readonly<{
-  children: React.ReactNode
-}>) {
+}: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} flex min-h-screen flex-col antialiased`}
-      >
-        <Toaster richColors position="top-center" />
-        <main className="flex flex-1 items-center justify-center">
-          <div className="w-full">{children}</div>
-        </main>
-        <Footer />
-      </body>
+    <html lang="es" className={`${atkinson.variable} ${sofia.variable}`}>
+      <body>{children}</body>
     </html>
   )
 }

@@ -1,17 +1,9 @@
-#!/bin/bash
+#!/bin/sh
+# Solo los deploys de producción migran la base de datos.
+set -eu
 
-echo "🚀 Starting Vercel build process..."
+if [ "${VERCEL_ENV:-}" = "production" ]; then
+  bunx prisma migrate deploy
+fi
 
-echo "📦 Installing dependencies..."
-npm install
-
-echo "🔧 Generating Prisma client..."
-npx prisma generate
-
-echo "🗄️  Running database migrations..."
-npx prisma migrate deploy
-
-echo "🏗️  Building Next.js application..."
-npm run build
-
-echo "✅ Build completed successfully!"
+exec bun run build

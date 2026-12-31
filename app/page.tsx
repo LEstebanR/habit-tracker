@@ -1,78 +1,37 @@
-'use client'
-import { SessionProvider } from 'next-auth/react'
+import { createHabit, deleteHabit, setMark, updateHabit } from '@/app/actions'
+import { Landing } from '@/components/landing'
+import { Planner } from '@/components/planner'
+import { getUser } from '@/lib/auth'
+import { fromDate, todayIn } from '@/lib/dates'
+import type { Habit } from '@/lib/habits'
+import { prisma } from '@/lib/prisma'
 
-import { AuthForm } from '@/components/auth-form'
-import { useState, useEffect } from 'react'
-import { HabitsApp } from '@/components/habits-app'
-import { signInWithGoogle } from './actions'
-import { useSession, signOut } from 'next-auth/react'
+export const dynamic = 'force-dynamic'
 
-interface User {
-  email: string
-  id: string
-  name: string
-}
+export default async function Home() {
+  // Solo para el primer render; el navegador corrige a su zona horaria.
+  const today = todayIn('America/Bogota')
+  const user = await getUser()
+  if (!user) return <Landing today={today} />
 
-function HomeContent() {
-  const [user, setUser] = useState<User | null>(null)
-  const [isDemoMode, setIsDemoMode] = useState(false)
-  const { data: session, status } = useSession()
-
-  useEffect(() => {
-    if (session?.user) {
-      // Safely check that all required fields are present before setting user
-      if (session.user.id && session.user.email && session.user.name) {
-        setUser({
-          email: session.user.email,
-          id: session.user.id,
-          name: session.user.name,
-        })
-      }
-    } else if (status === 'unauthenticated') {
-      setUser(null)
-    }
-  }, [session, status])
-
-  const handleLogout = () => {
-    signOut()
-    setIsDemoMode(false)
-  }
-
-  const handleDemoMode = () => {
-    setUser({
-      email: 'demo@example.com',
-      id: 'demo',
-      name: 'Demo User',
-    })
-    setIsDemoMode(true)
-  }
-
-  if (status === 'loading') {
-    return (
-      <div className="bg-background flex items-center justify-center">
-        <div className="text-center">
-          <div className="border-primary mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-4 border-t-transparent"></div>
-          <p className="text-muted-foreground">Loading...</p>
-        </div>
-      </div>
-    )
-  }
-
-  if (!user) {
-    return (
-      <AuthForm onDemo={handleDemoMode} signInWithGoogle={signInWithGoogle} />
-    )
-  }
+  const rows = await prisma.habit.findMany({
+    where: { userId: user.id },
+    include: { entries: { select: { day: true } } },
+    orderBy: { createdAt: 'asc' },
+  })
+  const habits: Habit[] = rows.map((row) => ({
+    id: row.id,
+    name: row.name,
+    perWeek: row.perWeek,
+    startsOn: fromDate(row.startsOn),
+    days: row.entries.map((entry) => fromDate(entry.day)),
+  }))
 
   return (
-    <HabitsApp user={user} onLogout={handleLogout} isDemoMode={isDemoMode} />
-  )
-}
-
-export default function Home() {
-  return (
-    <SessionProvider>
-      <HomeContent />
-    </SessionProvider>
+    <Planner
+      habits={habits}
+      serverToday={today}
+      actions={{ createHabit, deleteHabit, setMark, updateHabit }}
+    />
   )
 }

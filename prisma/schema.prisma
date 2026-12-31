@@ -1,74 +1,92 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
-}
-
-model User {
-  id            String         @id @default(cuid())
-  email         String         @unique
-  name          String?
-  image         String?        // avatar de Google si quieres
-  totalXP       Int            @default(0)
-  level         Int            @default(1)
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
-
-  habits        Habit[]
-  subscription  Subscription?
 }
 
 model Habit {
-  id             String       @id @default(cuid())
-  title          String
-  iconName       String       @default("Heart")
-  color          String       @default("bg-blue-500")
-  createdAt      DateTime     @default(now())
-  updatedAt      DateTime     @updatedAt
-  xpReward       Int          @default(10)
-  currentStreak  Int          @default(0)
-  longestStreak  Int          @default(0)
-  lastCompleted  DateTime?
+  id        String   @id @default(cuid())
+  name      String
+  /// Meta de veces por semana. 7 = todos los días.
+  perWeek   Int      @default(7)
+  /// Día local en que se empezó a llevar.
+  startsOn  DateTime @db.Date
+  createdAt DateTime @default(now())
 
+  userId  String
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  entries Entry[]
+
+  @@index([userId])
+}
+
+/// Un día cumplido. Si no hay fila, no se hizo.
+model Entry {
+  habitId String
+  /// Día del calendario del usuario, sin hora ni zona.
+  day     DateTime @db.Date
+  habit   Habit    @relation(fields: [habitId], references: [id], onDelete: Cascade)
+
+  @@id([habitId, day])
+}
+
+// Tablas de better-auth
+
+model User {
+  id            String    @id
+  name          String
+  email         String    @unique
+  emailVerified Boolean   @default(false)
+  image         String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @default(now()) @updatedAt
+  sessions      Session[]
+  accounts      Account[]
+  habits        Habit[]
+}
+
+model Session {
+  id        String   @id
+  token     String   @unique
+  expiresAt DateTime
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
   userId    String
-  user      User         @relation(fields: [userId], references: [id])
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  entries   HabitEntry[]
+  @@index([userId])
 }
 
-model HabitEntry {
-  id        String     @id @default(cuid())
-  date      DateTime   // el día específico
-  completed Boolean    @default(false)
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  habitId   String
-  habit     Habit      @relation(fields: [habitId], references: [id], onDelete: Cascade)
-
-  @@unique([habitId, date]) // un registro por hábito/día
+  @@index([userId])
 }
 
-model Subscription {
-  id          String   @id @default(cuid())
-  plan        Plan     @default(FREE)
-  stripeId    String?  // o el provider que uses
-  active      Boolean  @default(true)
-  startedAt   DateTime @default(now())
-  expiresAt   DateTime?
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @default(now()) @updatedAt
 
-  userId      String   @unique
-  user        User     @relation(fields: [userId], references: [id])
-}
-
-enum Plan {
-  FREE
-  PREMIUM
+  @@index([identifier])
 }

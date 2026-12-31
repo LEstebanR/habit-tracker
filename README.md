@@ -1,36 +1,74 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Planilla de hábitos
 
-## Getting Started
+Una planilla para marcar hábitos cada día y ver la constancia del año.
 
-First, run the development server:
+**[habit-tracker](https://habit-tracker-mu-amber.vercel.app)** · [demo sin cuenta](https://habit-tracker-mu-amber.vercel.app/demo)
+
+- **Hoja del mes** en pantallas grandes y **de la semana** en el celular. Cada casilla se marca y se desmarca, también en días pasados.
+- **Gráfico anual** como el de GitHub, para todos los hábitos o para uno.
+- **Frecuencia por hábito**: todos los días o de 1 a 6 veces por semana.
+- **Rachas** en días seguidos (hábitos diarios) o en semanas con la meta cumplida (los demás). El día o la semana en curso no rompe la racha hasta que termina.
+- Entrada solo con Google. Modo claro y oscuro según el sistema.
+
+## Stack
+
+Next.js 16 · React 19 · Tailwind CSS 4 · Prisma 7 · Postgres (Neon) · better-auth · Vitest · Vercel
+
+## Desarrollo
+
+Necesitas [Bun](https://bun.sh) 1.3, Node 22 y una base Postgres.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
+bun install
+cp .env.example .env   # y completa los valores
+bun run db:migrate
 bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+`/demo` funciona sin base de datos ni credenciales.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Variables de entorno
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Variable                                   | Para qué                                     |
+| ------------------------------------------ | -------------------------------------------- |
+| `DATABASE_URL`                             | Conexión de la app (en Neon, la del pooler)  |
+| `DIRECT_URL`                               | Conexión directa, la usan las migraciones    |
+| `BETTER_AUTH_SECRET`                       | Firma de sesiones: `openssl rand -base64 32` |
+| `BETTER_AUTH_URL`                          | URL pública de la app, sin `/` al final      |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Cliente de OAuth de Google                   |
 
-## Learn More
+### Credenciales de Google
 
-To learn more about Next.js, take a look at the following resources:
+En [Google Cloud → Credenciales](https://console.cloud.google.com/apis/credentials) crea un **ID de cliente de OAuth** de tipo _aplicación web_ con estas URI de redirección:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```
+http://localhost:3000/api/auth/callback/google
+https://habit-tracker-mu-amber.vercel.app/api/auth/callback/google
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Comandos
 
-## Deploy on Vercel
+| Comando                              | Qué hace                                |
+| ------------------------------------ | --------------------------------------- |
+| `bun run test`                       | Tests de fechas, rachas y gráfico       |
+| `bun run typecheck` / `bun run lint` | Tipos y lint                            |
+| `bun run format`                     | Prettier                                |
+| `bun run db:migrate`                 | Crea y aplica migraciones en desarrollo |
+| `bun run db:studio`                  | Explora la base de datos                |
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Cómo está organizado
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```
+app/          páginas, server actions (actions.ts) y ruta de auth
+components/   planilla, gráfico anual y formularios
+lib/          fechas, rachas, auth y Prisma
+prisma/       esquema y migraciones
+```
+
+Un día es siempre un texto `YYYY-MM-DD` en el calendario de quien usa la app, y se guarda como `DATE`: así una marca hecha de noche no salta al día siguiente. Las rachas se calculan desde las marcas; no se guardan.
+
+El sistema visual está en [DESIGN.md](DESIGN.md).
+
+## Deploy
+
+Cada push a `main` despliega en Vercel y aplica las migraciones pendientes (`scripts/vercel-build.sh`).

@@ -1,33 +1,11 @@
-import { FlatCompat } from '@eslint/eslintrc'
-import { dirname } from 'path'
-import { fileURLToPath } from 'url'
+import { defineConfig, globalIgnores } from 'eslint/config'
+import nextVitals from 'eslint-config-next/core-web-vitals'
+import nextTs from 'eslint-config-next/typescript'
 
-const __filename = fileURLToPath(import.meta.url)
-const __dirname = dirname(__filename)
-
-const compat = new FlatCompat({
-  baseDirectory: __dirname,
-})
-
-const eslintConfig = [
-  {
-    ignores: [
-      'prisma/generated/**',
-      'lib/generated/**',
-      'node_modules/**',
-      '.next/**',
-      'build/**',
-      'dist/**',
-      'coverage/**',
-      'public/**',
-      '*.config.js',
-      '*.config.mjs',
-      '*.config.ts',
-      '*.config.mts',
-      'next-env.d.ts',
-    ],
-  },
-  ...compat.extends('next/core-web-vitals', 'next/typescript', 'prettier'),
-]
+const eslintConfig = defineConfig([
+  ...nextVitals,
+  ...nextTs,
+  globalIgnores(['.next/**', 'next-env.d.ts']),
+])
 
 export default eslintConfig

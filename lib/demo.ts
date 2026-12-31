@@ -1,0 +1,39 @@
+import { addDays, weekday, type Day } from './dates'
+import type { Habit } from './habits'
+
+// Pseudoaleatorio estable: el servidor y el navegador dibujan lo mismo.
+const noise = (a: number, b: number) => {
+  const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453
+  return x - Math.floor(x)
+}
+
+const SAMPLES = [
+  { name: 'Leer 20 minutos', perWeek: 7, odds: 0.86, since: 364 },
+  { name: 'Entrenar', perWeek: 4, odds: 0.62, since: 290 },
+  { name: 'Dormir antes de las 11', perWeek: 5, odds: 0.66, since: 210 },
+  { name: 'Practicar inglés', perWeek: 3, odds: 0.48, since: 120 },
+]
+
+export function demoHabits(today: Day): Habit[] {
+  return SAMPLES.map(({ name, perWeek, odds, since }, h) => {
+    const days: Day[] = []
+    for (let ago = since; ago >= 0; ago--) {
+      const day = addDays(today, -ago)
+      const slump = Math.sin((ago + h * 17) / 23) * 0.18
+      const weekend = weekday(day) > 4 ? 0.15 : 0
+      const recent = ago > 0 && ago < 6 && h === 0 ? 1 : 0
+      if (
+        ago === 0 ? h === 0 : noise(ago, h) < odds + slump - weekend + recent
+      ) {
+        days.push(day)
+      }
+    }
+    return {
+      id: `demo-${h}`,
+      name,
+      perWeek,
+      startsOn: addDays(today, -since),
+      days,
+    }
+  })
+}

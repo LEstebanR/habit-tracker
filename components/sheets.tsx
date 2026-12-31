@@ -1,0 +1,265 @@
+'use client'
+
+import {
+  longDay,
+  monthDays,
+  weekday,
+  WEEKDAYS,
+  addDays,
+  type Day,
+} from '@/lib/dates'
+import { currentStreak, streakLabel, type Habit } from '@/lib/habits'
+
+import { Mark } from './mark'
+
+export type SheetProps = {
+  habits: Habit[]
+  marks: Map<string, Set<Day>>
+  today: Day
+  fresh: string | null
+  onToggle: (habit: Habit, day: Day) => void
+  onEdit: (habit: Habit) => void
+}
+
+const initial = (day: Day) => 'LMXJVSD'[weekday(day)]
+
+function Cell({
+  habit,
+  day,
+  today,
+  done,
+  fresh,
+  onToggle,
+  className,
+}: {
+  habit: Habit
+  day: Day
+  today: Day
+  done: boolean
+  fresh: boolean
+  onToggle: SheetProps['onToggle']
+  className: string
+}) {
+  if (day > today) return <span className={`block ${className}`} />
+  const isToday = day === today
+  return (
+    <button
+      type="button"
+      data-cell
+      aria-pressed={done}
+      aria-label={`${habit.name}, ${longDay(day)}`}
+      onClick={() => onToggle(habit, day)}
+      className={`grid place-items-center focus-visible:relative focus-visible:z-10 focus-visible:-outline-offset-2 ${className} ${
+        isToday
+          ? 'text-on-highlight focus-visible:outline-on-highlight hover:bg-on-highlight/10'
+          : 'hover:bg-rule'
+      }`}
+    >
+      {done && <Mark day={day} fresh={fresh} />}
+    </button>
+  )
+}
+
+/** Las flechas mueven el foco entre casillas, como en una hoja de cálculo. */
+function moveFocus(event: React.KeyboardEvent<HTMLElement>) {
+  const step = {
+    ArrowLeft: [0, -1],
+    ArrowRight: [0, 1],
+    ArrowUp: [-1, 0],
+    ArrowDown: [1, 0],
+  }[event.key]
+  const cell = (event.target as HTMLElement).closest('[data-cell]')
+  if (!step || !cell) return
+  const rows = [...event.currentTarget.querySelectorAll('[data-row]')].map(
+    (row) => [...row.querySelectorAll<HTMLElement>('[data-cell]')]
+  )
+  const y = rows.findIndex((row) => row.includes(cell as HTMLElement))
+  const x = rows[y].indexOf(cell as HTMLElement)
+  const next = rows[y + step[0]]?.[x + step[1]]
+  if (next) {
+    event.preventDefault()
+    next.focus()
+  }
+}
+
+export function MonthSheet({
+  year,
+  month,
+  habits,
+  marks,
+  today,
+  fresh,
+  onToggle,
+  onEdit,
+}: SheetProps & { year: number; month: number }) {
+  const days = monthDays(year, month)
+  const column = (day: Day, i: number) =>
+    `${day === today ? 'bg-highlight text-on-highlight' : weekday(day) > 4 ? 'bg-shade' : ''} ${
+      i > 0 && weekday(day) === 0 ? 'border-l-rule-strong' : 'border-l-rule'
+    } border-l p-0`
+
+  return (
+    <table
+      className="bg-sheet border-ink w-full table-fixed border-collapse border-y-2"
+      onKeyDown={moveFocus}
+    >
+      <thead>
+        <tr className="border-rule-strong border-b">
+          <th scope="col" className="w-52 px-3 text-left text-sm font-normal">
+            Hábito
+          </th>
+          {days.map((day, i) => (
+            <th
+              key={day}
+              scope="col"
+              aria-label={longDay(day)}
+              aria-current={day === today ? 'date' : undefined}
+              className={`${column(day, i)} h-12 text-center font-normal`}
+            >
+              <span className="block text-xs leading-none opacity-70">
+                {initial(day)}
+              </span>
+              <span className="font-display mt-0.5 block text-xl leading-none font-bold tabular-nums">
+                {i + 1}
+              </span>
+            </th>
+          ))}
+          <th
+            scope="col"
+            className="border-l-rule-strong w-12 border-l pr-2 text-right text-sm font-normal"
+          >
+            Mes
+          </th>
+          <th scope="col" className="w-24 pr-3 text-right text-sm font-normal">
+            Racha
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {habits.map((habit) => {
+          const done = marks.get(habit.id)!
+          return (
+            <tr
+              key={habit.id}
+              data-row
+              className="border-rule border-b last:border-b-0"
+            >
+              <th scope="row" className="p-0 text-left font-normal">
+                <button
+                  type="button"
+                  onClick={() => onEdit(habit)}
+                  title={`Editar ${habit.name}`}
+                  className="hover:bg-shade block h-10 w-full truncate px-3 text-left focus-visible:-outline-offset-2"
+                >
+                  {habit.name}
+                </button>
+              </th>
+              {days.map((day, i) => (
+                <td key={day} className={column(day, i)}>
+                  <Cell
+                    className="h-10 w-full"
+                    day={day}
+                    done={done.has(day)}
+                    fresh={fresh === habit.id + day}
+                    habit={habit}
+                    onToggle={onToggle}
+                    today={today}
+                  />
+                </td>
+              ))}
+              <td className="border-l-rule-strong border-l pr-2 text-right tabular-nums">
+                {days.filter((day) => done.has(day)).length}
+              </td>
+              <td className="pr-3 text-right whitespace-nowrap tabular-nums">
+                {streakLabel(currentStreak(habit, today), habit.perWeek)}
+              </td>
+            </tr>
+          )
+        })}
+      </tbody>
+    </table>
+  )
+}
+
+export function WeekSheet({
+  start,
+  habits,
+  marks,
+  today,
+  fresh,
+  onToggle,
+  onEdit,
+}: SheetProps & { start: Day }) {
+  const days = Array.from({ length: 7 }, (_, i) => addDays(start, i))
+  const column = (day: Day) =>
+    day === today
+      ? 'bg-highlight text-on-highlight'
+      : weekday(day) > 4
+        ? 'bg-shade'
+        : ''
+
+  return (
+    <div className="bg-sheet border-ink border-y-2" onKeyDown={moveFocus}>
+      <div className="border-rule-strong grid grid-cols-7 border-b">
+        {days.map((day) => (
+          <div
+            key={day}
+            aria-current={day === today ? 'date' : undefined}
+            className={`py-2 text-center ${column(day)}`}
+          >
+            <span className="block text-sm leading-none">
+              {WEEKDAYS[weekday(day)].slice(0, 3)}
+            </span>
+            <span className="font-display mt-1 block text-3xl leading-none font-bold tabular-nums">
+              {Number(day.slice(8))}
+            </span>
+          </div>
+        ))}
+      </div>
+      {habits.map((habit) => {
+        const done = marks.get(habit.id)!
+        const count = days.filter((day) => done.has(day)).length
+        return (
+          <div
+            key={habit.id}
+            className="border-rule-strong border-b last:border-b-0"
+          >
+            <button
+              type="button"
+              onClick={() => onEdit(habit)}
+              aria-label={`Editar ${habit.name}`}
+              className="flex min-h-11 w-full items-center justify-between gap-4 px-3 text-left focus-visible:-outline-offset-2"
+            >
+              <span className="min-w-0 truncate font-semibold">
+                {habit.name}
+              </span>
+              <span className="text-ink-soft shrink-0 text-sm tabular-nums">
+                {count} de {habit.perWeek}
+                <span aria-hidden="true"> · </span>
+                {streakLabel(currentStreak(habit, today), habit.perWeek)}
+              </span>
+            </button>
+            <div data-row className="border-rule grid grid-cols-7 border-t">
+              {days.map((day, i) => (
+                <div
+                  key={day}
+                  className={`${column(day)} ${i ? 'border-rule border-l' : ''}`}
+                >
+                  <Cell
+                    className="h-12 w-full"
+                    day={day}
+                    done={done.has(day)}
+                    fresh={fresh === habit.id + day}
+                    habit={habit}
+                    onToggle={onToggle}
+                    today={today}
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+        )
+      })}
+    </div>
+  )
+}
