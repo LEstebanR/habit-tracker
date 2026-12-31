@@ -2,5 +2,12 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
   "installCommand": "bun install --frozen-lockfile",
-  "buildCommand": "sh scripts/vercel-build.sh"
+  "buildCommand": "sh scripts/vercel-build.sh",
+  "schedules": {
+    "recordatorios": {
+      "schedule": "0 * * * *",
+      "path": "/api/reminders",
+      "requestMethod": "GET"
+    }
+  }
 }

@@ -59,9 +59,7 @@ function Prompt({
     return (
       <>
         {t('Te toca: marca el', 'Your turn: mark')}{' '}
-        <span className="wipe bg-highlight text-on-highlight px-1">
-          {longDay(today, lang)}
-        </span>
+        <span className="wipe marker px-1">{longDay(today, lang)}</span>
       </>
     )
   }
@@ -72,7 +70,7 @@ function Prompt({
     )
   }
   return (
-    <span className="wipe bg-highlight text-on-highlight px-1">
+    <span className="wipe marker px-1">
       {t('Día completo. Mañana, también.', 'Day complete. Tomorrow, too.')}
     </span>
   )
@@ -126,7 +124,7 @@ export function SamplePhone(props: SampleProps) {
             {MONTHS[lang][parts(today).month]}
           </p>
           <p>
-            <span className="bg-highlight text-on-highlight px-1.5 py-0.5 font-semibold">
+            <span className="marker px-1.5 py-0.5 font-semibold">
               {done} {t('de', 'of')} {total}
             </span>
           </p>

@@ -84,7 +84,9 @@ export function ZoomStory({ days }: { days: GraphDay[] }) {
     const root = section.current
     const board = canvas.current
     const ctx = board?.getContext('2d')
-    if (!root || !board || !ctx) return
+    const box = frameBox.current
+    const items = list.current?.parentElement
+    if (!root || !board || !ctx || !box || !items) return
 
     const still = matchMedia('(prefers-reduced-motion: reduce)')
     const paths = STROKES.map((pair) => pair.map((d) => new Path2D(d)))
@@ -119,10 +121,9 @@ export function ZoomStory({ days }: { days: GraphDay[] }) {
     const measure = () => {
       width = board.clientWidth
       full = board.clientHeight
-      height = frameBox.current!.clientHeight
-      const first = list.current!.parentElement!
-      listEnd = first.offsetTop + first.offsetHeight
-      listRight = first.offsetLeft + first.offsetWidth
+      height = box.clientHeight
+      listEnd = items.offsetTop + items.offsetHeight
+      listRight = items.offsetLeft + items.offsetWidth
       const ratio = Math.min(devicePixelRatio, 2)
       const w = Math.round(width * ratio)
       const h = Math.round(full * ratio)

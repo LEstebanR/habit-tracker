@@ -1,9 +1,11 @@
+import { sameName } from './assistant'
 import { addDays, fromDate, isDay, toDate, todayIn, type Day } from './dates'
 import {
   MAX_HABITS,
   parseHabitInput,
   type Habit,
   type HabitInput,
+  type Pause,
 } from './habits'
 import { asLang, type Lang } from './i18n'
 import { prisma } from './prisma'
@@ -14,6 +16,23 @@ import { prisma } from './prisma'
  */
 
 const DEFAULT_TIME_ZONE = 'America/Bogota'
+
+export class NotFound extends Error {}
+
+const readPause = (text: string): Pause => {
+  const [from, to] = text.split('/')
+  return { from, to: to || null }
+}
+
+function writePauses(pauses: Pause[] = []) {
+  if (
+    pauses.length > 500 ||
+    pauses.some((p) => !isDay(p.from) || (p.to !== null && !isDay(p.to)))
+  ) {
+    throw new Error('Pausa no válida')
+  }
+  return pauses.map((p) => `${p.from}/${p.to ?? ''}`)
+}
 
 /** Acepta el "hoy" de cualquier zona horaria, pero nada posterior. */
 function requirePastDay(day: Day) {
@@ -31,7 +50,7 @@ export async function getPlanner(userId: string) {
       lang: true,
       habits: {
         include: { entries: { select: { day: true } } },
-        orderBy: { createdAt: 'asc' },
+        orderBy: [{ position: 'asc' }, { createdAt: 'asc' }],
       },
     },
   })
@@ -41,12 +60,15 @@ export async function getPlanner(userId: string) {
     perWeek: row.perWeek,
     weekdays: row.weekdays,
     startsOn: fromDate(row.startsOn),
+    pauses: row.pauses.map(readPause),
     days: row.entries.map((entry) => fromDate(entry.day)),
   }))
   return {
     habits,
     timeZone: user.timeZone,
     lang: user.lang,
+    /** Para que el navegador sepa si guarda algo más nuevo que esta copia. */
+    loadedAt: Date.now(),
     today: todayIn(user.timeZone ?? DEFAULT_TIME_ZONE),
   }
 }
@@ -74,7 +96,7 @@ export async function setMarks(
   const ids = [...new Set(habitIds.map(String))]
   const dates = days.map(requirePastDay)
   const owned = await prisma.habit.count({ where: { id: { in: ids }, userId } })
-  if (owned !== ids.length) throw new Error('Hábito no encontrado')
+  if (owned !== ids.length) throw new NotFound('Hábito no encontrado')
 
   if (done) {
     await prisma.entry.createMany({
@@ -88,6 +110,15 @@ export async function setMarks(
   }
 }
 
+/** Al final de la planilla. */
+async function nextPosition(userId: string) {
+  const { _max } = await prisma.habit.aggregate({
+    where: { userId },
+    _max: { position: true },
+  })
+  return (_max.position ?? -1) + 1
+}
+
 export async function createHabit(
   userId: string,
   input: HabitInput,
@@ -99,7 +130,12 @@ export async function createHabit(
     throw new Error('Demasiados hábitos')
   }
   const habit = await prisma.habit.create({
-    data: { ...data, startsOn: date, userId },
+    data: {
+      ...data,
+      startsOn: date,
+      userId,
+      position: await nextPosition(userId),
+    },
   })
   return { id: habit.id, ...data, startsOn: fromDate(date), days: [] }
 }
@@ -119,6 +155,68 @@ export async function updateHabit(
 export async function deleteHabit(userId: string, id: string) {
   await prisma.habit.deleteMany({ where: { id: String(id), userId } })
 }
+
+export async function setPauses(userId: string, id: string, pauses: Pause[]) {
+  const { count } = await prisma.habit.updateMany({
+    where: { id: String(id), userId },
+    data: { pauses: writePauses(pauses) },
+  })
+  if (!count) throw new NotFound('Hábito no encontrado')
+}
+
+/** Guarda el orden de la planilla. Los que no vengan quedan donde estaban. */
+export async function orderHabits(userId: string, ids: string[]) {
+  await prisma.$transaction(
+    ids.slice(0, MAX_HABITS).map((id, position) =>
+      prisma.habit.updateMany({
+        where: { id: String(id), userId },
+        data: { position },
+      })
+    )
+  )
+}
+
+/**
+ * Pasa a la cuenta la planilla que se llevaba en el navegador. Un hábito con
+ * el mismo nombre no se repite: se le suman las marcas.
+ */
+export async function importHabits(userId: string, list: Habit[]) {
+  const { habits } = await getPlanner(userId)
+  const known = habits.map(({ id, name }) => ({ id, name }))
+  const incoming = list.map((habit) => ({
+    data: parseHabitInput(habit),
+    startsOn: requirePastDay(habit.startsOn),
+    pauses: writePauses(habit.pauses),
+    days: [...new Set(habit.days)].slice(0, 5000).map(requirePastDay),
+  }))
+  const extra = incoming.filter(
+    ({ data }) => !known.some((h) => sameName(h.name, data.name))
+  )
+  if (known.length + extra.length > MAX_HABITS) {
+    throw new Error('Demasiados hábitos')
+  }
+  let position = await nextPosition(userId)
+  await prisma.$transaction(async (tx) => {
+    for (const { data, startsOn, pauses, days } of incoming) {
+      let habit = known.find((h) => sameName(h.name, data.name))
+      if (!habit) {
+        habit = await tx.habit.create({
+          data: { ...data, startsOn, pauses, userId, position: position++ },
+          select: { id: true, name: true },
+        })
+        known.push(habit)
+      }
+      await tx.entry.createMany({
+        data: days.map((day) => ({ habitId: habit.id, day })),
+        skipDuplicates: true,
+      })
+    }
+  })
+}
+
+/** Borra la cuenta con todo lo suyo: hábitos, marcas, sesiones y permisos. */
+export const deleteAccount = (userId: string) =>
+  prisma.user.delete({ where: { id: userId } })
 
 /** Asistentes con permiso vigente sobre la planilla. */
 export async function getConnections(userId: string) {

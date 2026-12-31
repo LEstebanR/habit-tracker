@@ -24,6 +24,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       page('/'),
       page('/demo'),
       page('/conectar'),
+      page('/privacidad'),
       page('/blog', newest),
       ...POSTS[lang].map(({ meta }) =>
         page(`/blog/${meta.slug}`, meta.updated)

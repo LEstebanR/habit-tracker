@@ -15,7 +15,9 @@ import { PostList } from './post-list'
 import { Preferences } from './preferences'
 import { RhythmLab } from './rhythm-lab'
 import { SamplePage, SamplePhone } from './sample'
+import { ResumeSheet } from './resume-sheet'
 import { SiteFooter } from './site-chrome'
+import { StartLink } from './start-link'
 import { ZoomStory } from './zoom-story'
 
 /** El último viernes entre el 19 y el 25: siempre hay mes y semana que mostrar. */
@@ -47,8 +49,15 @@ const facts = (lang: Lang): [string, string][] => {
     [
       t('En todas partes', 'Everywhere'),
       t(
-        'Entras con Google y ves las mismas marcas en el celular y en el computador.',
-        'Sign in with Google and see the same marks on your phone and computer.'
+        'Empiezas sin cuenta. Si entras con Google, ves las mismas marcas en el celular y en el computador.',
+        'Start without an account. Sign in with Google to see the same marks on your phone and computer.'
+      ),
+    ],
+    [
+      t('Te lo recuerda', 'It reminds you'),
+      t(
+        'Un aviso al día, a la hora que elijas y solo si te falta algo.',
+        'One reminder a day, at the time you choose and only if something is left.'
       ),
     ],
     [
@@ -108,6 +117,7 @@ export function Landing({ today, lang }: { today: Day; lang: Lang }) {
           ],
         }}
       />
+      <ResumeSheet />
       <LandingBar />
       <main>
         <section
@@ -118,7 +128,10 @@ export function Landing({ today, lang }: { today: Day; lang: Lang }) {
           <Flood />
           <Depth className="hero mx-auto max-w-[100rem] px-4 pt-3 sm:px-8">
             {/* Por encima del título: su caja sube más que las letras. */}
-            <Preferences className="relative z-10 mb-2 justify-end font-semibold" />
+            <div className="relative z-10 mb-2 flex items-center justify-end gap-x-6 font-semibold">
+              <Preferences />
+              <GoogleButton quiet label={t('Entrar', 'Sign in')} />
+            </div>
             <h1 className="hero-title">
               {t('Hoy', 'Today')}{' '}
               <span className="sheet:inline block">{t('también', 'too')}</span>
@@ -131,7 +144,7 @@ export function Landing({ today, lang }: { today: Day; lang: Lang }) {
                 )}
               </p>
               <div className="flex flex-wrap items-start gap-3">
-                <GoogleButton />
+                <StartLink />
                 <Link href={`/${lang}/demo`} className="btn-line">
                   {t('Probar el demo', 'Try the demo')}
                 </Link>
@@ -215,7 +228,7 @@ export function Landing({ today, lang }: { today: Day; lang: Lang }) {
               <p className="text-xl">
                 {t('Con un solo hábito alcanza.', 'One habit is enough.')}
               </p>
-              <GoogleButton />
+              <StartLink />
             </div>
             <h2 className="closing-title">{t('Empieza hoy', 'Start today')}</h2>
           </div>

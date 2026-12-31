@@ -17,11 +17,15 @@ export type Schedule = {
 
 export const DAILY: Schedule = { perWeek: 7, weekdays: [] }
 
+/** Días sin llevar el hábito, los dos incluidos. Sin `to`, sigue en pausa. */
+export type Pause = { from: Day; to: Day | null }
+
 export type Habit = Schedule & {
   id: string
   name: string
   startsOn: Day
   days: Day[]
+  pauses?: Pause[]
 }
 
 export type HabitInput = Pick<Habit, 'name' | keyof Schedule>
@@ -45,9 +49,36 @@ export function parseHabitInput(input: HabitInput): HabitInput {
   return { name, perWeek, weekdays: perWeek === 7 ? [] : weekdays }
 }
 
-/** Si el hábito toca ese día. Sin días fijos, toca cualquiera. */
-export const isDue = ({ weekdays }: Schedule, day: Day) =>
+type Pausable = { pauses?: Pause[] }
+
+/** Si el día es de los fijos. Sin días fijos, sirve cualquiera. */
+const fits = ({ weekdays }: Schedule, day: Day) =>
   !weekdays.length || weekdays.includes(weekday(day))
+
+const covers = ({ pauses = [] }: Pausable, from: Day, to: Day) =>
+  pauses.some((p) => p.from <= to && (p.to === null || p.to >= from))
+
+/** Si el hábito toca ese día. En pausa no toca ninguno. */
+export const isDue = (habit: Schedule & Pausable, day: Day) =>
+  fits(habit, day) && !covers(habit, day, day)
+
+export const isPaused = ({ pauses = [] }: Pausable) =>
+  pauses.some((p) => p.to === null)
+
+/** Pausa desde hoy, o reanuda desde hoy si ya estaba en pausa. */
+export function togglePause(habit: Habit, today: Day): Habit {
+  const { pauses = [] } = habit
+  if (!isPaused(habit)) {
+    return { ...habit, pauses: [...pauses, { from: today, to: null }] }
+  }
+  const to = addDays(today, -1)
+  return {
+    ...habit,
+    pauses: pauses
+      .map((p) => (p.to === null ? { ...p, to } : p))
+      .filter((p) => p.to! >= p.from),
+  }
+}
 
 /** Lo que cuenta para «hoy 2 de 4»: lo que toca y lo que se hizo de más. */
 export function dayCount(habits: Habit[], day: Day) {
@@ -60,8 +91,7 @@ export function dayCount(habits: Habit[], day: Day) {
 export function weekCount(habit: Habit, day: Day) {
   const from = startOfWeek(day)
   const to = addDays(from, 6)
-  return habit.days.filter((d) => d >= from && d <= to && isDue(habit, d))
-    .length
+  return habit.days.filter((d) => d >= from && d <= to && fits(habit, d)).length
 }
 
 /**
@@ -105,20 +135,30 @@ export const countsDays = ({ perWeek, weekdays }: Schedule) =>
 
 /** Periodos cumplidos y cómo pasar al siguiente o al anterior. */
 function periods(habit: Habit) {
+  const met = countsDays(habit)
+    ? new Set(habit.days.filter((day) => fits(habit, day)))
+    : goalWeeks(habit.days, habit.perWeek)
+  const last = [...met].reduce((a, b) => (a > b ? a : b), '')
+  /** Salta lo que no toca, salvo que se haya cumplido de todas formas. */
+  const skip = (from: Day, step: number, due: (day: Day) => boolean): Day => {
+    let day = addDays(from, step)
+    while (!due(day) && !met.has(day)) {
+      const open = habit.pauses?.find((p) => p.to === null)
+      if (step > 0 && open && day >= open.from && day > last) return ''
+      day = addDays(day, step)
+    }
+    return day
+  }
   if (!countsDays(habit)) {
     return {
-      met: goalWeeks(habit.days, habit.perWeek),
-      move: (week: Day, way: 1 | -1) => addDays(week, way * 7),
+      met,
+      move: (week: Day, way: 1 | -1) =>
+        skip(week, way * 7, (w) => !covers(habit, w, addDays(w, 6))),
     }
   }
   return {
-    met: new Set(habit.days.filter((day) => isDue(habit, day))),
-    // Salta los días que no tocan.
-    move: (day: Day, way: 1 | -1) => {
-      do day = addDays(day, way)
-      while (!isDue(habit, day))
-      return day
-    },
+    met,
+    move: (day: Day, way: 1 | -1) => skip(day, way, (d) => isDue(habit, d)),
   }
 }
 

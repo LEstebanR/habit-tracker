@@ -19,8 +19,10 @@ export function proxy(request: NextRequest) {
     // Sin idioma la respuesta depende de la persona: no se puede guardar.
     return NextResponse.redirect(url, prefix ? 308 : 307)
   }
-  if (pathname === '/en/connect') {
-    url.pathname = '/en/conectar'
+  // Las carpetas de app/[lang] llevan el nombre en español.
+  const folder = localize(pathname, 'es').replace(/^\/es/, `/${lang}`)
+  if (folder !== pathname && !folder.startsWith(`/${lang}/blog/`)) {
+    url.pathname = folder
     return NextResponse.rewrite(url)
   }
 }

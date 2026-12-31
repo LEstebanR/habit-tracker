@@ -3,8 +3,11 @@ import type { Metadata } from 'next'
 import {
   createHabit,
   deleteHabit,
+  importHabits,
+  orderHabits,
   saveDevice,
   setMark,
+  setPauses,
   updateHabit,
 } from '@/app/actions'
 import { Landing } from '@/components/landing'
@@ -31,11 +34,22 @@ export default async function Home({ params }: Props) {
   const planner = await getPlanner(user.id)
   return (
     <Planner
+      mode="account"
       habits={planner.habits}
+      loadedAt={planner.loadedAt}
       serverToday={planner.today}
       timeZone={planner.timeZone}
       savedLang={planner.lang}
-      actions={{ createHabit, deleteHabit, saveDevice, setMark, updateHabit }}
+      actions={{
+        createHabit,
+        deleteHabit,
+        importHabits,
+        orderHabits,
+        saveDevice,
+        setMark,
+        setPauses,
+        updateHabit,
+      }}
     />
   )
 }

@@ -14,6 +14,7 @@ import {
   inlineFrequency,
   dayCount,
   isDue,
+  isPaused,
   streakLabel,
   weekCount,
   type Habit,
@@ -151,6 +152,7 @@ export function habitStatus(habit: Habit, day: Day, lang: Lang) {
     perWeek: habit.perWeek,
     weekdays: habit.weekdays.map((d) => WEEKDAYS[lang][d]),
     due: isDue(habit, day),
+    paused: isPaused(habit),
     done: habit.days.includes(day),
     doneThisWeek: weekCount(habit, day),
     streak: streakLabel(currentStreak(past, day), habit, lang),
@@ -177,7 +179,7 @@ export function dayReport(habits: Habit[], day: Day, today: Day, lang: Lang) {
         `${when} (${day}): ${done} ${t('de', 'of')} ${total} ${t('marcados', 'marked')}.`,
         ...list.map(
           (h) =>
-            `[${h.done ? 'x' : h.due ? ' ' : '-'}] ${h.name}${h.due ? '' : t(' (no toca ese día)', ' (not due that day)')} · ${weekLine(h, lang)}`
+            `[${h.done ? 'x' : h.due ? ' ' : '-'}] ${h.name}${h.paused ? t(' (en pausa)', ' (paused)') : h.due ? '' : t(' (no toca ese día)', ' (not due that day)')} · ${weekLine(h, lang)}`
         ),
       ].join('\n')
     : `${when} (${day}). ${t('La planilla está vacía.', 'The sheet is empty.')}`

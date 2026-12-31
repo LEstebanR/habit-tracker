@@ -5,6 +5,8 @@ import { siteName } from '@/lib/site'
 
 import { Brand } from './brand'
 import { Preferences } from './preferences'
+import { StartLink } from './start-link'
+import { WeekRow } from './week-row'
 
 export const SiteHeader = ({ lang }: { lang: Lang }) => (
   <header className="theme-light bg-highlight print:hidden">
@@ -24,9 +26,7 @@ export const SiteHeader = ({ lang }: { lang: Lang }) => (
       >
         Blog
       </Link>
-      <Link href={`/${lang}`} className="btn-primary">
-        {tr(lang)('Abrir mi planilla', 'Open my sheet')}
-      </Link>
+      <StartLink />
     </nav>
   </header>
 )
@@ -46,6 +46,7 @@ export function SiteFooter({ lang }: { lang: Lang }) {
           ['/blog', 'Blog'],
           ['/conectar', t('Conectar un asistente', 'Connect an assistant')],
           ['/demo', t('Probar el demo', 'Try the demo')],
+          ['/privacidad', t('Privacidad', 'Privacy')],
         ].map(([path, text]) => (
           <Link
             key={path}
@@ -55,6 +56,7 @@ export function SiteFooter({ lang }: { lang: Lang }) {
             {text}
           </Link>
         ))}
+        <WeekRow className="order-last mt-6 w-full max-w-56 sm:hidden" />
         <Preferences className="border-rule max-sm:mt-3 max-sm:w-full max-sm:border-t max-sm:pt-3 sm:border-l sm:pl-8" />
       </div>
     </footer>

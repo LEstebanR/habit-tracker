@@ -10,7 +10,12 @@ Una planilla para marcar hábitos cada día y ver la constancia del año.
 - **Rachas** en días (a diario y días fijos; los que no tocan se saltan) o en semanas con la meta cumplida (veces por semana). El día o la semana en curso no rompe la racha hasta que termina.
 - **[Blog](https://habitos.lesteban.dev/blog)** con guías y una plantilla de 2027 para imprimir.
 - **[Asistentes](https://habitos.lesteban.dev/conectar)**: Claude, ChatGPT y otros la manejan por MCP.
-- En español (`/es`) e inglés (`/en`), con modo claro y oscuro. Entrada solo con Google.
+- **Sin cuenta para empezar**: la planilla vive en el navegador (`/es/planilla`) y pasa a la cuenta al entrar con Google.
+- **Pausas** que conservan la racha, y orden a gusto.
+- **Sin conexión** se abre y se marca; las marcas se envían al volver.
+- **Recordatorio** diario opcional, a la hora elegida y solo si falta algo.
+- **Datos propios**: se descargan en CSV y la cuenta se elimina desde `/es/cuenta`.
+- En español (`/es`) e inglés (`/en`), con modo claro y oscuro.
 
 ## Stack
 
@@ -31,13 +36,15 @@ bun dev
 
 ### Variables de entorno
 
-| Variable                                   | Para qué                                     |
-| ------------------------------------------ | -------------------------------------------- |
-| `DATABASE_URL`                             | Conexión de la app (en Neon, la del pooler)  |
-| `DIRECT_URL`                               | Conexión directa, la usan las migraciones    |
-| `BETTER_AUTH_SECRET`                       | Firma de sesiones: `openssl rand -base64 32` |
-| `BETTER_AUTH_URL`                          | URL pública (auth, canónicas y sitemap)      |
-| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Cliente de OAuth de Google                   |
+| Variable                                   | Para qué                                           |
+| ------------------------------------------ | -------------------------------------------------- |
+| `DATABASE_URL`                             | Conexión de la app (en Neon, la del pooler)        |
+| `DIRECT_URL`                               | Conexión directa, la usan las migraciones          |
+| `BETTER_AUTH_SECRET`                       | Firma de sesiones: `openssl rand -base64 32`       |
+| `BETTER_AUTH_URL`                          | URL pública (auth, canónicas y sitemap)            |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Cliente de OAuth de Google                         |
+| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`    | Recordatorios: `bunx web-push generate-vapid-keys` |
+| `CRON_SECRET`                              | Protege `/api/reminders`: `openssl rand -hex 32`   |
 
 ### Credenciales de Google
 
@@ -73,6 +80,13 @@ Un día es siempre un texto `YYYY-MM-DD` en el calendario de quien usa la app, y
 
 El sistema visual está en [DESIGN.md](DESIGN.md).
 
+## Sin conexión y recordatorios
+
+- `components/use-planner.ts` tiene el estado de la planilla en sus tres modos: cuenta, navegador y demo. Las marcas pasan por una cola en `localStorage` (`lib/local.ts`) que se vacía cuando hay conexión.
+- `public/sw.js` guarda la planilla para abrirla sin conexión y muestra los avisos. Solo se registra en producción.
+- `/api/reminders` corre cada hora (`schedules` en `vercel.json`) y avisa una vez al día a quien le falte algo. Si la hora exacta falla, lo intenta hasta dos horas después.
+- Lo que se guarda y quién lo procesa está en `/es/privacidad`: si cambia, se actualiza ahí.
+
 ## Idiomas y tema
 
 - Los dos textos van juntos donde se usan: `t('Hoy', 'Today')`, con `useT()` en componentes de cliente y `tr(lang)` en el resto. No hay archivos de traducción.
@@ -92,7 +106,7 @@ El sistema visual está en [DESIGN.md](DESIGN.md).
 | `get_year`      | Resumen del año por hábito y por mes                   |
 | `mark_habits`   | Marca o desmarca varios hábitos en varios días         |
 | `create_habits` | Crea uno o varios, sin repetir nombres                 |
-| `update_habit`  | Cambia nombre o frecuencia                             |
+| `update_habit`  | Cambia nombre o frecuencia, pausa o reanuda            |
 | `delete_habit`  | Elimina; sin `confirm` solo dice qué se perdería       |
 
 - Las tools están en `lib/mcp.ts`, sobre la misma capa de datos que la app (`lib/store.ts`). Toda función nueva de la app debería tener la suya.

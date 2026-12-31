@@ -13,6 +13,9 @@ import {
   currentStreak,
   dayCount,
   dayPlan,
+  isDue,
+  isPaused,
+  togglePause,
   frequencyLabel,
   parseHabitInput,
   weekCount,
@@ -202,5 +205,58 @@ describe('dayPlan', () => {
     expect(plan(habit(4, ['2026-12-28']))).toMatchObject({ lastChance: false })
     expect(plan(habit(6, ['2026-12-28']))).toMatchObject({ lastChance: false })
     expect(plan(habit(7, []))).toMatchObject({ lastChance: false })
+  })
+})
+
+describe('pausas', () => {
+  const run = (from: string, n: number) =>
+    Array.from({ length: n }, (_, i) => addDays(from, i))
+
+  it('conserva la racha durante la pausa y la sigue al reanudar', () => {
+    const before = habit(7, run('2026-12-01', 10))
+    const paused = togglePause(before, '2026-12-11')
+    expect(isPaused(paused)).toBe(true)
+    expect(currentStreak(paused, '2026-12-25')).toBe(10)
+    expect(bestStreak(paused)).toBe(10)
+    expect(dayPlan([paused], '2026-12-25')).toEqual([])
+
+    const back = togglePause(paused, '2026-12-26')
+    expect(back.pauses).toEqual([{ from: '2026-12-11', to: '2026-12-25' }])
+    expect(currentStreak(back, '2026-12-26')).toBe(10)
+    expect(isDue(back, '2026-12-26')).toBe(true)
+    const more = { ...back, days: [...back.days, ...run('2026-12-26', 3)] }
+    expect(currentStreak(more, '2026-12-28')).toBe(13)
+    expect(bestStreak(more)).toBe(13)
+  })
+
+  it('cuenta lo que se marcó el día en que se pausó', () => {
+    const h = togglePause(habit(7, run('2026-12-01', 5)), '2026-12-05')
+    expect(currentStreak(h, '2026-12-20')).toBe(5)
+  })
+
+  it('reanudar el mismo día no deja rastro', () => {
+    const h = habit(7, [])
+    const twice = togglePause(togglePause(h, '2026-12-11'), '2026-12-11')
+    expect(twice.pauses).toEqual([])
+  })
+
+  it('salta las semanas en pausa si la meta es semanal', () => {
+    const h = {
+      ...habit(2, ['2026-12-01', '2026-12-02', '2026-12-22', '2026-12-23']),
+      pauses: [{ from: '2026-12-07', to: '2026-12-20' }],
+    }
+    expect(currentStreak(h, '2026-12-23')).toBe(2)
+    expect(
+      bestStreak({ ...h, pauses: [{ from: '2026-12-07', to: null }] })
+    ).toBe(2)
+    expect(currentStreak({ ...h, pauses: [] }, '2026-12-23')).toBe(1)
+  })
+
+  it('una pausa no perdona los días de antes', () => {
+    const h = {
+      ...habit(7, ['2026-12-01', '2026-12-10']),
+      pauses: [{ from: '2026-12-05', to: '2026-12-09' }],
+    }
+    expect(currentStreak(h, '2026-12-10')).toBe(1)
   })
 })

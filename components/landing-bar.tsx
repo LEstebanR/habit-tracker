@@ -4,8 +4,8 @@ import Link from 'next/link'
 import { useEffect, useState } from 'react'
 
 import { Brand } from './brand'
-import { GoogleButton } from './google-button'
 import { useLang } from './lang'
+import { StartLink } from './start-link'
 
 /** Aparece cuando el inicio y el cierre, que ya tienen botón, no están a la vista. */
 export function LandingBar() {
@@ -45,7 +45,7 @@ export function LandingBar() {
         >
           Blog
         </Link>
-        <GoogleButton />
+        <StartLink />
       </div>
     </div>
   )

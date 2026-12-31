@@ -15,6 +15,10 @@ model Habit {
   weekdays  Int[]    @default([])
   /// Día local en que se empezó a llevar.
   startsOn  DateTime @db.Date
+  /// Lugar en la planilla. Si empatan, va primero el más antiguo.
+  position  Int      @default(0)
+  /// Pausas como «desde/hasta»; sin hasta, sigue en pausa.
+  pauses    String[] @default([])
   createdAt DateTime @default(now())
 
   userId  String
@@ -34,6 +38,19 @@ model Entry {
   @@id([habitId, day])
 }
 
+/// Un navegador que acepta notificaciones.
+model PushSubscription {
+  endpoint  String   @id
+  p256dh    String
+  auth      String
+  createdAt DateTime @default(now())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
 // Tablas de better-auth
 
 model User {
@@ -51,6 +68,11 @@ model User {
   timeZone           String?
   /// Idioma en que usa la app; en él le responden los asistentes.
   lang               String?
+  /// Hora local del recordatorio (0 a 23). Sin hora, no hay recordatorio.
+  reminderHour       Int?
+  /// Último día local en que ya se revisó si había algo que recordar.
+  remindedOn         DateTime?           @db.Date
+  pushSubscriptions  PushSubscription[]
   oauthclients       OauthClient[]
   oauthrefreshtokens OauthRefreshToken[]
   oauthaccesstokens  OauthAccessToken[]

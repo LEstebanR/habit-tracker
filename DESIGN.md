@@ -7,13 +7,21 @@
 - **Acción principal:** marcar hoy.
 - **Adjetivos:** sobria, directa, de papel, constante.
 - **Rechaza:** tarjetas con ícono, XP, llamas, insignias y saludos.
-- **Textos:** primero lo que gana la persona, en una frase; el resto, solo si ayuda a decidir o a actuar. En la portada el botón dice «Empezar gratis»; «Abrir mi planilla» es para quien ya tiene una.
+- **Textos:** primero lo que gana la persona, en una frase; el resto, solo si ayuda a decidir o a actuar. En la portada el botón dice «Empezar»; «Abrir mi planilla» es para quien ya tiene una. No se dice «gratis» en los botones: sugiere que después se cobra.
 
 ## Dirección
 
 Una planilla impresa que se llena a mano: hábitos en filas, días en columnas, equis de tinta. La hoja es la interfaz; no hay tablero alrededor.
 
 **Gesto propio:** la columna de hoy pasada con resaltador. En la app, el amarillo significa «hoy» y no se usa para nada más.
+
+**Huellas de la mano:** cada una aparece por algo que hizo la persona, nunca de adorno.
+
+- `marker`: el resaltador sobre texto tiene bordes desparejos y dos pasadas.
+- `stamp`: al marcar lo último del día cae un sello de tinta con el nombre y la fecha. No mueve la lista.
+- `circled`: el bolígrafo encierra las rachas redondas (7, 21, 30, 66, 100, 200, 300 y 365 días).
+- `WeekRow`: seis equis y la casilla de hoy vacía, en la página que no existe y al pie.
+- Si la racha se corta, el renglón lo dice y sigue: «Hoy también cuenta».
 
 ## Tipografía
 
@@ -48,6 +56,10 @@ Tokens OKLCH en `app/globals.css`, con modo oscuro propio: sigue al sistema hast
 - Menos de 70rem: semana de lunes a domingo, de borde a borde, casillas de 48 px.
 - Gráfico anual: una columna por semana. En el celular se desplaza y abre en hoy.
 
+- **Primer día:** hábitos sugeridos que se eligen con una equis y, debajo, el formulario. Queda hasta que la persona dice «Listo».
+- **En pausa:** los hábitos pausados salen de la hoja y esperan en su propia lista, con la racha guardada.
+- **Cuenta** y **Privacidad:** renglones con título a la izquierda, sin tarjetas.
+
 ## Controles
 
 Son partes de la hoja, no piezas de una librería. Clases en `app/globals.css`; alto mínimo de 48 px, 44 en los enlaces.
@@ -64,8 +76,9 @@ Son partes de la hoja, no piezas de una librería. Clases en `app/globals.css`; 
 
 ## Estados y movimiento
 
-- Marcar es inmediato. Si falla el guardado, se revierte y se avisa.
+- Marcar es inmediato. Sin conexión la marca se queda puesta, se avisa y se envía al volver. Los demás cambios se revierten si fallan.
 - En la app se animan el trazo de la equis (190 ms), la entrada del diálogo y el giro de la flecha del `select`.
+- Si Google no responde, el aviso flota al pie como una hoja y se queda hasta cerrarlo o reintentar. Ningún aviso ni estado de espera mueve o ensancha el botón.
 - Con `prefers-reduced-motion` todo aparece ya dibujado.
 - Días futuros: casilla vacía, sin botón.
 - Días que no tocan: raya corta. Se pueden marcar, pero no están pendientes.

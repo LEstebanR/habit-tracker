@@ -11,6 +11,10 @@ import {
 
 import { useLang, useT } from './lang'
 import { Mark } from './mark'
+import { Stamp } from './stamp'
+
+/** Rachas que uno encerraría con el bolígrafo. */
+const MILESTONES = [7, 21, 30, 66, 100, 200, 300, 365]
 
 /** Lo primero de la planilla: qué toca hoy, listo para marcar. */
 export function TodayList({
@@ -28,6 +32,7 @@ export function TodayList({
   const t = useT()
   const plan = dayPlan(habits, today)
   const left = plan.filter((item) => item.pending).length
+  const complete = plan.length > 0 && !left
 
   const note = ({
     habit,
@@ -38,9 +43,40 @@ export function TodayList({
   }: (typeof plan)[0]) => {
     if (countsDays(habit)) {
       const streak = currentStreak(habit, today)
-      return streak > 0
-        ? `${t('Racha:', 'Streak:')} ${streakLabel(streak, habit, lang)}`
-        : t('Empieza la racha hoy', 'Start your streak today')
+      if (!streak) {
+        return habit.days.length
+          ? t(
+              'Se cortó la racha. Hoy también cuenta',
+              'Streak broken. Today counts too'
+            )
+          : t('Empieza la racha hoy', 'Start your streak today')
+      }
+      const label = streakLabel(streak, habit, lang)
+      return (
+        <>
+          {t('Racha:', 'Streak:')}{' '}
+          {MILESTONES.includes(streak) ? (
+            <span className="circled">
+              {label}
+              <svg
+                viewBox="0 0 100 40"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+                className="pen pen-fresh"
+              >
+                <path
+                  d="M58 3C28 0 3 8 3 21c0 12 24 17 50 16 27-1 45-8 44-19C96 7 70 2 38 6"
+                  pathLength={1}
+                  strokeWidth={2}
+                  vectorEffect="non-scaling-stroke"
+                />
+              </svg>
+            </span>
+          ) : (
+            label
+          )}
+        </>
+      )
     }
     if (!pending && !done) {
       return t(
@@ -59,19 +95,22 @@ export function TodayList({
 
   return (
     <section aria-labelledby="hoy" className="mt-4 sm:mt-8">
-      <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
-        <h1
-          id="hoy"
-          className="text-6xl leading-[0.88] tracking-[-0.01em] sm:text-8xl"
-        >
-          {!plan.length
-            ? t('Hoy no te toca nada', 'Nothing due today')
-            : left
-              ? t('Hoy te toca', 'To do today')
-              : t('Día completo', 'Day complete')}
-        </h1>
+      <div className="relative flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
+        <div className="sm:relative">
+          <h1
+            id="hoy"
+            className="text-6xl leading-[0.88] tracking-[-0.01em] sm:text-8xl"
+          >
+            {!plan.length
+              ? t('Hoy no te toca nada', 'Nothing due today')
+              : left
+                ? t('Hoy te toca', 'To do today')
+                : t('Día completo', 'Day complete')}
+          </h1>
+          {complete && <Stamp day={today} />}
+        </div>
         <p className="text-lg">
-          <span className="bg-highlight text-on-highlight inline-block px-1.5 py-0.5 font-semibold first-letter:uppercase">
+          <span className="marker inline-block px-1.5 py-0.5 font-semibold first-letter:uppercase">
             {longDay(today, lang)}
           </span>
         </p>

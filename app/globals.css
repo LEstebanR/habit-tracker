@@ -246,6 +246,74 @@
   fill: none;
 }
 
+/* Resaltador de verdad: bordes desparejos y dos pasadas que se montan. */
+.marker {
+  position: relative;
+  isolation: isolate;
+  color: var(--on-highlight);
+}
+
+.marker::before {
+  position: absolute;
+  z-index: -1;
+  inset: -0.02em -0.1em;
+  content: '';
+  background: linear-gradient(
+    to bottom,
+    var(--highlight) 47%,
+    color-mix(in oklch, var(--highlight), var(--on-highlight) 7%) 47% 55%,
+    var(--highlight) 55%
+  );
+  clip-path: polygon(
+    0.6% 9%,
+    22% 3%,
+    48% 6%,
+    77% 0,
+    99% 4%,
+    98.4% 30%,
+    100% 52%,
+    98.8% 78%,
+    99.6% 95%,
+    70% 100%,
+    41% 95%,
+    18% 99%,
+    0 94%,
+    1.4% 66%,
+    0.2% 40%
+  );
+}
+
+/* El bolígrafo encierra las rachas redondas. */
+.circled {
+  position: relative;
+  display: inline-block;
+  margin-inline: 0.3em;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.circled svg {
+  position: absolute;
+  inset: -0.2em -0.55em;
+  width: calc(100% + 1.1em);
+  height: calc(100% + 0.4em);
+  overflow: visible;
+}
+
+/* Tinta de sello: marco doble y manchas donde no agarró. */
+.stamp {
+  /* Flota: completar el día no mueve la lista. */
+  @apply font-display pointer-events-none absolute right-1 bottom-0 grid justify-items-center gap-1 border-[3px] px-3 pt-1.5 pb-2 font-bold whitespace-nowrap uppercase sm:right-auto sm:bottom-1 sm:left-full sm:ml-8 sm:px-4;
+  rotate: -5deg;
+  outline: 1px solid currentColor;
+  outline-offset: 3px;
+  border-radius: 3px;
+  letter-spacing: 0.02em;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='140'%3E%3Cfilter id='n' x='0' y='0' width='1' height='1'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.35' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 9 0 0 0 -2.6'/%3E%3C/filter%3E%3Crect width='240' height='140' filter='url(%23n)'/%3E%3C/svg%3E")
+    center / 240px 140px;
+  mask-clip: no-clip;
+}
+
 /* Portada
    Papel sobre una mesa de resaltador: sombras de tinta, perspectiva real. */
 .flood {
@@ -555,6 +623,34 @@
 @media (prefers-reduced-motion: reduce) {
   .story-step {
     transition: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .toast {
+    animation: toast 220ms var(--ease-pen);
+  }
+
+  .stamp {
+    animation: stamp 200ms 160ms cubic-bezier(0.5, 0, 0.9, 0.6) backwards;
+  }
+
+  .circled .pen-fresh path {
+    animation-duration: 420ms;
+  }
+}
+
+@keyframes stamp {
+  from {
+    opacity: 0;
+    scale: 1.7;
+  }
+}
+
+@keyframes toast {
+  from {
+    opacity: 0;
+    translate: 0 1rem;
   }
 }
 

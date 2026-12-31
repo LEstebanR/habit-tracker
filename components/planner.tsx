@@ -1,16 +1,8 @@
 'use client'
 
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
-import {
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from 'react'
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 
-import { authClient } from '@/lib/auth-client'
 import {
   addDays,
   makeDay,
@@ -26,31 +18,30 @@ import {
   currentStreak,
   frequencyLabel,
   streakLabel,
-  withMark,
+  isPaused,
   type Habit,
-  type HabitInput,
 } from '@/lib/habits'
 
-import { localize, type Lang } from '@/lib/i18n'
+import { localize } from '@/lib/i18n'
 
 import { Brand } from './brand'
 import { Chevron } from './chevron'
 import { GoogleButton } from './google-button'
 import { AddHabit, EditHabit } from './habit-form'
 import { useLang, useT } from './lang'
+import { PausedList } from './paused-list'
 import { Preferences } from './preferences'
 import { Select } from './select'
 import { MonthSheet, WeekSheet } from './sheets'
+import { StartLink } from './start-link'
 import { TodayList } from './today-list'
+import {
+  usePlanner,
+  type PlannerActions,
+  type PlannerMode,
+} from './use-planner'
+import { Welcome } from './welcome'
 import { YearGraph } from './year-graph'
-
-export type PlannerActions = {
-  setMark: (habitId: string, day: Day, done: boolean) => Promise<void>
-  createHabit: (input: HabitInput, startsOn: Day) => Promise<Habit>
-  updateHabit: (id: string, input: HabitInput) => Promise<void>
-  deleteHabit: (id: string) => Promise<void>
-  saveDevice: (timeZone: string, lang: Lang) => Promise<void>
-}
 
 function watchClock(notify: () => void) {
   const timer = setInterval(notify, 30_000)
@@ -61,21 +52,40 @@ function watchClock(notify: () => void) {
   }
 }
 
-/** Sin `actions` (demo) todo vive en memoria. */
+/** Permite abrir la planilla sin conexión. */
+async function prepareOffline() {
+  const { serviceWorker } = navigator
+  if (process.env.NODE_ENV !== 'production' || !serviceWorker) return
+  await serviceWorker.register('/sw.js')
+  const first = !serviceWorker.controller
+  const { active } = await serviceWorker.ready
+  active?.postMessage({
+    type: 'guardar',
+    page: first ? location.pathname : '',
+    files: performance
+      .getEntriesByType('resource')
+      .map(({ name }) => name)
+      .filter((name) => name.startsWith(`${location.origin}/_next/static/`)),
+  })
+}
+
 export function Planner({
+  mode,
   habits: loaded,
   serverToday,
+  loadedAt,
   timeZone,
   savedLang,
   actions,
 }: {
+  mode: PlannerMode
   habits: Habit[]
   serverToday: Day
+  loadedAt?: number
   timeZone?: string | null
   savedLang?: string | null
   actions?: PlannerActions
 }) {
-  const router = useRouter()
   const lang = useLang()
   const t = useT()
   const today = useSyncExternalStore(
@@ -83,32 +93,29 @@ export function Planner({
     () => todayIn(),
     () => serverToday
   )
-  const [habits, setHabits] = useState(loaded)
-  const [source, setSource] = useState(loaded)
+  const {
+    habits: all,
+    ready,
+    fresh,
+    notice,
+    waiting,
+    moving,
+    toggle,
+    add,
+    update,
+    pause,
+    move,
+    remove,
+  } = usePlanner({ loaded, loadedAt, mode, actions, today })
   const [picked, setPicked] = useState<Day | null>(null)
   const [filter, setFilter] = useState<string | null>(null)
   const [editing, setEditing] = useState<string | null>(null)
-  const [fresh, setFresh] = useState<string | null>(null)
-  const [problem, setProblem] = useState<string | null>(null)
-  const pending = useRef(0)
+  // Quien empieza de cero sigue en ese paso hasta que diga «Listo».
+  const [starting, setStarting] = useState(true)
 
-  // Llegaron datos nuevos del servidor (por ejemplo, marcas hechas en el celular).
-  if (source !== loaded) {
-    setSource(loaded)
-    setHabits(loaded)
-  }
-
-  const synced = Boolean(actions)
   useEffect(() => {
-    if (!synced) return
-    const refresh = () => {
-      if (document.visibilityState === 'visible' && !pending.current) {
-        router.refresh()
-      }
-    }
-    document.addEventListener('visibilitychange', refresh)
-    return () => document.removeEventListener('visibilitychange', refresh)
-  }, [router, synced])
+    if (mode !== 'demo') prepareOffline().catch(() => {})
+  }, [mode])
 
   // Los asistentes conectados necesitan saber el «hoy» y el idioma de la persona.
   const saveDevice = actions?.saveDevice
@@ -119,116 +126,32 @@ export function Planner({
     }
   }, [saveDevice, timeZone, lang, savedLang])
 
+  const habits = useMemo(() => all.filter((h) => !isPaused(h)), [all])
   const marks = useMemo(
     () => new Map(habits.map((h) => [h.id, new Set(h.days)])),
     [habits]
   )
+  const paused = all.filter(isPaused)
   const cursor = picked ?? today
   const { year, month } = parts(cursor)
   const now = parts(today)
   const week = startOfWeek(cursor)
-  const selected = habits.find((h) => h.id === filter)
-  const edited = habits.find((h) => h.id === editing)
+  const selected = all.find((h) => h.id === filter)
+  const edited = all.find((h) => h.id === editing)
+  const place = habits.findIndex((h) => h.id === editing)
+  // El año cuenta todo lo hecho, también lo que hoy está en pausa.
   const graphHabits = useMemo(
-    () => (selected ? [selected] : habits),
-    [selected, habits]
+    () => (selected ? [selected] : all),
+    [selected, all]
   )
+  const [began, setBegan] = useState(false)
+  if (ready && !moving && !began && !all.length) setBegan(true)
+  const welcome = ready && began && starting
 
   const goTo = (day: Day) => setPicked(day === today ? null : day)
   const goToMonth = (y: number, m: number) =>
     goTo(y === now.year && m === now.month ? today : makeDay(y, m, 1))
 
-  async function save(
-    run: ((api: PlannerActions) => Promise<void>) | null,
-    undo: () => void,
-    message: string
-  ) {
-    if (!actions || !run) return true
-    pending.current++
-    try {
-      await run(actions)
-      setProblem(null)
-      return true
-    } catch {
-      undo()
-      setProblem(message)
-      return false
-    } finally {
-      pending.current--
-    }
-  }
-
-  const replace = (id: string, change: (habit: Habit) => Habit) =>
-    setHabits((list) => list.map((h) => (h.id === id ? change(h) : h)))
-
-  function toggle(habit: Habit, day: Day) {
-    const done = !marks.get(habit.id)!.has(day)
-    replace(habit.id, (h) => withMark(h, day, done))
-    setFresh(done ? habit.id + day : null)
-    void save(
-      (api) => api.setMark(habit.id, day, done),
-      () => replace(habit.id, (h) => withMark(h, day, !done)),
-      t(
-        `No se guardó la marca de «${habit.name}». Revisa la conexión e inténtalo otra vez.`,
-        `The mark for “${habit.name}” wasn’t saved. Check your connection and try again.`
-      )
-    )
-  }
-
-  function add(input: HabitInput) {
-    if (!actions) {
-      const id = crypto.randomUUID()
-      setHabits((list) => [
-        ...list,
-        { ...input, id, startsOn: today, days: [] },
-      ])
-      return Promise.resolve(true)
-    }
-    return save(
-      async (api) => {
-        const habit = await api.createHabit(input, today)
-        setHabits((list) => [...list, habit])
-      },
-      () => {},
-      t(
-        `No se pudo agregar «${input.name}». Inténtalo otra vez.`,
-        `“${input.name}” couldn’t be added. Try again.`
-      )
-    )
-  }
-
-  function update(habit: Habit, input: HabitInput) {
-    replace(habit.id, (h) => ({ ...h, ...input }))
-    void save(
-      (api) => api.updateHabit(habit.id, input),
-      () =>
-        replace(habit.id, (h) => ({
-          ...h,
-          name: habit.name,
-          perWeek: habit.perWeek,
-          weekdays: habit.weekdays,
-        })),
-      t(
-        `No se guardaron los cambios de «${habit.name}».`,
-        `The changes to “${habit.name}” weren’t saved.`
-      )
-    )
-  }
-
-  function remove(habit: Habit) {
-    const index = habits.indexOf(habit)
-    setHabits((list) => list.filter((h) => h.id !== habit.id))
-    void save(
-      (api) => api.deleteHabit(habit.id),
-      () => setHabits((list) => list.toSpliced(index, 0, habit)),
-      t(
-        `No se pudo eliminar «${habit.name}».`,
-        `“${habit.name}” couldn’t be deleted.`
-      )
-    )
-  }
-
-  const MonthTitle = habits.length > 0 ? 'h2' : 'h1'
   const sheet = {
     habits,
     marks,
@@ -240,45 +163,75 @@ export function Planner({
 
   return (
     <div className="mx-auto max-w-[84rem] px-4 pb-24 sm:px-8">
-      <header className="flex min-h-16 items-center justify-between gap-1">
-        {actions ? (
-          <p className="font-display text-3xl leading-none font-bold">
-            <Brand />
-          </p>
-        ) : (
-          <p>
-            <strong>Demo.</strong> {t('Nada se guarda.', 'Nothing is saved.')}
-          </p>
+      <header className="flex min-h-20 items-center gap-x-1">
+        <Link
+          href={mode === 'account' ? `/${lang}` : `/${lang}?inicio`}
+          className="font-display mr-auto flex min-h-11 items-center text-3xl leading-none font-bold"
+        >
+          <Brand />
+        </Link>
+        {mode === 'account' && (
+          <>
+            <Link
+              href={localize('/conectar', lang)}
+              className="btn-quiet font-normal max-sm:hidden"
+            >
+              {t('Conectar asistente', 'Connect assistant')}
+            </Link>
+            <Link
+              href={localize('/cuenta', lang)}
+              className="btn-quiet -mr-4 font-normal"
+            >
+              {t('Cuenta', 'Account')}
+            </Link>
+          </>
         )}
-        {actions && (
-          <Link
-            href={localize('/conectar', lang)}
-            className="btn-quiet ml-auto font-normal"
-          >
-            {t('Conectar asistente', 'Connect assistant')}
-          </Link>
+        {mode === 'local' && habits.length > 0 && (
+          <GoogleButton
+            label={t('Guardar en mi cuenta', 'Save to my account')}
+          />
         )}
-        {actions ? (
-          <button
-            type="button"
-            className="btn-quiet -mr-4 font-normal"
-            onClick={async () => {
-              const { error } = await authClient.signOut()
-              if (error) {
-                setProblem(
-                  t('No se pudo cerrar la sesión.', 'Couldn’t sign out.')
-                )
-              } else router.refresh()
-            }}
-          >
-            {t('Salir', 'Sign out')}
-          </button>
-        ) : (
-          <GoogleButton />
-        )}
+        {mode === 'demo' && <StartLink />}
       </header>
+      {mode === 'demo' && (
+        <p className="text-lg">
+          <strong>Demo.</strong> {t('Nada se guarda.', 'Nothing is saved.')}{' '}
+          <Link href={`/${lang}?inicio`} className="link">
+            {t('Volver al inicio', 'Back to homepage')}
+          </Link>
+        </p>
+      )}
+      {mode === 'local' && habits.length > 0 && (
+        <p className="text-ink-soft">
+          {t(
+            'Por ahora solo está en este dispositivo.',
+            'For now it’s only on this device.'
+          )}
+        </p>
+      )}
+      <div role="status">
+        {(notice || waiting) && (
+          <p
+            className={`bg-sheet my-3 border-2 px-4 py-3 text-lg ${notice?.kind === 'error' ? 'border-error text-error' : 'border-ink'}`}
+          >
+            {notice?.text ??
+              t(
+                'Sin conexión. Sigue marcando: se guarda solo cuando vuelva.',
+                'You’re offline. Keep marking: it will save when you’re back.'
+              )}
+          </p>
+        )}
+      </div>
 
-      <main>
+      <main className={ready || loaded.length ? '' : 'invisible'}>
+        {welcome && (
+          <Welcome
+            habits={all}
+            onAdd={add}
+            onRemove={remove}
+            onDone={() => setStarting(false)}
+          />
+        )}
         {habits.length > 0 && (
           <TodayList
             habits={habits}
@@ -287,94 +240,86 @@ export function Planner({
             onToggle={toggle}
           />
         )}
-        <div className={habits.length > 0 ? 'mt-14 sm:mt-20' : 'mt-4 sm:mt-8'}>
-          <MonthTitle className="text-6xl leading-[0.85] tracking-[-0.01em] first-letter:uppercase sm:text-7xl">
-            {MONTHS[lang][month]}{' '}
-            <span className="text-ink-soft font-normal">{year}</span>
-          </MonthTitle>
-        </div>
-
-        <nav
-          aria-label={t('Meses', 'Months')}
-          className="sheet:flex mt-7 hidden items-end"
-        >
-          <button
-            type="button"
-            aria-label={t(`Ir a ${year - 1}`, `Go to ${year - 1}`)}
-            className="btn-icon"
-            onClick={() => goToMonth(year - 1, month)}
-          >
-            <Chevron to="left" />
-          </button>
-          {MONTHS[lang].map((name, m) => (
-            <button
-              key={name}
-              type="button"
-              aria-current={m === month ? 'true' : undefined}
-              className={`font-display flex-1 rounded-t-[3px] text-2xl leading-none font-bold capitalize transition-colors duration-150 ${
-                m === month
-                  ? 'bg-ink text-paper h-13'
-                  : `hover:bg-rule h-12 ${makeDay(year, m, 1) > today ? 'text-ink-soft font-normal' : ''}`
-              }`}
-              onClick={() => goToMonth(year, m)}
-            >
-              {name}
-            </button>
-          ))}
-          <button
-            type="button"
-            aria-label={t(`Ir a ${year + 1}`, `Go to ${year + 1}`)}
-            className="btn-icon"
-            onClick={() => goToMonth(year + 1, month)}
-          >
-            <Chevron to="right" />
-          </button>
-        </nav>
-
-        <nav
-          aria-label={t('Semanas', 'Weeks')}
-          className="sheet:hidden mt-4 flex min-h-14 items-center"
-        >
-          <button
-            type="button"
-            aria-label={t('Semana anterior', 'Previous week')}
-            className="btn-icon -ml-3"
-            onClick={() => goTo(addDays(week, -7))}
-          >
-            <Chevron to="left" />
-          </button>
-          <span className="font-display min-w-36 text-center text-2xl leading-none font-bold tabular-nums">
-            {shortDay(week, lang)} – {shortDay(addDays(week, 6), lang)}
-          </span>
-          <button
-            type="button"
-            aria-label={t('Semana siguiente', 'Next week')}
-            className="btn-icon"
-            onClick={() => goTo(addDays(week, 7))}
-          >
-            <Chevron to="right" />
-          </button>
-          {week !== startOfWeek(today) && (
-            <button
-              type="button"
-              className="link ml-auto"
-              onClick={() => setPicked(null)}
-            >
-              {t('Volver a hoy', 'Back to today')}
-            </button>
-          )}
-        </nav>
-
-        <div role="status">
-          {problem && (
-            <p className="border-error bg-sheet text-error my-3 border-2 px-4 py-3 text-lg">
-              {problem}
-            </p>
-          )}
-        </div>
-
-        {habits.length > 0 ? (
+        {habits.length > 0 && (
           <>
+            <div className="mt-14 sm:mt-20">
+              <h2 className="text-6xl leading-[0.85] tracking-[-0.01em] first-letter:uppercase sm:text-7xl">
+                {MONTHS[lang][month]}{' '}
+                <span className="text-ink-soft font-normal">{year}</span>
+              </h2>
+            </div>
+
+            <nav
+              aria-label={t('Meses', 'Months')}
+              className="sheet:flex mt-7 hidden items-end"
+            >
+              <button
+                type="button"
+                aria-label={t(`Ir a ${year - 1}`, `Go to ${year - 1}`)}
+                className="btn-icon"
+                onClick={() => goToMonth(year - 1, month)}
+              >
+                <Chevron to="left" />
+              </button>
+              {MONTHS[lang].map((name, m) => (
+                <button
+                  key={name}
+                  type="button"
+                  aria-current={m === month ? 'true' : undefined}
+                  className={`font-display flex-1 rounded-t-[3px] text-2xl leading-none font-bold capitalize transition-colors duration-150 ${
+                    m === month
+                      ? 'bg-ink text-paper h-13'
+                      : `hover:bg-rule h-12 ${makeDay(year, m, 1) > today ? 'text-ink-soft font-normal' : ''}`
+                  }`}
+                  onClick={() => goToMonth(year, m)}
+                >
+                  {name}
+                </button>
+              ))}
+              <button
+                type="button"
+                aria-label={t(`Ir a ${year + 1}`, `Go to ${year + 1}`)}
+                className="btn-icon"
+                onClick={() => goToMonth(year + 1, month)}
+              >
+                <Chevron to="right" />
+              </button>
+            </nav>
+
+            <nav
+              aria-label={t('Semanas', 'Weeks')}
+              className="sheet:hidden mt-4 flex min-h-14 items-center"
+            >
+              <button
+                type="button"
+                aria-label={t('Semana anterior', 'Previous week')}
+                className="btn-icon -ml-3"
+                onClick={() => goTo(addDays(week, -7))}
+              >
+                <Chevron to="left" />
+              </button>
+              <span className="font-display min-w-36 text-center text-2xl leading-none font-bold tabular-nums">
+                {shortDay(week, lang)} – {shortDay(addDays(week, 6), lang)}
+              </span>
+              <button
+                type="button"
+                aria-label={t('Semana siguiente', 'Next week')}
+                className="btn-icon"
+                onClick={() => goTo(addDays(week, 7))}
+              >
+                <Chevron to="right" />
+              </button>
+              {week !== startOfWeek(today) && (
+                <button
+                  type="button"
+                  className="link ml-auto"
+                  onClick={() => setPicked(null)}
+                >
+                  {t('Volver a hoy', 'Back to today')}
+                </button>
+              )}
+            </nav>
+
             <div className="sheet:block hidden">
               <MonthSheet {...sheet} year={year} month={month} />
             </div>
@@ -382,20 +327,24 @@ export function Planner({
               <WeekSheet {...sheet} start={week} />
             </div>
           </>
-        ) : (
-          <p className="bg-sheet border-ink border-y-2 px-3 py-10 text-lg">
-            {t(
-              'Escribe tu primer hábito y márcalo hoy mismo.',
-              'Write your first habit and mark it today.'
-            )}
-          </p>
         )}
 
-        <div className="mt-8">
-          <AddHabit onAdd={add} />
-        </div>
+        {paused.length > 0 && (
+          <PausedList
+            habits={paused}
+            today={today}
+            onResume={pause}
+            onEdit={(habit) => setEditing(habit.id)}
+          />
+        )}
 
-        {habits.length > 0 && (
+        {!welcome && (
+          <div className="mt-8">
+            <AddHabit onAdd={add} />
+          </div>
+        )}
+
+        {all.length > 0 && (
           <section className="mt-20" aria-labelledby="constancia">
             <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
               <div className="flex items-center">
@@ -431,7 +380,7 @@ export function Planner({
                   <option value="">
                     {t('Todos los hábitos', 'All habits')}
                   </option>
-                  {habits.map((habit) => (
+                  {all.map((habit) => (
                     <option key={habit.id} value={habit.id}>
                       {habit.name}
                     </option>
@@ -502,14 +451,12 @@ export function Planner({
 
       <footer className="border-rule mt-20 border-t pt-4">
         <div className="flex flex-wrap items-center gap-x-6">
-          {!actions && (
-            <Link
-              href={`/${lang}`}
-              className="flex min-h-11 items-center underline-offset-4 hover:underline"
-            >
-              {t('Ir al inicio', 'Go to homepage')}
-            </Link>
-          )}
+          <Link
+            href={localize('/privacidad', lang)}
+            className="flex min-h-11 items-center underline-offset-4 hover:underline"
+          >
+            {t('Privacidad', 'Privacy')}
+          </Link>
           <Preferences />
         </div>
       </footer>
@@ -520,6 +467,14 @@ export function Planner({
           habit={edited}
           onSave={(input) => update(edited, input)}
           onDelete={() => remove(edited)}
+          paused={isPaused(edited)}
+          onPause={() => pause(edited)}
+          onUp={place > 0 ? () => move(edited, habits[place - 1]) : undefined}
+          onDown={
+            place >= 0 && place < habits.length - 1
+              ? () => move(edited, habits[place + 1])
+              : undefined
+          }
           onClose={() => setEditing(null)}
         />
       )}

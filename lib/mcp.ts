@@ -25,7 +25,9 @@ import {
   DAILY,
   inlineFrequency,
   MAX_HABITS,
+  isPaused,
   MAX_NAME,
+  togglePause,
   type Habit,
   type Schedule,
 } from './habits'
@@ -39,6 +41,7 @@ const instructions = (lang: Lang) =>
 - Un día está marcado o no lo está. No hay cantidades, notas ni recordatorios.
 - Un hábito se hace a diario, en días fijos (weekdays) o cierto número de veces por semana, sin importar cuáles (perWeek). Los dos primeros llevan la racha en días; el último, en semanas con la meta cumplida.
 - En los días fijos, un día que no toca (due: false) no está pendiente ni rompe la racha.
+- Un hábito en pausa no está pendiente y conserva su racha. Si la persona quiere descansar de uno, propón pausarlo antes que eliminarlo.
 - Los hábitos se nombran como los escribió la persona. Si dudas de cuáles hay, usa get_day.
 - «Hoy» depende de la zona horaria de la persona: usa la fecha que devuelven las herramientas, no la tuya.
 - Marca solo lo que la persona dijo que hizo. Si algo no está en la planilla, pregunta antes de crearlo.
@@ -48,6 +51,7 @@ const instructions = (lang: Lang) =>
 - A day is either marked or not. There are no amounts, notes or reminders.
 - A habit is done daily, on set days (weekdays) or a number of times a week on any days (perWeek). The first two count their streak in days; the last one, in weeks that hit the goal.
 - On set days, a day that isn’t due (due: false) is not pending and doesn’t break the streak.
+- A paused habit is not pending and keeps its streak. If the person wants a break from one, suggest pausing it rather than deleting it.
 - Habits are named the way the person wrote them. If you’re not sure which ones exist, use get_day.
 - “Today” depends on the person’s time zone: use the date the tools return, not yours.
 - Only mark what the person said they did. If something isn’t on the sheet, ask before creating it.
@@ -193,7 +197,17 @@ export function createServer(userId: string, lang: Lang) {
   const run = guard(lang)
   const url = absolute(localize('/', lang))
   const week = (habits: Habit[], day: Day, today: Day, first?: string[]) =>
-    makeCard({ kind: 'week', lang, habits, day, today, url }, first)
+    makeCard(
+      {
+        kind: 'week',
+        lang,
+        habits: habits.filter((h) => !isPaused(h)),
+        day,
+        today,
+        url,
+      },
+      first
+    )
   const year = (habits: Habit[], day: Day, today: Day) =>
     makeCard({ kind: 'year', lang, habits, day, today, url })
 
@@ -473,24 +487,35 @@ export function createServer(userId: string, lang: Lang) {
     {
       title: t('Editar un hábito', 'Edit a habit'),
       description: t(
-        'Cambia el nombre o la frecuencia de un hábito. Las marcas se conservan; la racha se recalcula con la frecuencia nueva.',
-        'Changes a habit’s name or frequency. Marks are kept; the streak is recalculated with the new frequency.'
+        'Cambia el nombre o la frecuencia de un hábito, lo pausa o lo reanuda. Las marcas se conservan; la racha se recalcula con la frecuencia nueva.',
+        'Changes a habit’s name or frequency, pauses it or resumes it. Marks are kept; the streak is recalculated with the new frequency.'
       ),
       inputSchema: z.object({
         habit: HABIT,
         name: NAME.optional(),
         perWeek: PER_WEEK.optional(),
         weekdays: WEEKDAY_LIST.optional(),
+        paused: z
+          .boolean()
+          .optional()
+          .describe(
+            t(
+              'true lo pone en pausa desde hoy; false lo reanuda.',
+              'true pauses it from today; false resumes it.'
+            )
+          ),
       }),
       annotations: WRITE,
       _meta: CARD,
     },
-    run(async ({ habit: ref, name, perWeek, weekdays }) => {
-      if (name === undefined && perWeek === undefined && !weekdays) {
+    run(async ({ habit: ref, name, perWeek, weekdays, paused }) => {
+      const edits =
+        name !== undefined || perWeek !== undefined || weekdays !== undefined
+      if (!edits && paused === undefined) {
         throw new AssistantError(
           t(
-            'Indica un nombre nuevo o una frecuencia nueva.',
-            'Provide a new name or a new frequency.'
+            'Indica un nombre, una frecuencia o si queda en pausa.',
+            'Provide a name, a frequency or whether it is paused.'
           )
         )
       }
@@ -501,10 +526,16 @@ export function createServer(userId: string, lang: Lang) {
       }
       const { habits, today } = await store.getPlanner(userId)
       const habit = findHabit(habits, ref, lang)
-      await store.updateHabit(userId, habit.id, {
-        name: name ?? habit.name,
-        ...schedule(perWeek, weekdays, habit, lang),
-      })
+      if (edits) {
+        await store.updateHabit(userId, habit.id, {
+          name: name ?? habit.name,
+          ...schedule(perWeek, weekdays, habit, lang),
+        })
+      }
+      if (paused !== undefined && paused !== isPaused(habit)) {
+        const { pauses = [] } = togglePause(habit, today)
+        await store.setPauses(userId, habit.id, pauses)
+      }
       const after = await store.getPlanner(userId)
       const status = habitStatus(
         after.habits.find((h) => h.id === habit.id)!,
@@ -517,8 +548,8 @@ export function createServer(userId: string, lang: Lang) {
       )
       return reply({
         text: t(
-          `«${habit.name}» quedó como «${status.name}», ${goal}. Racha: ${status.streak}.`,
-          `“${habit.name}” is now “${status.name}”, ${goal}. Streak: ${status.streak}.`
+          `«${habit.name}» quedó como «${status.name}», ${goal}${status.paused ? ', en pausa' : ''}. Racha: ${status.streak}.`,
+          `“${habit.name}” is now “${status.name}”, ${goal}${status.paused ? ', paused' : ''}. Streak: ${status.streak}.`
         ),
         data: { habit: status },
         card: week(after.habits, today, today, [habit.id]),

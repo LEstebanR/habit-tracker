@@ -27,5 +27,7 @@ export const dynamic = 'force-dynamic'
 export default async function Demo({ params }: Props) {
   const lang = asLang((await params).lang)
   const today = todayIn('America/Bogota')
-  return <Planner habits={demoHabits(today, lang)} serverToday={today} />
+  return (
+    <Planner mode="demo" habits={demoHabits(today, lang)} serverToday={today} />
+  )
 }

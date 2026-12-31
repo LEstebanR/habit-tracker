@@ -74,12 +74,21 @@ export function AddHabit({
 
 export function EditHabit({
   habit,
+  paused,
   onSave,
+  onPause,
+  onUp,
+  onDown,
   onDelete,
   onClose,
 }: {
   habit: Habit
+  paused: boolean
   onSave: (input: HabitInput) => void
+  onPause: () => void
+  /** Sin función, no hay a dónde moverlo. */
+  onUp?: () => void
+  onDown?: () => void
   onDelete: () => void
   onClose: () => void
 }) {
@@ -115,6 +124,49 @@ export function EditHabit({
         </h2>
         <div className="flex flex-col gap-5">
           <Fields habit={habit} />
+        </div>
+        <div className="border-rule-strong mt-7 flex flex-wrap items-center gap-2 border-t pt-4">
+          <button
+            type="button"
+            className="btn-line"
+            onClick={() => {
+              onPause()
+              dialog.current?.close()
+            }}
+          >
+            {paused ? t('Reanudar', 'Resume') : t('Pausar', 'Pause')}
+          </button>
+          {!paused && (
+            <>
+              <button
+                type="button"
+                className="btn-line"
+                disabled={!onUp}
+                onClick={onUp}
+              >
+                {t('Subir', 'Move up')}
+              </button>
+              <button
+                type="button"
+                className="btn-line"
+                disabled={!onDown}
+                onClick={onDown}
+              >
+                {t('Bajar', 'Move down')}
+              </button>
+            </>
+          )}
+          <p className="text-ink-soft w-full">
+            {paused
+              ? t(
+                  'Está en pausa. Al reanudarlo, la racha sigue donde quedó.',
+                  'It’s paused. When you resume, the streak picks up where it was.'
+                )
+              : t(
+                  'En pausa sale de la planilla y conserva la racha.',
+                  'Pausing takes it off your sheet and keeps the streak.'
+                )}
+          </p>
         </div>
         <div className="mt-8 flex flex-wrap gap-2">
           <button type="submit" className="btn-primary">

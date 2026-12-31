@@ -27,6 +27,9 @@ export const pickLang = (chosen?: string, accept?: string | null): Lang =>
 /** Las rutas que cambian de nombre con el idioma. Las demás son iguales. */
 export const PATHS: Record<Lang, string>[] = [
   { es: '/conectar', en: '/connect' },
+  { es: '/planilla', en: '/sheet' },
+  { es: '/cuenta', en: '/account' },
+  { es: '/privacidad', en: '/privacy' },
   {
     es: '/blog/plantilla-de-habitos-para-imprimir',
     en: '/blog/printable-habit-tracker',
