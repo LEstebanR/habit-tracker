@@ -274,6 +274,19 @@
     animation-delay: calc(1180ms + var(--d));
   }
 
+  .day-list:not([data-on]) .pen {
+    opacity: 0;
+  }
+
+  .day-list[data-on] .pen path {
+    stroke-dasharray: 1;
+    animation: draw 130ms var(--d) var(--ease-pen) backwards;
+  }
+
+  .day-list[data-on] .pen path + path {
+    animation-delay: calc(var(--d) + 100ms);
+  }
+
   /* La marca que pone la persona no espera turno. */
   .pen.pen-fresh path {
     stroke-dasharray: 1;

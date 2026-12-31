@@ -81,7 +81,7 @@ export function Landing({ today }: { today: Day }) {
                   href="/demo"
                   className="btn hover:bg-ink/10 active:bg-ink/15"
                 >
-                  Abrir el demo
+                  Probar el demo
                 </Link>
               </div>
             </div>

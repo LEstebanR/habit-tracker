@@ -23,7 +23,7 @@ export function GoogleButton() {
         disabled={state === 'busy'}
         onClick={enter}
       >
-        {state === 'busy' ? 'Abriendo Google…' : 'Entrar con Google'}
+        {state === 'busy' ? 'Abriendo…' : 'Abrir mi planilla'}
       </button>
       <p role="status" className="text-error mt-2 max-w-72 text-sm empty:mt-0">
         {state === 'failed' &&

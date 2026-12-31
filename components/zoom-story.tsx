@@ -8,20 +8,28 @@ import {
   startOfWeek,
   diffDays,
   weekday,
+  WEEKDAYS,
   makeDay,
 } from '@/lib/dates'
 import type { GraphDay } from '@/lib/habits'
 
-import { STROKES, strokeFor } from './mark'
+import { Mark, STROKES, strokeFor } from './mark'
 
 const STEPS = [
-  { title: 'Un día', text: 'Una equis. No hay nada más que llenar.' },
+  { title: 'Un día', text: 'Marcas lo que hiciste y sigues con lo tuyo.' },
   { title: 'Un mes', text: 'Ya se ve el ritmo. También los huecos.' },
   { title: 'Doce meses', text: 'Cada equis sigue donde la pusiste.' },
   {
     title: 'Un año',
     text: 'Cada cuadro es un día. Mientras más intenso, más hábitos cumpliste.',
   },
+]
+
+const HABITS = [
+  'Leer 20 minutos',
+  'Entrenar',
+  'Dormir antes de las 11',
+  'Practicar inglés',
 ]
 
 const MONTH_W = 8.8
@@ -49,7 +57,9 @@ function zoom(a: Camera, b: Camera, t: number): Camera {
 export function ZoomStory({ days }: { days: GraphDay[] }) {
   const section = useRef<HTMLElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
+  const list = useRef<HTMLUListElement>(null)
   const [step, setStep] = useState(0)
+  const [entered, setEntered] = useState(false)
 
   useEffect(() => {
     const root = section.current
@@ -62,6 +72,8 @@ export function ZoomStory({ days }: { days: GraphDay[] }) {
     const paths = STROKES.map((pair) => pair.map((d) => new Path2D(d)))
     let width = 0
     let height = 0
+    let listEnd = 0
+    let listRight = 0
     let colors: Record<string, string> = {}
     let font = ''
     let frame = 0
@@ -86,6 +98,9 @@ export function ZoomStory({ days }: { days: GraphDay[] }) {
     const measure = () => {
       width = board.clientWidth
       height = board.clientHeight
+      const first = list.current!.parentElement!
+      listEnd = first.offsetTop + first.offsetHeight
+      listRight = first.offsetLeft + first.offsetWidth
       const ratio = Math.min(devicePixelRatio, 2)
       board.width = width * ratio
       board.height = height * ratio
@@ -155,10 +170,14 @@ export function ZoomStory({ days }: { days: GraphDay[] }) {
       const focus = days[focusIndex]
       const at = place(focus)
 
+      // El día comparte pantalla con su lista: en el celular va debajo de ella.
+      const stage = wide
+        ? area
+        : { ...area, y: listEnd + 28, h: height - listEnd - 52 }
       const close: Camera = {
         x: at.x + 0.5,
         y: at.y + 0.5,
-        size: Math.min(area.w, area.h) * 0.86,
+        size: Math.min(stage.w, stage.h) * (wide ? 0.86 : 0.96),
       }
       const month: Camera = {
         x: (center % columns) * MONTH_W + 3.5,
@@ -182,7 +201,8 @@ export function ZoomStory({ days }: { days: GraphDay[] }) {
         : zoom(close, month, toMonth)
       const { size } = camera
       const originX = area.x + area.w / 2 - camera.x * size
-      const originY = area.y + area.h / 2 - camera.y * size
+      const middle = mix(stage.y + stage.h / 2, area.y + area.h / 2, toMonth)
+      const originY = middle - camera.y * size
 
       // Gráfico final, a todo el ancho del contenido.
       const margin = wide ? Math.max(32, (width - 1280) / 2) : 16
@@ -265,6 +285,28 @@ export function ZoomStory({ days }: { days: GraphDay[] }) {
           ctx.roundRect(x, y, s, s, Math.min(2, s / 5))
           ctx.fill()
         }
+        // Número del día, mientras la casilla sea grande para leerlo.
+        const legible = span(size, 46, 70) * (1 - t) * shownCell
+        if (legible) {
+          const lead = i === focusIndex
+          ctx.save()
+          ctx.globalAlpha = legible
+          ctx.fillStyle = colors[lead ? 'on-highlight' : 'ink-soft']
+          ctx.font = `700 ${s * 0.2}px ${font}`
+          ctx.fillText(String(parts(d.day).date), x + s * 0.06, y + s * 0.2)
+          if (lead && toMonth < 1) {
+            ctx.globalAlpha = 1 - span(toMonth, 0, 0.5)
+            ctx.textAlign = 'right'
+            ctx.font = `700 ${s * 0.1}px ${font}`
+            const name = WEEKDAYS[weekday(d.day)]
+            ctx.fillText(
+              name[0].toUpperCase() + name.slice(1),
+              x + s * 0.94,
+              y + s * 0.13
+            )
+          }
+          ctx.restore()
+        }
         if (d.level && t < 1) {
           // Las equis aparecen desde la primera hacia afuera.
           const far = Math.abs(i - focusIndex)
@@ -295,8 +337,8 @@ export function ZoomStory({ days }: { days: GraphDay[] }) {
       const wash = 1 - span(toMonth, 0.8, 1)
       if (wash > 0) {
         const edge = wide
-          ? ctx.createLinearGradient(area.x * 0.72, 0, area.x + 60, 0)
-          : ctx.createLinearGradient(0, area.y * 0.8, 0, area.y + 30)
+          ? ctx.createLinearGradient(listRight + 8, 0, listRight + 110, 0)
+          : ctx.createLinearGradient(0, listEnd + 4, 0, listEnd + 24)
         edge.addColorStop(0, `rgb(0 0 0 / ${wash})`)
         edge.addColorStop(1, 'rgb(0 0 0 / 0)')
         ctx.save()
@@ -321,6 +363,7 @@ export function ZoomStory({ days }: { days: GraphDay[] }) {
         ctx.restore()
       }
 
+      if (p > -0.35) setEntered(true)
       setStep(p < 0.17 ? 0 : p < 0.5 ? 1 : p < 0.8 ? 2 : 3)
     }
 
@@ -375,14 +418,37 @@ export function ZoomStory({ days }: { days: GraphDay[] }) {
             <div
               key={title}
               aria-hidden={i !== step}
-              className={`story-step absolute max-w-[22rem] ${
+              className={`story-step absolute w-[calc(100%-2rem)] max-w-[24rem] ${
                 i === step ? 'is-on' : i < step ? 'is-past' : ''
               }`}
             >
               <h2 className="text-[clamp(4.5rem,9vw,9rem)] leading-[0.86] tracking-[-0.01em]">
                 {title}
               </h2>
-              <p className="mt-4 text-xl leading-relaxed">{text}</p>
+              <p className="mt-4 text-xl leading-relaxed text-pretty">{text}</p>
+              {i === 0 && (
+                <ul
+                  ref={list}
+                  data-on={entered || undefined}
+                  className="day-list border-ink mt-5 border-y-2 sm:mt-10"
+                >
+                  {HABITS.map((habit, row) => (
+                    <li
+                      key={habit}
+                      className="border-rule-strong bg-sheet flex h-11 items-center justify-between border-b pl-3 text-lg last:border-b-0 sm:h-16 sm:text-xl"
+                    >
+                      {habit}
+                      <span className="bg-highlight text-on-highlight grid h-full w-14 place-items-center sm:w-16">
+                        <Mark
+                          day={`2026-01-0${row + 1}`}
+                          delay={250 + row * 260}
+                          className="size-7 sm:size-9"
+                        />
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
           ))}
         </div>

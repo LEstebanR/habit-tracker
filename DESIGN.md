@@ -59,7 +59,7 @@ Tokens OKLCH en `app/globals.css`, con modo oscuro propio según el sistema.
 Papel sobre una mesa de resaltador. Misma tinta, papel y amarillo que la app, pero con escala y profundidad.
 
 1. **Inicio:** el marcador inunda la pantalla a pasadas, las hojas caen y la de este mes se llena sola. Se inclinan con el puntero y el scroll. La columna de hoy queda vacía para que la persona la marque.
-2. **De un día a un año:** el scroll aleja la cámara de una sola equis a su mes, a los doce meses y al gráfico, donde cada día vuela a su cuadro. Un solo canvas (`zoom-story.tsx`).
+2. **De un día a un año:** empieza con la lista de un día que se marca sola junto a su casilla del calendario; el scroll aleja la cámara a su mes, a los doce meses y al gráfico, donde cada día vuela a su cuadro. Un solo canvas (`zoom-story.tsx`).
 3. **Frecuencia:** franja de tinta con una meta que se puede cambiar; la racha se calcula con la lógica real.
 4. **Celular:** la vista semanal de verdad dentro de un marco.
 5. **Cierre:** vuelve el resaltador.
