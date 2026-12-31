@@ -1,8 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import {
-  Atkinson_Hyperlegible_Next,
-  Sofia_Sans_Extra_Condensed,
-} from 'next/font/google'
+import { Familjen_Grotesk, Sofia_Sans_Extra_Condensed } from 'next/font/google'
 
 import { InlineScript } from '@/components/inline-script'
 import { LangProvider } from '@/components/lang'
@@ -12,9 +9,9 @@ import { siteName, SITE_URL } from '@/lib/site'
 
 import '../globals.css'
 
-const atkinson = Atkinson_Hyperlegible_Next({
+const familjen = Familjen_Grotesk({
   subsets: ['latin'],
-  variable: '--font-atkinson',
+  variable: '--font-familjen',
 })
 
 const sofia = Sofia_Sans_Extra_Condensed({
@@ -68,7 +65,7 @@ export default async function RootLayout({
   return (
     <html
       lang={lang}
-      className={`${atkinson.variable} ${sofia.variable}`}
+      className={`${familjen.variable} ${sofia.variable}`}
       // El tema se pone antes de que React llegue.
       suppressHydrationWarning
     >

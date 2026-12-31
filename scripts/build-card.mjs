@@ -23,7 +23,7 @@ const { css } = await postcss([tailwind({ optimize: true })]).process(
 
 // Desde memoria, porque el CSP de los asistentes no deja cargar fuentes por URL.
 const fonts = `for (const [name, data] of ${JSON.stringify([
-  ['Atkinson', await base64('assets/atkinson-latin.woff2')],
+  ['Familjen', await base64('assets/familjen-latin.woff2')],
   ['Sofia', await base64('assets/sofia-latin.woff2')],
 ])}) {
   const face = new FontFace(name, Uint8Array.from(atob(data), (c) => c.charCodeAt(0)), { weight: '400 700' })
@@ -38,7 +38,7 @@ const html = `<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hoy también</title>
 <style>${css}</style>
-<style>:root{--font-atkinson:Atkinson,sans-serif;--font-sofia:Sofia,sans-serif}</style>
+<style>:root{--font-familjen:Familjen,sans-serif;--font-sofia:Sofia,sans-serif}</style>
 </head>
 <body>
 <div id="root"></div>

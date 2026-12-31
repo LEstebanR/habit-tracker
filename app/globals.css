@@ -49,7 +49,7 @@
 }
 
 @theme inline {
-  --font-sans: var(--font-atkinson);
+  --font-sans: var(--font-familjen);
   --font-display: var(--font-sofia);
   --color-paper: var(--paper);
   --color-sheet: var(--sheet);

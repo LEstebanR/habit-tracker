@@ -26,7 +26,7 @@ Una planilla impresa que se llena a mano: hábitos en filas, días en columnas, 
 ## Tipografía
 
 - **Sofia Sans Extra Condensed** 700: títulos y números de los días.
-- **Atkinson Hyperlegible Next**: todo lo demás. Cifras tabulares en tablas.
+- **Familjen Grotesk**: todo lo demás. Su «a» redonda recuerda la letra a mano y el cero va sin raya, para que las cifras no parezcan tachadas. Cifras tabulares en tablas.
 - Tamaños: 12 (inicial del día) · 14 · 16 · 18 · 30 · 48 · 72/96.
 
 ## Color
