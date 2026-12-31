@@ -120,7 +120,7 @@ export function Landing({ today, lang }: { today: Day; lang: Lang }) {
         <section
           id="inicio"
           data-has-cta
-          className="theme-light relative isolate overflow-hidden"
+          className="relative isolate overflow-hidden"
         >
           <Flood />
           <Depth className="hero mx-auto max-w-[100rem] px-4 pt-3 sm:px-8">

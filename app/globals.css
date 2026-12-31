@@ -257,10 +257,11 @@
 
 .flood span {
   margin-block: -1px;
-  background: var(--highlight);
+  background: light-dark(var(--highlight), var(--paper));
 }
 
 .hero-title {
+  color: light-dark(var(--ink), var(--highlight));
   font-size: min(38.5vw, 13rem);
   line-height: 0.86;
   letter-spacing: -0.015em;
@@ -281,6 +282,10 @@
 }
 
 .desk {
+  /* De noche la hoja se separa del fondo por ser más clara. */
+  --sheet: light-dark(oklch(0.995 0.001 230), oklch(0.265 0.028 250));
+  --shade: light-dark(oklch(0.955 0.008 235), oklch(0.3 0.03 250));
+  --rule: light-dark(oklch(0.885 0.014 235), oklch(0.37 0.028 248));
   position: relative;
   margin-top: 3.5rem;
   padding-bottom: 5rem;

@@ -85,6 +85,7 @@ Reglas: lo que se muestra es siempre el producto, no una ilustración. Los títu
 ## Idioma y tema
 
 - Selectores de texto, sin íconos ni banderas: dicen a qué se cambia («English», «Modo oscuro»). Van arriba en la portada y al pie en todas las páginas.
+- El inicio de la portada cambia con el tema: resaltador con tinta de día; tinta con el nombre en resaltador de noche. Así el selector tiene efecto donde se pulsa.
 - El nombre se traduce: «Hoy también» en español, «Today too» en inglés.
 - La semana empieza en lunes en los dos idiomas.
 
