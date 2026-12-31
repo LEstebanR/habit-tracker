@@ -38,6 +38,18 @@ async function savePage(path) {
   }
 }
 
+/** «/» lleva al idioma elegido. Sin red, a la última planilla que se abrió. */
+async function openHome(request) {
+  const last = (await (await caches.open(PAGES)).keys()).at(-1)
+  const network = fetch(request)
+  if (!last) return network
+  const saved = () => Response.redirect(last.url)
+  const slow = new Promise((resolve) =>
+    setTimeout(() => resolve(saved()), 4000)
+  )
+  return Promise.race([network.catch(saved), slow])
+}
+
 async function openPage(request, path) {
   const cache = await caches.open(PAGES)
   const network = fetch(request).then(async (response) => {
@@ -58,7 +70,9 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url)
   if (request.method !== 'GET' || url.origin !== location.origin) return
   if (request.mode === 'navigate') {
-    if (SHEET.test(url.pathname)) {
+    if (url.pathname === '/') {
+      event.respondWith(openHome(request))
+    } else if (SHEET.test(url.pathname)) {
       event.respondWith(openPage(request, url.pathname))
     }
     return

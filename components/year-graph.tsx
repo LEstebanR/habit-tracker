@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 
-import { longDay, MONTHS, type Day } from '@/lib/dates'
+import { longDay, MONTHS, shortDay, type Day } from '@/lib/dates'
 import { yearGraph, type GraphDay, type Habit } from '@/lib/habits'
 import { tr, type Lang } from '@/lib/i18n'
 
@@ -10,7 +10,16 @@ import { useLang } from './lang'
 
 const LEVELS = [0, 1, 2, 3, 4] as const
 
-function describe({ day, done, total }: GraphDay, single: boolean, lang: Lang) {
+function describe(graphDay: GraphDay, single: boolean, lang: Lang) {
+  const { ended } = graphDay
+  const names = ended.map((name) => `«${name}»`).join(', ')
+  return (
+    count(graphDay, single, lang) +
+    (names && `. ${tr(lang)('Se eliminó', 'Deleted:')} ${names}`)
+  )
+}
+
+function count({ day, done, total }: GraphDay, single: boolean, lang: Lang) {
   const t = tr(lang)
   const date = longDay(day, lang)
   if (single && total)
@@ -42,6 +51,9 @@ export function YearGraph({
     `${marked} ${marked === 1 ? 'día' : 'días'} con marcas`,
     `${marked} ${marked === 1 ? 'day' : 'days'} with marks`
   )
+  const removed = habits
+    .filter((h) => h.endedOn?.startsWith(`${year}-`))
+    .toSorted((a, b) => a.endedOn!.localeCompare(b.endedOn!))
   const shown = days.find((d) => d.day === (active ?? today))
 
   // En pantallas angostas el año no cabe: se abre en la semana actual.
@@ -88,16 +100,17 @@ export function YearGraph({
             <span
               key={d.day}
               data-day={d.day}
+              data-ended={d.ended.length ? '' : undefined}
               data-today={d.day === today ? '' : undefined}
-              className={`aspect-square rounded-[2px] ${
+              className={`graph-day aspect-square rounded-[2px] ${
                 d.day === today
                   ? 'outline-highlight outline-2 -outline-offset-1'
                   : ''
-              } ${d.day > today || !d.total ? 'opacity-45' : ''}`}
+              } ${!d.ended.length && (d.day > today || !d.total) ? 'opacity-45' : ''}`}
               style={{
                 gridColumn: d.column + 1,
                 gridRow: d.row + 2,
-                background: `var(--level-${d.level})`,
+                backgroundColor: `var(--level-${d.level})`,
               }}
             />
           ))}
@@ -121,6 +134,21 @@ export function YearGraph({
           </p>
         )}
       </div>
+      {removed.length > 0 && (
+        <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm">
+          {removed.map((habit) => (
+            <li key={habit.id} className="flex items-center gap-1.5">
+              <span
+                aria-hidden="true"
+                data-ended
+                className="graph-day size-3 rounded-[2px] bg-(--level-0)"
+              />
+              {habit.name}: {t('eliminado el', 'deleted on')}{' '}
+              {shortDay(habit.endedOn!, lang)}
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   )
 }

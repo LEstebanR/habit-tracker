@@ -49,8 +49,8 @@ const facts = (lang: Lang): [string, string][] => {
     [
       t('En todas partes', 'Everywhere'),
       t(
-        'Empiezas sin cuenta. Si entras con Google, ves las mismas marcas en el celular y en el computador.',
-        'Start without an account. Sign in with Google to see the same marks on your phone and computer.'
+        'Entras con Google y ves las mismas marcas en el celular y en el computador.',
+        'Sign in with Google and see the same marks on your phone and computer.'
       ),
     ],
     [

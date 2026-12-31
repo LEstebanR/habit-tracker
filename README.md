@@ -39,7 +39,8 @@ Un registro de hábitos que funciona como una hoja de papel: hábitos en filas, 
 - **Gráfico del año** como el de GitHub, para todos los hábitos o para uno.
 - **Frecuencia por hábito:** a diario, en días fijos o de 1 a 6 veces por semana.
 - **Rachas** en días o en semanas cumplidas. Pausar un hábito conserva la suya.
-- **Sin cuenta para empezar:** la planilla vive en el navegador y pasa a la cuenta al entrar con Google.
+- **Eliminar** un hábito pregunta qué hacer con sus marcas: si se conservan, siguen en los gráficos con la fecha en que se eliminó.
+- **Entrada con Google.** También se puede probar sin cuenta: la planilla vive en el navegador y pasa a la cuenta al entrar con Google.
 - **Sin conexión** también se abre y se marca.
 - **Recordatorio diario** opcional, solo si falta algo.
 - **Asistentes:** Claude, ChatGPT y otros la manejan por [MCP](#servidor-mcp).
@@ -179,7 +180,7 @@ Todas están en [`.env.example`](./.env.example), solo con el nombre y comentari
 | `mark_habits`   | Marca o desmarca varios hábitos en varios días         |
 | `create_habits` | Crea uno o varios, sin repetir nombres                 |
 | `update_habit`  | Cambia nombre o frecuencia, pausa o reanuda            |
-| `delete_habit`  | Elimina; sin `confirm` solo dice qué se perdería       |
+| `delete_habit`  | Elimina, conservando o borrando las marcas             |
 
 - Las tools están en `lib/mcp.ts`, sobre la misma capa de datos que la app (`lib/store.ts`).
 - En Claude, ChatGPT y otros clientes con MCP Apps, las respuestas salen como una tarjeta: la semana, donde se puede marcar, o el gráfico del año. Está en `mcp-app/`, usa los componentes de la app y se arma con `bun run card` (también al instalar y al compilar).
@@ -191,7 +192,8 @@ Todas están en [`.env.example`](./.env.example), solo con el nombre y comentari
 
 - Los dos textos van juntos donde se usan: `t('Hoy', 'Today')`, con `useT()` en componentes de cliente y `tr(lang)` en el resto. No hay archivos de traducción.
 - Toda página vive en `/es` o `/en`. `proxy.ts` completa la ruta cuando no trae idioma y corrige la que viene en el otro. Las que cambian de nombre (`/es/conectar`, `/en/connect`) están en `PATHS` (`lib/i18n.ts`).
-- El idioma y el tema se comparten con lesteban.dev por cookie, en `.lesteban.dev`: `le_lang` (`es`, `en`) y `le_theme` (`light`, `dark`, `system`). Solo se escriben al usar un selector. Ver `lib/preferences.ts`; si cambia algo ahí, debe cambiar también en el portafolio.
+- El idioma y el tema se comparten con lesteban.dev por cookie, en `.lesteban.dev`: `le_lang` (`es`, `en`) y `le_theme` (`light`, `dark`, `system`). Solo se escriben al usar un selector; `proxy.ts` renueva la del idioma en cada visita, porque Safari borra en siete días las que pone el navegador.
+- El idioma elegido manda en `/`, la planilla, la cuenta y la entrada, aunque la ruta traiga el otro. En las páginas públicas, como el blog, manda la ruta. Sin cookie, quien tiene sesión ve el idioma de su cuenta. La app instalada abre en `/`. Ver `lib/preferences.ts`; si cambia algo ahí, debe cambiar también en el portafolio.
 - El nombre es «Hoy también» en español y «Today too» en inglés (`siteName`, en `lib/site.ts`).
 - Los asistentes responden en `User.lang`, el último idioma en que se abrió la app.
 

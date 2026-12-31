@@ -1,8 +1,10 @@
 'use client'
 
+import Link from 'next/link'
 import { useState, useSyncExternalStore } from 'react'
 
 import { saveDevice, saveReminder } from '@/app/actions'
+import { localize } from '@/lib/i18n'
 
 import { useLang, useT } from './lang'
 import { Select } from './select'
@@ -93,9 +95,12 @@ export function Reminder({
     return (
       <p>
         {t(
-          'En iPhone, primero agrega la app a la pantalla de inicio: toca Compartir y luego «Agregar a inicio». Ábrela desde ahí y vuelve a esta página.',
-          'On iPhone, add the app to your home screen first: tap Share, then “Add to Home Screen”. Open it from there and come back to this page.'
-        )}
+          'En iPhone, los avisos solo llegan si agregas la app a la pantalla de inicio. Ábrela desde ahí y vuelve a esta página.',
+          'On iPhone, reminders only work once the app is on your home screen. Open it from there and come back to this page.'
+        )}{' '}
+        <Link href={localize('/instalar', lang)} className="link">
+          {t('Ver los pasos', 'See the steps')}
+        </Link>
       </p>
     )
   }

@@ -29,6 +29,7 @@ export const PATHS: Record<Lang, string>[] = [
   { es: '/conectar', en: '/connect' },
   { es: '/planilla', en: '/sheet' },
   { es: '/cuenta', en: '/account' },
+  { es: '/instalar', en: '/install' },
   { es: '/privacidad', en: '/privacy' },
   {
     es: '/blog/plantilla-de-habitos-para-imprimir',

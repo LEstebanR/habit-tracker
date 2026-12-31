@@ -25,6 +25,7 @@ import {
   DAILY,
   inlineFrequency,
   MAX_HABITS,
+  isActive,
   isPaused,
   MAX_NAME,
   togglePause,
@@ -201,7 +202,7 @@ export function createServer(userId: string, lang: Lang) {
       {
         kind: 'week',
         lang,
-        habits: habits.filter((h) => !isPaused(h)),
+        habits: habits.filter(isActive),
         day,
         today,
         url,
@@ -210,6 +211,12 @@ export function createServer(userId: string, lang: Lang) {
     )
   const year = (habits: Habit[], day: Day, today: Day) =>
     makeCard({ kind: 'year', lang, habits, day, today, url })
+
+  /** Lo que se lleva hoy. Lo eliminado solo sale en el historial y en el año. */
+  const current = async () => {
+    const planner = await store.getPlanner(userId)
+    return { ...planner, habits: planner.habits.filter((h) => !h.endedOn) }
+  }
 
   const server = new McpServer(
     {
@@ -236,7 +243,7 @@ export function createServer(userId: string, lang: Lang) {
       _meta: CARD,
     },
     run(async ({ day }) => {
-      const { habits, today } = await store.getPlanner(userId)
+      const { habits, today } = await current()
       const chosen = readDay(day, today, lang)
       return reply({
         ...dayReport(habits, chosen, today, lang),
@@ -343,7 +350,7 @@ export function createServer(userId: string, lang: Lang) {
       _meta: CARD,
     },
     run(async ({ habits: names, days: when, done = true }) => {
-      const before = await store.getPlanner(userId)
+      const before = await current()
       const chosen = [
         ...new Set(names.map((name) => findHabit(before.habits, name, lang))),
       ]
@@ -358,7 +365,7 @@ export function createServer(userId: string, lang: Lang) {
         days,
         done
       )
-      const after = await store.getPlanner(userId)
+      const after = await current()
       const ids = new Set(chosen.map((h) => h.id))
       const list = after.habits
         .filter((h) => ids.has(h.id))
@@ -423,7 +430,7 @@ export function createServer(userId: string, lang: Lang) {
       _meta: CARD,
     },
     run(async ({ habits: wanted }) => {
-      const { habits, today } = await store.getPlanner(userId)
+      const { habits, today } = await current()
       const all = [...habits]
       const created: Habit[] = []
       const skipped: Habit[] = []
@@ -524,7 +531,7 @@ export function createServer(userId: string, lang: Lang) {
           t('El nombre está vacío.', 'The name is empty.')
         )
       }
-      const { habits, today } = await store.getPlanner(userId)
+      const { habits, today } = await current()
       const habit = findHabit(habits, ref, lang)
       if (edits) {
         await store.updateHabit(userId, habit.id, {
@@ -536,7 +543,7 @@ export function createServer(userId: string, lang: Lang) {
         const { pauses = [] } = togglePause(habit, today)
         await store.setPauses(userId, habit.id, pauses)
       }
-      const after = await store.getPlanner(userId)
+      const after = await current()
       const status = habitStatus(
         after.habits.find((h) => h.id === habit.id)!,
         today,
@@ -562,18 +569,18 @@ export function createServer(userId: string, lang: Lang) {
     {
       title: t('Eliminar un hábito', 'Delete a habit'),
       description: t(
-        'Borra un hábito y todas sus marcas, sin forma de recuperarlos. Llámala primero sin confirm: dice cuántas marcas se perderían. Solo usa confirm: true después de que la persona lo apruebe.',
-        'Deletes a habit and all its marks, with no way to recover them. Call it first without confirm: it says how many marks would be lost. Only use confirm: true after the person approves.'
+        'Saca un hábito de la planilla. Llámala primero solo con habit: dice cuántas marcas tiene. Pregúntale a la persona si quiere conservarlas y usa marks: "keep" (siguen en el historial y en los gráficos) o "delete" (se borran para siempre).',
+        'Takes a habit off the sheet. Call it first with habit only: it says how many marks it has. Ask the person whether to keep them, then use marks: "keep" (they stay in history and charts) or "delete" (they are gone forever).'
       ),
       inputSchema: z.object({
         habit: HABIT,
-        confirm: z
-          .boolean()
+        marks: z
+          .enum(['keep', 'delete'])
           .optional()
           .describe(
             t(
-              'true solo si la persona ya aprobó perder las marcas.',
-              'true only if the person already agreed to lose the marks.'
+              'Lo que decidió la persona sobre las marcas. Omítelo si aún no ha respondido.',
+              'What the person decided about the marks. Omit it if they haven’t answered yet.'
             )
           ),
       }),
@@ -583,27 +590,35 @@ export function createServer(userId: string, lang: Lang) {
         openWorldHint: false,
       },
     },
-    run(async ({ habit: ref, confirm }) => {
-      const { habits } = await store.getPlanner(userId)
+    run(async ({ habit: ref, marks: choice }) => {
+      const { habits, today } = await current()
       const habit = findHabit(habits, ref, lang)
       const marks = habit.days.length
       const data = { id: habit.id, name: habit.name, marks }
-      if (!confirm) {
+      const count = `${marks} ${marks === 1 ? t('marca', 'mark') : t('marcas', 'marks')}`
+      if (!choice) {
         return reply({
           text: t(
-            `No se ha borrado nada. «${habit.name}» tiene ${marks} ${marks === 1 ? 'marca, que se perdería' : 'marcas, que se perderían'} para siempre. Pregúntale a la persona si quiere eliminarlo.`,
-            `Nothing has been deleted. “${habit.name}” has ${marks} ${marks === 1 ? 'mark' : 'marks'} that would be lost forever. Ask the person if they want to delete it.`
+            `No se ha eliminado nada. «${habit.name}» tiene ${count}. Pregúntale a la persona si quiere conservarlas en los gráficos o borrarlas para siempre.`,
+            `Nothing has been deleted. “${habit.name}” has ${count}. Ask the person whether to keep them in the charts or delete them forever.`
           ),
           data: { ...data, deleted: false },
         })
       }
-      await store.deleteHabit(userId, habit.id)
+      const keep = choice === 'keep'
+      if (keep) await store.endHabit(userId, habit.id, today)
+      else await store.deleteHabit(userId, habit.id)
       return reply({
-        text: t(
-          `«${habit.name}» se eliminó con sus ${marks} marcas.`,
-          `“${habit.name}” was deleted with its ${marks} marks.`
-        ),
-        data: { ...data, deleted: true },
+        text: keep
+          ? t(
+              `«${habit.name}» salió de la planilla. Se conservan ${count}.`,
+              `“${habit.name}” is off the sheet. Kept: ${count}.`
+            )
+          : t(
+              `«${habit.name}» se eliminó con ${count}.`,
+              `“${habit.name}” was deleted with ${count}.`
+            ),
+        data: { ...data, deleted: true, kept: keep },
       })
     })
   )
@@ -623,7 +638,7 @@ export function createServer(userId: string, lang: Lang) {
       _meta: { ui: { resourceUri: CARD_URI, visibility: ['app'] } },
     },
     run(async () => {
-      const { habits, today } = await store.getPlanner(userId)
+      const { habits, today } = await current()
       return reply({ text: '', data: {}, card: week(habits, today, today) })
     })
   )

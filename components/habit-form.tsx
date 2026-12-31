@@ -79,6 +79,7 @@ export function EditHabit({
   onPause,
   onUp,
   onDown,
+  onEnd,
   onDelete,
   onClose,
 }: {
@@ -89,6 +90,9 @@ export function EditHabit({
   /** Sin función, no hay a dónde moverlo. */
   onUp?: () => void
   onDown?: () => void
+  /** Sale de la planilla y conserva sus marcas. */
+  onEnd: () => void
+  /** Se borra con sus marcas. */
   onDelete: () => void
   onClose: () => void
 }) {
@@ -96,6 +100,19 @@ export function EditHabit({
   const title = useId()
   const t = useT()
   const [confirming, setConfirming] = useState(false)
+  const marks = habit.days.length
+  const erase = (label: string) => (
+    <button
+      type="button"
+      className="btn-danger"
+      onClick={() => {
+        onDelete()
+        dialog.current?.close()
+      }}
+    >
+      {label}
+    </button>
+  )
 
   useEffect(() => {
     dialog.current?.showModal()
@@ -120,12 +137,17 @@ export function EditHabit({
         }}
       >
         <h2 id={title} className="mb-6 text-5xl leading-[0.9]">
-          {t('Editar hábito', 'Edit habit')}
+          {confirming
+            ? t('Eliminar hábito', 'Delete habit')
+            : t('Editar hábito', 'Edit habit')}
         </h2>
-        <div className="flex flex-col gap-5">
+        <div hidden={confirming} className="flex flex-col gap-5">
           <Fields habit={habit} />
         </div>
-        <div className="border-rule-strong mt-7 flex flex-wrap items-center gap-2 border-t pt-4">
+        <div
+          hidden={confirming}
+          className="border-rule-strong mt-7 flex flex-wrap items-center gap-2 border-t pt-4"
+        >
           <button
             type="button"
             className="btn-line"
@@ -168,7 +190,7 @@ export function EditHabit({
                 )}
           </p>
         </div>
-        <div className="mt-8 flex flex-wrap gap-2">
+        <div hidden={confirming} className="mt-8 flex flex-wrap gap-2">
           <button type="submit" className="btn-primary">
             {t('Guardar', 'Save')}
           </button>
@@ -179,37 +201,63 @@ export function EditHabit({
           >
             {t('Cancelar', 'Cancel')}
           </button>
-          {!confirming && (
-            <button
-              type="button"
-              className="btn-quiet text-error ml-auto"
-              onClick={() => setConfirming(true)}
-            >
-              {t('Eliminar', 'Delete')}
-            </button>
-          )}
+          <button
+            type="button"
+            className="btn-quiet text-error ml-auto"
+            onClick={() => setConfirming(true)}
+          >
+            {t('Eliminar', 'Delete')}
+          </button>
         </div>
         {confirming && (
-          <div
-            role="alert"
-            className="border-error mt-6 border-t-2 pt-4 text-lg"
-          >
-            <p>
-              {t(
-                `Se borra el hábito con sus ${habit.days.length} marcas. No se puede deshacer.`,
-                `This deletes the habit and its ${habit.days.length} marks. It can’t be undone.`
-              )}
-            </p>
+          <div role="alert" className="text-lg">
+            <p className="text-ink-soft mb-3 break-words">{habit.name}</p>
+            {marks > 0 ? (
+              <>
+                <p className="font-semibold">
+                  {t(
+                    `¿Conservas ${marks === 1 ? 'su marca' : `sus ${marks} marcas`}?`,
+                    `Keep its ${marks === 1 ? 'mark' : `${marks} marks`}?`
+                  )}
+                </p>
+                <p>
+                  {t(
+                    'Si las conservas, sale de la planilla y sigue en los gráficos, con la fecha en que lo eliminaste. Si las borras, no se puede deshacer.',
+                    'If you keep them, it leaves your sheet and stays in your charts, with the date you deleted it. If you delete them, it can’t be undone.'
+                  )}
+                </p>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    autoFocus
+                    className="btn-line"
+                    onClick={() => {
+                      onEnd()
+                      dialog.current?.close()
+                    }}
+                  >
+                    {t('Eliminar y conservarlas', 'Delete, keep marks')}
+                  </button>
+                  {erase(t('Borrar todo', 'Delete everything'))}
+                </div>
+              </>
+            ) : (
+              <>
+                <p className="mb-4">
+                  {t(
+                    'Aún no tiene marcas: se borra por completo.',
+                    'It has no marks yet, so it will be gone completely.'
+                  )}
+                </p>
+                {erase(t('Eliminar', 'Delete'))}
+              </>
+            )}
             <button
               type="button"
-              autoFocus
-              className="btn-danger mt-4"
-              onClick={() => {
-                onDelete()
-                dialog.current?.close()
-              }}
+              className="btn-quiet mt-2 -ml-3"
+              onClick={() => setConfirming(false)}
             >
-              {t('Eliminar definitivamente', 'Delete for good')}
+              {t('Volver', 'Back')}
             </button>
           </div>
         )}

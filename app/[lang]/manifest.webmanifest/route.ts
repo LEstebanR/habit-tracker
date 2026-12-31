@@ -14,7 +14,8 @@ export async function GET(
     lang,
     name: siteName(lang),
     short_name: siteName(lang),
-    start_url: `/${lang}`,
+    // Sin idioma: abre en el último que se eligió, no en el de la instalación.
+    start_url: '/',
     scope: '/',
     display: 'standalone',
     background_color: '#f4f7f8',

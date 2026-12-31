@@ -26,6 +26,8 @@ export type Habit = Schedule & {
   startsOn: Day
   days: Day[]
   pauses?: Pause[]
+  /** Día en que se eliminó conservando sus marcas. */
+  endedOn?: Day | null
 }
 
 export type HabitInput = Pick<Habit, 'name' | keyof Schedule>
@@ -49,14 +51,18 @@ export function parseHabitInput(input: HabitInput): HabitInput {
   return { name, perWeek, weekdays: perWeek === 7 ? [] : weekdays }
 }
 
-type Pausable = { pauses?: Pause[] }
+type Pausable = Pick<Habit, 'pauses' | 'endedOn'>
+
+/** Días sin llevarlo: las pausas y, si se eliminó, todo lo que sigue. */
+const gaps = ({ pauses = [], endedOn }: Pausable): Pause[] =>
+  endedOn ? [...pauses, { from: endedOn, to: null }] : pauses
 
 /** Si el día es de los fijos. Sin días fijos, sirve cualquiera. */
 const fits = ({ weekdays }: Schedule, day: Day) =>
   !weekdays.length || weekdays.includes(weekday(day))
 
-const covers = ({ pauses = [] }: Pausable, from: Day, to: Day) =>
-  pauses.some((p) => p.from <= to && (p.to === null || p.to >= from))
+const covers = (habit: Pausable, from: Day, to: Day) =>
+  gaps(habit).some((p) => p.from <= to && (p.to === null || p.to >= from))
 
 /** Si el hábito toca ese día. En pausa no toca ninguno. */
 export const isDue = (habit: Schedule & Pausable, day: Day) =>
@@ -64,6 +70,23 @@ export const isDue = (habit: Schedule & Pausable, day: Day) =>
 
 export const isPaused = ({ pauses = [] }: Pausable) =>
   pauses.some((p) => p.to === null)
+
+/** Está en la planilla: ni en pausa ni eliminado. */
+export const isActive = (habit: Pausable) => !habit.endedOn && !isPaused(habit)
+
+/** Vuelve a llevarse: el tiempo eliminado queda como una pausa. */
+export function restore(habit: Habit, today: Day): Habit {
+  const { pauses = [], endedOn } = habit
+  const to = addDays(today, -1)
+  // Si estaba en pausa al eliminarlo, vuelve también de esa.
+  const past = pauses.map((p) => (p.to === null ? { ...p, to } : p))
+  const gap = { from: endedOn!, to }
+  return {
+    ...habit,
+    endedOn: null,
+    pauses: [...past, gap].filter((p) => p.to! >= p.from),
+  }
+}
 
 /** Pausa desde hoy, o reanuda desde hoy si ya estaba en pausa. */
 export function togglePause(habit: Habit, today: Day): Habit {
@@ -143,7 +166,7 @@ function periods(habit: Habit) {
   const skip = (from: Day, step: number, due: (day: Day) => boolean): Day => {
     let day = addDays(from, step)
     while (!due(day) && !met.has(day)) {
-      const open = habit.pauses?.find((p) => p.to === null)
+      const open = gaps(habit).find((p) => p.to === null)
       if (step > 0 && open && day >= open.from && day > last) return ''
       day = addDays(day, step)
     }
@@ -229,6 +252,8 @@ export type GraphDay = {
   /** Columna (semana) y fila (lunes = 0) en la cuadrícula del año. */
   column: number
   row: number
+  /** Hábitos que se eliminaron ese día. */
+  ended: string[]
 }
 
 export function yearGraph(habits: Habit[], year: number): GraphDay[] {
@@ -253,6 +278,7 @@ export function yearGraph(habits: Habit[], year: number): GraphDay[] {
         : Math.max(1, Math.floor((done / total) * 4))) as GraphDay['level'],
       column: Math.floor((i + offset) / 7),
       row: (i + offset) % 7,
+      ended: habits.filter((h) => h.endedOn === day).map((h) => h.name),
     }
   })
 }

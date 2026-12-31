@@ -10,17 +10,23 @@ import { useLang, useT } from './lang'
 
 const never = () => () => {}
 
-/** Entra a la planilla de este navegador: para empezar no hace falta cuenta. */
+type Mine = 'account' | 'device' | null
+const readMine = (): Mine =>
+  readSheet().length ? 'device' : readCopy() ? 'account' : null
+
+/** Lleva a entrar, o a la planilla si este navegador ya tiene una. */
 export function StartLink() {
   const lang = useLang()
   const t = useT()
-  const mine = useSyncExternalStore(
-    never,
-    () => readSheet().length > 0 || readCopy() !== null,
-    () => false
-  )
+  const mine = useSyncExternalStore<Mine>(never, readMine, () => null)
+  const href =
+    mine === 'device'
+      ? localize('/planilla', lang)
+      : mine === 'account'
+        ? `/${lang}`
+        : `/${lang}/entrar`
   return (
-    <Link href={localize('/planilla', lang)} className="btn-primary">
+    <Link href={href} className="btn-primary">
       {mine
         ? t('Abrir mi planilla', 'Open my sheet')
         : t('Empezar', 'Get started')}

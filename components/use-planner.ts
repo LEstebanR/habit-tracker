@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 
 import type { Day } from '@/lib/dates'
 import {
+  restore as restored,
   togglePause,
   withMark,
   type Habit,
@@ -30,6 +31,8 @@ export type PlannerActions = {
   createHabit: (input: HabitInput, startsOn: Day) => Promise<Habit>
   updateHabit: (id: string, input: HabitInput) => Promise<void>
   deleteHabit: (id: string) => Promise<void>
+  endHabit: (id: string, day: Day) => Promise<void>
+  restoreHabit: (id: string, pauses: Pause[]) => Promise<void>
   setPauses: (id: string, pauses: Pause[]) => Promise<void>
   orderHabits: (ids: string[]) => Promise<void>
   importHabits: (habits: Habit[]) => Promise<void>
@@ -280,6 +283,35 @@ export function usePlanner({
     )
   }
 
+  /** Eliminar conservando las marcas. */
+  function end(habit: Habit) {
+    replace(habit.id, (h) => ({ ...h, endedOn: today }))
+    void save(
+      (api) => api.endHabit(habit.id, today),
+      () => replace(habit.id, (h) => ({ ...h, endedOn: null })),
+      t(
+        `No se pudo eliminar «${habit.name}».`,
+        `“${habit.name}” couldn’t be deleted.`
+      )
+    )
+  }
+
+  function restore(habit: Habit) {
+    const { pauses = [] } = restored(habit, today)
+    replace(habit.id, (h) => ({ ...h, pauses, endedOn: null }))
+    void save(
+      (api) => api.restoreHabit(habit.id, pauses),
+      () =>
+        replace(habit.id, (h) => ({
+          ...h,
+          pauses: habit.pauses,
+          endedOn: habit.endedOn,
+        })),
+      unsaved(habit)
+    )
+  }
+
+  /** Borra el hábito con sus marcas. */
   function remove(habit: Habit) {
     const index = habits.indexOf(habit)
     setHabits((list) => list.filter((h) => h.id !== habit.id))
@@ -305,6 +337,8 @@ export function usePlanner({
     update,
     pause,
     move,
+    end,
+    restore,
     remove,
   }
 }

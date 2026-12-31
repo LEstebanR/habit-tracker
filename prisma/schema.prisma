@@ -7,19 +7,21 @@ datasource db {
 }
 
 model Habit {
-  id        String   @id @default(cuid())
+  id        String    @id @default(cuid())
   name      String
   /// Meta de veces por semana. 7 = todos los días.
-  perWeek   Int      @default(7)
+  perWeek   Int       @default(7)
   /// Días fijos, lunes = 0. Vacío si da igual cuáles.
-  weekdays  Int[]    @default([])
+  weekdays  Int[]     @default([])
   /// Día local en que se empezó a llevar.
-  startsOn  DateTime @db.Date
+  startsOn  DateTime  @db.Date
   /// Lugar en la planilla. Si empatan, va primero el más antiguo.
-  position  Int      @default(0)
+  position  Int       @default(0)
   /// Pausas como «desde/hasta»; sin hasta, sigue en pausa.
-  pauses    String[] @default([])
-  createdAt DateTime @default(now())
+  pauses    String[]  @default([])
+  /// Día en que se eliminó conservando sus marcas.
+  endedOn   DateTime? @db.Date
+  createdAt DateTime  @default(now())
 
   userId  String
   user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)

@@ -7,18 +7,29 @@ export const THEME_COOKIE = 'le_theme' // light | dark | system
 export const LANG_COOKIE = 'le_lang' // es | en
 
 const HOME = 'lesteban.dev'
+const YEAR = 31536000
 const THEME_EVENT = 'le-theme'
+
+/** Las cookies se comparten en todo el dominio, menos en desarrollo. */
+const isShared = (host: string) => host === HOME || host.endsWith(`.${HOME}`)
+
+/** Para renovarla desde el servidor: Safari borra en 7 días las del navegador. */
+export const cookieOptions = ({ hostname, protocol }: URL) => ({
+  path: '/',
+  maxAge: YEAR,
+  sameSite: 'lax' as const,
+  secure: protocol === 'https:',
+  domain: isShared(hostname) ? `.${HOME}` : undefined,
+})
 
 /** Solo se llama cuando la persona usa un selector. */
 export function remember(name: string, value: string) {
-  const shared =
-    location.hostname === HOME || location.hostname.endsWith(`.${HOME}`)
   document.cookie = [
     `${name}=${value}`,
     'Path=/',
-    'Max-Age=31536000',
+    `Max-Age=${YEAR}`,
     'SameSite=Lax',
-    shared && `Domain=.${HOME}`,
+    isShared(location.hostname) && `Domain=.${HOME}`,
     location.protocol === 'https:' && 'Secure',
   ]
     .filter(Boolean)

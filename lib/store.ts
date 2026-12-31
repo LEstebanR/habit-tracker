@@ -61,6 +61,7 @@ export async function getPlanner(userId: string) {
     weekdays: row.weekdays,
     startsOn: fromDate(row.startsOn),
     pauses: row.pauses.map(readPause),
+    endedOn: row.endedOn && fromDate(row.endedOn),
     days: row.entries.map((entry) => fromDate(entry.day)),
   }))
   return {
@@ -119,6 +120,12 @@ async function nextPosition(userId: string) {
   return (_max.position ?? -1) + 1
 }
 
+/** Los eliminados no ocupan lugar en la planilla. */
+async function requireRoom(userId: string) {
+  const used = await prisma.habit.count({ where: { userId, endedOn: null } })
+  if (used >= MAX_HABITS) throw new Error('Demasiados hábitos')
+}
+
 export async function createHabit(
   userId: string,
   input: HabitInput,
@@ -126,9 +133,7 @@ export async function createHabit(
 ): Promise<Habit> {
   const data = parseHabitInput(input)
   const date = requirePastDay(startsOn)
-  if ((await prisma.habit.count({ where: { userId } })) >= MAX_HABITS) {
-    throw new Error('Demasiados hábitos')
-  }
+  await requireRoom(userId)
   const habit = await prisma.habit.create({
     data: {
       ...data,
@@ -154,6 +159,28 @@ export async function updateHabit(
 
 export async function deleteHabit(userId: string, id: string) {
   await prisma.habit.deleteMany({ where: { id: String(id), userId } })
+}
+
+/** Lo saca de la planilla y conserva sus marcas. */
+export async function endHabit(userId: string, id: string, day: Day) {
+  const { count } = await prisma.habit.updateMany({
+    where: { id: String(id), userId },
+    data: { endedOn: requirePastDay(day) },
+  })
+  if (!count) throw new NotFound('Hábito no encontrado')
+}
+
+export async function restoreHabit(
+  userId: string,
+  id: string,
+  pauses: Pause[]
+) {
+  await requireRoom(userId)
+  const { count } = await prisma.habit.updateMany({
+    where: { id: String(id), userId },
+    data: { endedOn: null, pauses: writePauses(pauses) },
+  })
+  if (!count) throw new NotFound('Hábito no encontrado')
 }
 
 export async function setPauses(userId: string, id: string, pauses: Pause[]) {
@@ -182,28 +209,46 @@ export async function orderHabits(userId: string, ids: string[]) {
  */
 export async function importHabits(userId: string, list: Habit[]) {
   const { habits } = await getPlanner(userId)
-  const known = habits.map(({ id, name }) => ({ id, name }))
-  const incoming = list.map((habit) => ({
+  const known = habits.map(({ id, name, endedOn }) => ({
+    id,
+    name,
+    ended: Boolean(endedOn),
+  }))
+  const incoming = list.slice(0, 200).map((habit) => ({
     data: parseHabitInput(habit),
     startsOn: requirePastDay(habit.startsOn),
     pauses: writePauses(habit.pauses),
+    endedOn: habit.endedOn ? requirePastDay(habit.endedOn) : null,
     days: [...new Set(habit.days)].slice(0, 5000).map(requirePastDay),
   }))
-  const extra = incoming.filter(
-    ({ data }) => !known.some((h) => sameName(h.name, data.name))
-  )
-  if (known.length + extra.length > MAX_HABITS) {
+  /** Uno eliminado no se junta con el que se lleva ahora. */
+  const match = ({ data, endedOn }: (typeof incoming)[0]) =>
+    known.find(
+      (h) => h.ended === Boolean(endedOn) && sameName(h.name, data.name)
+    )
+  const active = known.filter((h) => !h.ended).length
+  const extra = incoming.filter((item) => !item.endedOn && !match(item))
+  if (active + extra.length > MAX_HABITS) {
     throw new Error('Demasiados hábitos')
   }
   let position = await nextPosition(userId)
   await prisma.$transaction(async (tx) => {
-    for (const { data, startsOn, pauses, days } of incoming) {
-      let habit = known.find((h) => sameName(h.name, data.name))
+    for (const item of incoming) {
+      const { data, startsOn, pauses, endedOn, days } = item
+      let habit = match(item)
       if (!habit) {
-        habit = await tx.habit.create({
-          data: { ...data, startsOn, pauses, userId, position: position++ },
+        const created = await tx.habit.create({
+          data: {
+            ...data,
+            startsOn,
+            pauses,
+            endedOn,
+            userId,
+            position: position++,
+          },
           select: { id: true, name: true },
         })
+        habit = { ...created, ended: Boolean(endedOn) }
         known.push(habit)
       }
       await tx.entry.createMany({

@@ -85,7 +85,8 @@ Son partes de la hoja, no piezas de una librería. Clases en `app/globals.css`; 
 - Con `prefers-reduced-motion` todo aparece ya dibujado.
 - Días futuros: casilla vacía, sin botón.
 - Días que no tocan: raya corta. Se pueden marcar, pero no están pendientes.
-- Eliminar pide confirmación y dice cuántas marcas se pierden.
+- Eliminar pregunta si se conservan las marcas. Conservado, el hábito sale de la planilla y sigue en el gráfico, con un tachón rojo el día en que se eliminó. Se puede volver a llevar.
+- Los tres puntos junto al nombre indican que ahí se edita o se elimina.
 
 ## Portada
 

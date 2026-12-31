@@ -69,6 +69,9 @@ export function AccountMenu({ name }: { name?: string }) {
         <Link href={localize('/conectar', lang)} className={ITEM}>
           {t('Conectar asistente', 'Connect assistant')}
         </Link>
+        <Link href={localize('/instalar', lang)} className={ITEM}>
+          {t('Tenerla en el celular', 'Get it on your phone')}
+        </Link>
         <SignOut className={`${ITEM} border-b-0`} noteClassName="px-4 pb-3" />
       </div>
     </div>

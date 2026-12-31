@@ -15,6 +15,7 @@ import {
   dayPlan,
   isDue,
   isPaused,
+  restore,
   togglePause,
   frequencyLabel,
   parseHabitInput,
@@ -258,5 +259,42 @@ describe('pausas', () => {
       pauses: [{ from: '2026-12-05', to: '2026-12-09' }],
     }
     expect(currentStreak(h, '2026-12-10')).toBe(1)
+  })
+})
+
+describe('eliminar conservando las marcas', () => {
+  const run = (from: string, n: number) =>
+    Array.from({ length: n }, (_, i) => addDays(from, i))
+  const ended = {
+    ...habit(7, run('2026-12-01', 10)),
+    endedOn: '2026-12-11',
+  }
+
+  it('deja de tocar y conserva su mejor racha', () => {
+    expect(isDue(ended, '2026-12-10')).toBe(true)
+    expect(isDue(ended, '2026-12-11')).toBe(false)
+    expect(dayPlan([ended], '2026-12-20')).toEqual([])
+    expect(bestStreak(ended)).toBe(10)
+    expect(bestStreak({ ...ended, ...{ perWeek: 3 } })).toBeGreaterThan(0)
+  })
+
+  it('el gráfico señala el día y no lo cuenta después', () => {
+    const year = yearGraph([ended], 2026)
+    const on = (day: string) => year.find((d) => d.day === day)!
+    expect(on('2026-12-11').ended).toHaveLength(1)
+    expect(on('2026-12-10').total).toBe(1)
+    expect(on('2026-12-12')).toMatchObject({ total: 0, ended: [] })
+  })
+
+  it('al volver a llevarlo, la racha sigue', () => {
+    const back = restore(ended, '2026-12-20')
+    expect(back.endedOn).toBeNull()
+    expect(currentStreak(back, '2026-12-20')).toBe(10)
+    expect(isDue(back, '2026-12-20')).toBe(true)
+    expect(restore(ended, '2026-12-11').pauses).toEqual([])
+    const paused = togglePause(habit(7, []), '2026-12-05')
+    expect(
+      isPaused(restore({ ...paused, endedOn: '2026-12-08' }, '2026-12-20'))
+    ).toBe(false)
   })
 })

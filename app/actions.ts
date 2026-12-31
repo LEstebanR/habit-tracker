@@ -39,6 +39,14 @@ export async function deleteHabit(id: string) {
   await store.deleteHabit(await requireUserId(), id)
 }
 
+export async function endHabit(id: string, day: Day) {
+  await store.endHabit(await requireUserId(), id, day)
+}
+
+export async function restoreHabit(id: string, pauses: Pause[]) {
+  await store.restoreHabit(await requireUserId(), id, pauses)
+}
+
 export async function setPauses(id: string, pauses: Pause[]) {
   await store.setPauses(await requireUserId(), id, pauses)
 }

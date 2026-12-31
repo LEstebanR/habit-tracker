@@ -17,6 +17,7 @@ import {
   type Habit,
 } from '@/lib/habits'
 
+import { Dots } from './dots'
 import { useLang, useT } from './lang'
 import { Mark } from './mark'
 
@@ -188,10 +189,16 @@ export function MonthSheet({
                   <button
                     type="button"
                     onClick={() => onEdit(habit)}
-                    title={t(`Editar ${habit.name}`, `Edit ${habit.name}`)}
-                    className="hover:bg-shade block h-10 w-full truncate px-3 text-left focus-visible:-outline-offset-2"
+                    title={t(
+                      `Editar o eliminar ${habit.name}`,
+                      `Edit or delete ${habit.name}`
+                    )}
+                    className="hover:bg-shade flex h-10 w-full items-center gap-2 px-3 text-left focus-visible:-outline-offset-2"
                   >
-                    {habit.name}
+                    <span className="min-w-0 flex-1 truncate">
+                      {habit.name}
+                    </span>
+                    <Dots />
                   </button>
                 ) : (
                   <span className="block truncate px-3">{habit.name}</span>
@@ -275,10 +282,13 @@ export function WeekSheet({
               type="button"
               disabled={!onEdit}
               onClick={() => onEdit?.(habit)}
-              aria-label={t(`Editar ${habit.name}`, `Edit ${habit.name}`)}
-              className="flex min-h-11 w-full items-center justify-between gap-4 px-3 text-left focus-visible:-outline-offset-2"
+              aria-label={t(
+                `Editar o eliminar ${habit.name}`,
+                `Edit or delete ${habit.name}`
+              )}
+              className="flex min-h-11 w-full items-center gap-3 px-3 text-left focus-visible:-outline-offset-2"
             >
-              <span className="min-w-0 truncate font-semibold">
+              <span className="mr-auto min-w-0 truncate font-semibold">
                 {habit.name}
               </span>
               <span className="text-ink-soft shrink-0 text-sm tabular-nums">
@@ -286,6 +296,7 @@ export function WeekSheet({
                 <span aria-hidden="true"> · </span>
                 <Streak habit={habit} today={today} />
               </span>
+              {onEdit && <Dots />}
             </button>
             <div data-row className="border-rule grid grid-cols-7 border-t">
               {days.map((day, i) => (

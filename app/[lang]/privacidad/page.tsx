@@ -47,6 +47,10 @@ const sections = (lang: Lang): [string, string[]][] => {
           'We keep your habits, the days you mark, your language and your time zone. For each session we keep the IP address and browser, for security.'
         ),
         t(
+          'Si eliminas un hábito y conservas sus marcas, siguen guardadas hasta que las borres.',
+          'If you delete a habit and keep its marks, they stay until you delete them.'
+        ),
+        t(
           'Si activas el recordatorio, guardamos la hora y la dirección que tu navegador da para enviarte avisos.',
           'If you turn on the reminder, we keep the time and the address your browser provides for notifications.'
         ),

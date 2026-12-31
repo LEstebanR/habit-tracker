@@ -18,6 +18,7 @@ import {
   currentStreak,
   frequencyLabel,
   streakLabel,
+  isActive,
   isPaused,
   type Habit,
 } from '@/lib/habits'
@@ -27,6 +28,7 @@ import { localize } from '@/lib/i18n'
 import { AccountMenu } from './account-menu'
 import { Brand } from './brand'
 import { Chevron } from './chevron'
+import { EndedDialog } from './ended-dialog'
 import { GoogleButton } from './google-button'
 import { AddHabit, EditHabit } from './habit-form'
 import { useLang, useT } from './lang'
@@ -110,6 +112,8 @@ export function Planner({
     update,
     pause,
     move,
+    end,
+    restore,
     remove,
   } = usePlanner({ loaded, loadedAt, mode, actions, today })
   const [picked, setPicked] = useState<Day | null>(null)
@@ -131,12 +135,13 @@ export function Planner({
     }
   }, [saveDevice, timeZone, lang, savedLang])
 
-  const habits = useMemo(() => all.filter((h) => !isPaused(h)), [all])
+  const habits = useMemo(() => all.filter(isActive), [all])
   const marks = useMemo(
-    () => new Map(habits.map((h) => [h.id, new Set(h.days)])),
-    [habits]
+    () => new Map(all.map((h) => [h.id, new Set(h.days)])),
+    [all]
   )
-  const paused = all.filter(isPaused)
+  const paused = all.filter((h) => !h.endedOn && isPaused(h))
+  const ended = all.filter((h) => h.endedOn)
   const cursor = picked ?? today
   const { year, month } = parts(cursor)
   const now = parts(today)
@@ -144,10 +149,27 @@ export function Planner({
   const selected = all.find((h) => h.id === filter)
   const edited = all.find((h) => h.id === editing)
   const place = habits.findIndex((h) => h.id === editing)
-  // El año cuenta todo lo hecho, también lo que hoy está en pausa.
+  // El año cuenta todo lo hecho, también lo que está en pausa o se eliminó.
   const graphHabits = useMemo(
-    () => (selected ? [selected] : all),
-    [selected, all]
+    () =>
+      selected
+        ? [selected]
+        : all
+            .filter((h) => !h.endedOn || h.endedOn >= `${year}-01-01`)
+            .sort((a, b) => Number(!!a.endedOn) - Number(!!b.endedOn)),
+    [selected, all, year]
+  )
+  /** En un mes o una semana ya pasados también sale lo que se eliminó después. */
+  const during = (from: Day, to: Day) =>
+    to >= today
+      ? habits
+      : [
+          ...habits,
+          ...ended.filter((h) => h.days.some((d) => d >= from && d <= to)),
+        ]
+  const monthEnd = addDays(
+    makeDay(year + Math.floor((month + 1) / 12), (month + 1) % 12, 1),
+    -1
   )
   const [began, setBegan] = useState(false)
   if (ready && !moving && !began && !all.length) setBegan(true)
@@ -158,7 +180,6 @@ export function Planner({
     goTo(y === now.year && m === now.month ? today : makeDay(y, m, 1))
 
   const sheet = {
-    habits,
     marks,
     today,
     fresh,
@@ -310,10 +331,19 @@ export function Planner({
             </nav>
 
             <div className="sheet:block hidden">
-              <MonthSheet {...sheet} year={year} month={month} />
+              <MonthSheet
+                {...sheet}
+                habits={during(makeDay(year, month, 1), monthEnd)}
+                year={year}
+                month={month}
+              />
             </div>
             <div className="sheet:hidden -mx-4 sm:mx-0">
-              <WeekSheet {...sheet} start={week} />
+              <WeekSheet
+                {...sheet}
+                habits={during(week, addDays(week, 6))}
+                start={week}
+              />
             </div>
           </>
         )}
@@ -372,6 +402,7 @@ export function Planner({
                   {all.map((habit) => (
                     <option key={habit.id} value={habit.id}>
                       {habit.name}
+                      {habit.endedOn && t(' (eliminado)', ' (deleted)')}
                     </option>
                   ))}
                 </Select>
@@ -412,8 +443,20 @@ export function Planner({
                     key={habit.id}
                     className="border-rule hover:bg-shade border-b transition-colors duration-150 last:border-b-0"
                   >
-                    <th scope="row" className="py-3 pr-3 pl-3 font-semibold">
-                      {habit.name}
+                    <th scope="row" className="px-3 py-1 font-semibold">
+                      <button
+                        type="button"
+                        className="min-h-11 text-left underline-offset-4 hover:underline"
+                        onClick={() => setEditing(habit.id)}
+                      >
+                        {habit.name}
+                        {habit.endedOn && (
+                          <span className="text-ink-soft block text-base font-normal">
+                            {t('Eliminado el', 'Deleted on')}{' '}
+                            {shortDay(habit.endedOn, lang)}
+                          </span>
+                        )}
+                      </button>
                     </th>
                     <td className="hidden py-3 sm:table-cell">
                       {frequencyLabel(habit, lang)}
@@ -425,7 +468,9 @@ export function Planner({
                       }
                     </td>
                     <td className="hidden py-3 pl-3 text-right sm:table-cell">
-                      {streakLabel(currentStreak(habit, today), habit, lang)}
+                      {habit.endedOn
+                        ? '–'
+                        : streakLabel(currentStreak(habit, today), habit, lang)}
                     </td>
                     <td className="px-3 py-3 text-right whitespace-nowrap">
                       {streakLabel(bestStreak(habit), habit, lang)}
@@ -441,6 +486,12 @@ export function Planner({
       <footer className="border-rule sticky top-[100vh] mt-20 border-t py-4">
         <div className="flex flex-wrap items-center gap-x-6">
           <Link
+            href={localize('/instalar', lang)}
+            className="flex min-h-11 items-center underline-offset-4 hover:underline"
+          >
+            {t('En tu celular', 'On your phone')}
+          </Link>
+          <Link
             href={localize('/privacidad', lang)}
             className="flex min-h-11 items-center underline-offset-4 hover:underline"
           >
@@ -451,11 +502,21 @@ export function Planner({
         </div>
       </footer>
 
-      {edited && (
+      {edited?.endedOn && (
+        <EndedDialog
+          key={edited.id}
+          habit={edited}
+          onRestore={() => restore(edited)}
+          onDelete={() => remove(edited)}
+          onClose={() => setEditing(null)}
+        />
+      )}
+      {edited && !edited.endedOn && (
         <EditHabit
           key={edited.id}
           habit={edited}
           onSave={(input) => update(edited, input)}
+          onEnd={() => end(edited)}
           onDelete={() => remove(edited)}
           paused={isPaused(edited)}
           onPause={() => pause(edited)}

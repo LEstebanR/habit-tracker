@@ -62,6 +62,17 @@ export default async function Account({ params }: Props) {
               <Reminder hour={reminderHour} publicKey={pushKey} />
             </Row>
           )}
+          <Row title={t('En tu celular', 'On your phone')}>
+            <p className="mb-4">
+              {t(
+                'Agrégala a la pantalla de inicio y ábrela como una app.',
+                'Add it to your home screen and open it like an app.'
+              )}
+            </p>
+            <Link href={localize('/instalar', lang)} className="btn-line">
+              {t('Ver los pasos', 'See the steps')}
+            </Link>
+          </Row>
           <Row title={t('Asistentes', 'Assistants')}>
             <p className="mb-4">
               {t(

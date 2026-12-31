@@ -186,6 +186,9 @@ export function dayReport(habits: Habit[], day: Day, today: Day, lang: Lang) {
   return { text, data: { today, day, done, total, habits: list } }
 }
 
+const endedNote = (day: Day | null, lang: Lang) =>
+  day ? tr(lang)(`, eliminado el ${day}`, `, deleted on ${day}`) : ''
+
 export function historyReport(
   habits: Habit[],
   start: Day,
@@ -195,7 +198,13 @@ export function historyReport(
   const total = diffDays(end, start) + 1
   const list = habits.map((habit) => {
     const days = between(habit.days, start, end).sort()
-    return { id: habit.id, name: habit.name, count: days.length, days }
+    return {
+      id: habit.id,
+      name: habit.name,
+      endedOn: habit.endedOn ?? null,
+      count: days.length,
+      days,
+    }
   })
   const text = [
     tr(lang)(
@@ -204,7 +213,7 @@ export function historyReport(
     ),
     ...list.map(
       (h) =>
-        `- ${h.name}: ${h.count}${h.count ? ` · ${dayRanges(h.days, lang)}` : ''}`
+        `- ${h.name}${endedNote(h.endedOn, lang)}: ${h.count}${h.count ? ` · ${dayRanges(h.days, lang)}` : ''}`
     ),
   ].join('\n')
   return {
@@ -227,6 +236,7 @@ export function yearReport(
       name: habit.name,
       goal: frequencyLabel(habit, lang),
       daysInYear: days.length,
+      endedOn: habit.endedOn ?? null,
       byMonth: Array.from(
         { length: 12 },
         (_, month) => days.filter((d) => parts(d).month === month).length
@@ -242,7 +252,7 @@ export function yearReport(
     ),
     ...list.map(
       (h, i) =>
-        `- ${h.name} (${inlineFrequency(habits[i], lang)}): ${h.daysInYear} ${h.daysInYear === 1 ? t('día', 'day') : t('días', 'days')} · ${t('racha', 'streak')} ${h.currentStreak} · ${t('mejor', 'best')} ${h.bestStreak} · ${t('por mes', 'by month')} ${h.byMonth.join(' ')}`
+        `- ${h.name} (${inlineFrequency(habits[i], lang)})${endedNote(h.endedOn, lang)}: ${h.daysInYear} ${h.daysInYear === 1 ? t('día', 'day') : t('días', 'days')} · ${t('racha', 'streak')} ${h.currentStreak} · ${t('mejor', 'best')} ${h.bestStreak} · ${t('por mes', 'by month')} ${h.byMonth.join(' ')}`
     ),
   ].join('\n')
   return { text, data: { year, today, habits: list } }

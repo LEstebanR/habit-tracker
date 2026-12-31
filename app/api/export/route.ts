@@ -22,6 +22,7 @@ export async function GET() {
       habit.name,
       frequencyLabel(habit, lang),
       day,
+      habit.endedOn ?? '',
     ])
   )
   const csv = [
@@ -29,6 +30,7 @@ export async function GET() {
       t('hábito', 'habit'),
       t('frecuencia', 'frequency'),
       t('día cumplido', 'day done'),
+      t('eliminado el', 'deleted on'),
     ],
     ...rows,
   ]

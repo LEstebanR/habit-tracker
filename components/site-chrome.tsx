@@ -14,7 +14,7 @@ export const MadeBy = ({ lang }: { lang: Lang }) => (
     href={`https://www.lesteban.dev/${lang}`}
     className="flex min-h-11 items-center underline-offset-4 hover:underline"
   >
-    {tr(lang)('Hecha por Luis Esteban', 'Made by Luis Esteban')}
+    {tr(lang)('Hecha con ❤️ por LEsteban', 'Made with ❤️ by LEsteban')}
   </a>
 )
 
@@ -56,6 +56,7 @@ export function SiteFooter({ lang }: { lang: Lang }) {
         {[
           ['/blog', 'Blog'],
           ['/conectar', t('Conectar un asistente', 'Connect an assistant')],
+          ['/instalar', t('En tu celular', 'On your phone')],
           ['/demo', t('Probar el demo', 'Try the demo')],
           ['/privacidad', t('Privacidad', 'Privacy')],
         ].map(([path, text]) => (

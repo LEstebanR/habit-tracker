@@ -846,6 +846,18 @@
   }
 }
 
+/* Tachón del día en que se eliminó un hábito. */
+.graph-day[data-ended] {
+  background-image: linear-gradient(
+    to top right,
+    transparent calc(50% - 2.5px),
+    var(--paper) calc(50% - 2.5px) calc(50% - 1.25px),
+    var(--error) calc(50% - 1.25px) calc(50% + 1.25px),
+    var(--paper) calc(50% + 1.25px) calc(50% + 2.5px),
+    transparent calc(50% + 2.5px)
+  );
+}
+
 /* Hoja pequeña que cuelga del encabezado. */
 .menu {
   @apply bg-sheet border-ink border-y-2;
