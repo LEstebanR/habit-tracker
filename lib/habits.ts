@@ -64,6 +64,27 @@ export function weekCount(habit: Habit, day: Day) {
     .length
 }
 
+/**
+ * Lo que toca un día. Un hábito de varias veces por semana deja de estar
+ * pendiente al llegar a su meta, y no puede faltar si ya no sobran días.
+ */
+export function dayPlan(habits: Habit[], day: Day) {
+  return habits.flatMap((habit) => {
+    const done = habit.days.includes(day)
+    if (!done && !isDue(habit, day)) return []
+    const week = weekCount(habit, day)
+    const missing = habit.perWeek - week
+    const free = !countsDays(habit)
+    return {
+      habit,
+      done,
+      week,
+      pending: !done && (!free || missing > 0),
+      lastChance: free && !done && missing > 0 && missing === 7 - weekday(day),
+    }
+  })
+}
+
 export const withMark = (habit: Habit, day: Day, done: boolean): Habit => {
   const days = habit.days.filter((d) => d !== day)
   return { ...habit, days: done ? [...days, day] : days }
@@ -79,7 +100,7 @@ function goalWeeks(days: Iterable<Day>, perWeek: number) {
 }
 
 /** Los diarios y los de días fijos llevan la racha en días; el resto, en semanas. */
-const countsDays = ({ perWeek, weekdays }: Schedule) =>
+export const countsDays = ({ perWeek, weekdays }: Schedule) =>
   perWeek === 7 || weekdays.length > 0
 
 /** Periodos cumplidos y cómo pasar al siguiente o al anterior. */

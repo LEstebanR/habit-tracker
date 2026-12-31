@@ -61,15 +61,15 @@ export function ZoomStory({ days }: { days: GraphDay[] }) {
     {
       title: t('Doce meses', 'Twelve months'),
       text: t(
-        'Cada equis sigue donde la pusiste.',
-        'Every X is still where you put it.'
+        'Ves qué meses fluyeron y cuáles costaron.',
+        'See which months flowed and which were hard.'
       ),
     },
     {
       title: t('Un año', 'One year'),
       text: t(
-        'Cada cuadro es un día. Mientras más intenso, más hábitos cumpliste.',
-        'Each square is a day. The darker it is, the more habits you kept.'
+        'Un cuadro por día. Más intenso, más hábitos cumplidos.',
+        'One square per day. The stronger the color, the more habits you kept.'
       ),
     },
   ]

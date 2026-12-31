@@ -53,8 +53,8 @@ export function RhythmLab() {
         </h2>
         <p className="mt-6 max-w-[30rem] text-xl leading-relaxed">
           {t(
-            'Tú pones la meta de cada hábito. Cámbiala y mira cómo las mismas equis cuentan distinto: un descanso planeado no rompe la racha.',
-            'You set the goal for each habit. Change it and see how the same X’s count differently: a planned rest day doesn’t break your streak.'
+            'Tú pones la meta. Si la cumples, descansar no rompe la racha.',
+            'You set the goal. Hit it, and rest days won’t break your streak.'
           )}
         </p>
         <fieldset className="mt-10">

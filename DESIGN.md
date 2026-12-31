@@ -7,6 +7,7 @@
 - **Acción principal:** marcar hoy.
 - **Adjetivos:** sobria, directa, de papel, constante.
 - **Rechaza:** tarjetas con ícono, XP, llamas, insignias y saludos.
+- **Textos:** primero lo que gana la persona, en una frase; el resto, solo si ayuda a decidir o a actuar. En la portada el botón dice «Empezar gratis»; «Abrir mi planilla» es para quien ya tiene una.
 
 ## Dirección
 
@@ -42,6 +43,7 @@ Tokens OKLCH en `app/globals.css`, con modo oscuro propio: sigue al sistema hast
 
 ## Disposición
 
+- Primero, «Hoy te toca»: los hábitos del día en renglones grandes que se marcan ahí mismo. No cambian de orden al marcarlos. Si la meta de la semana ya se cumplió, el hábito queda como opcional.
 - Desde 70rem: mes completo, con los doce meses como pestañas.
 - Menos de 70rem: semana de lunes a domingo, de borde a borde, casillas de 48 px.
 - Gráfico anual: una columna por semana. En el celular se desplaza y abre en hoy.

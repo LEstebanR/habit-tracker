@@ -29,7 +29,7 @@ export function GoogleButton({ label }: { label?: string }) {
       >
         {state === 'busy'
           ? t('Abriendo…', 'Opening…')
-          : (label ?? t('Abrir mi planilla', 'Open my sheet'))}
+          : (label ?? t('Empezar gratis', 'Start free'))}
       </button>
       <p role="status" className="text-error mt-2 max-w-72 text-sm empty:mt-0">
         {state === 'failed' &&

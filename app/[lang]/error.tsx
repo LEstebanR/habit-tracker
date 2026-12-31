@@ -11,8 +11,8 @@ export default function ErrorPage({ reset }: { reset: () => void }) {
       </h1>
       <p className="mt-4">
         {t(
-          'Falló la conexión con la base de datos. Tus marcas siguen guardadas.',
-          'The connection to the database failed. Your marks are still saved.'
+          'Algo falló de nuestro lado. Tus marcas siguen guardadas.',
+          'Something failed on our side. Your marks are still saved.'
         )}
       </p>
       <button className="btn-primary mt-8" onClick={reset}>

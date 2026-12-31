@@ -124,14 +124,14 @@ export default async function Authorize({
       </dl>
       <p className="mt-6">
         {t(
-          'Podrá ver tus hábitos y tus marcas, y también crear, editar, marcar y eliminar. No ve tu correo ni tu cuenta de Google.',
-          'It will be able to see your habits and marks, and also create, edit, mark and delete. It can’t see your email or your Google account.'
+          'Podrá ver, marcar, crear, editar y eliminar tus hábitos. No ve tu correo ni tu cuenta de Google.',
+          'It will be able to see, mark, create, edit and delete your habits. It can’t see your email or your Google account.'
         )}
       </p>
       <p className="mt-3">
         {t(
-          'El nombre lo escribe quien pide el permiso y no lo verificamos. Si no empezaste tú esta conexión, recházala.',
-          'The name is written by whoever is asking and we don’t verify it. If you didn’t start this connection, deny it.'
+          'No verificamos el nombre de quien lo pide. Si no empezaste tú esta conexión, recházala.',
+          'We don’t verify the name of whoever is asking. If you didn’t start this connection, deny it.'
         )}
       </p>
       <ConsentForm />

@@ -31,17 +31,24 @@ const facts = (lang: Lang): [string, string][] => {
   const t = tr(lang)
   return [
     [
-      t('Si se te olvidó marcar', 'If you forgot to mark'),
+      t('¿Se te olvidó marcar?', 'Forgot to mark?'),
       t(
-        'Vuelves a ese día y pones la equis. También puedes quitarla.',
-        'Go back to that day and put the X. You can take it off, too.'
+        'Vuelve a ese día y pon la equis.',
+        'Go back to that day and put the X.'
       ),
     ],
     [
       t('Como una app', 'Like an app'),
       t(
-        'Agrégala a la pantalla de inicio y se abre sin barra de navegador, directo en tu semana.',
-        'Add it to your home screen and it opens without the browser bar, straight to your week.'
+        'Agrégala a la pantalla de inicio y se abre directo en tu semana.',
+        'Add it to your home screen and it opens straight to your week.'
+      ),
+    ],
+    [
+      t('En todas partes', 'Everywhere'),
+      t(
+        'Entras con Google y ves las mismas marcas en el celular y en el computador.',
+        'Sign in with Google and see the same marks on your phone and computer.'
       ),
     ],
     [
@@ -49,20 +56,6 @@ const facts = (lang: Lang): [string, string][] => {
       t(
         'Le dices a Claude o a ChatGPT «hoy leí» y la equis aparece aquí.',
         'Tell Claude or ChatGPT “I read today” and the X shows up here.'
-      ),
-    ],
-    [
-      t('De noche', 'At night'),
-      t(
-        'Sigue el modo claro u oscuro de tu sistema, o el que tú elijas.',
-        'It follows your system’s light or dark mode, or the one you choose.'
-      ),
-    ],
-    [
-      t('Tus datos', 'Your data'),
-      t(
-        'Entras con Google y ves las mismas marcas en todos tus dispositivos.',
-        'Sign in with Google and see the same marks on all your devices.'
       ),
     ],
   ]
@@ -133,8 +126,8 @@ export function Landing({ today, lang }: { today: Day; lang: Lang }) {
             <div className="sheet:mt-10 mt-7 flex flex-wrap items-center justify-between gap-x-16 gap-y-6">
               <p className="max-w-[45rem] text-xl leading-relaxed">
                 {t(
-                  'Una planilla para el seguimiento de tus hábitos. Escribes lo que quieres sostener, pones una equis cada día que lo haces y ves cómo se llena el año.',
-                  'A sheet for tracking your habits: write down what you want to keep up, put an X on every day you do it and watch the year fill in.'
+                  'Lleva tus hábitos como en papel: una equis por cada día que cumples. Mira cómo se llena tu año.',
+                  'Track your habits like you would on paper: one X for every day you do them. Watch your year fill in.'
                 )}
               </p>
               <div className="flex flex-wrap items-start gap-3">
@@ -203,7 +196,7 @@ export function Landing({ today, lang }: { today: Day; lang: Lang }) {
               href={`/${lang}/blog`}
               className="flex min-h-11 items-center text-lg font-semibold underline underline-offset-4"
             >
-              {t('Ver todo el blog', 'See the whole blog')}
+              {t('Ver el blog', 'Read the blog')}
             </Link>
           </div>
           <PostList

@@ -12,6 +12,7 @@ import {
   bestStreak,
   currentStreak,
   dayCount,
+  dayPlan,
   frequencyLabel,
   parseHabitInput,
   weekCount,
@@ -173,5 +174,33 @@ describe('validación', () => {
       weekdays: [],
     })
     expect(() => parse([7])).toThrow()
+  })
+})
+
+describe('dayPlan', () => {
+  // Jueves 31 de diciembre de 2026: quedan cuatro días, contando hoy.
+  const today = '2026-12-31'
+  const plan = (h: Habit) => dayPlan([h], today)[0]
+
+  it('deja por fuera los días fijos que no tocan, salvo que se hayan marcado', () => {
+    expect(plan(habit(2, [], [0, 2]))).toBeUndefined()
+    expect(plan(habit(2, [today], [0, 2]))).toMatchObject({
+      done: true,
+      pending: false,
+    })
+    expect(plan(habit(1, [], [3]))).toMatchObject({ pending: true })
+  })
+
+  it('con la meta de la semana cumplida, hoy es opcional', () => {
+    const met = habit(2, ['2026-12-28', '2026-12-29'])
+    expect(plan(met)).toMatchObject({ pending: false, done: false, week: 2 })
+    expect(plan(habit(7, ['2026-12-30']))).toMatchObject({ pending: true })
+  })
+
+  it('avisa cuando ya no sobran días', () => {
+    expect(plan(habit(5, ['2026-12-28']))).toMatchObject({ lastChance: true })
+    expect(plan(habit(4, ['2026-12-28']))).toMatchObject({ lastChance: false })
+    expect(plan(habit(6, ['2026-12-28']))).toMatchObject({ lastChance: false })
+    expect(plan(habit(7, []))).toMatchObject({ lastChance: false })
   })
 })

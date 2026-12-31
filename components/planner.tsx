@@ -24,7 +24,6 @@ import {
 import {
   bestStreak,
   currentStreak,
-  dayCount,
   frequencyLabel,
   streakLabel,
   withMark,
@@ -36,11 +35,13 @@ import { localize, type Lang } from '@/lib/i18n'
 
 import { Brand } from './brand'
 import { Chevron } from './chevron'
+import { GoogleButton } from './google-button'
 import { AddHabit, EditHabit } from './habit-form'
 import { useLang, useT } from './lang'
 import { Preferences } from './preferences'
 import { Select } from './select'
 import { MonthSheet, WeekSheet } from './sheets'
+import { TodayList } from './today-list'
 import { YearGraph } from './year-graph'
 
 export type PlannerActions = {
@@ -126,7 +127,6 @@ export function Planner({
   const { year, month } = parts(cursor)
   const now = parts(today)
   const week = startOfWeek(cursor)
-  const count = dayCount(habits, today)
   const selected = habits.find((h) => h.id === filter)
   const edited = habits.find((h) => h.id === editing)
   const graphHabits = useMemo(
@@ -228,6 +228,7 @@ export function Planner({
     )
   }
 
+  const MonthTitle = habits.length > 0 ? 'h2' : 'h1'
   const sheet = {
     habits,
     marks,
@@ -246,8 +247,7 @@ export function Planner({
           </p>
         ) : (
           <p>
-            <strong>Demo.</strong>{' '}
-            {t('Los cambios no se guardan.', 'Changes aren’t saved.')}
+            <strong>Demo.</strong> {t('Nada se guarda.', 'Nothing is saved.')}
           </p>
         )}
         {actions && (
@@ -274,31 +274,24 @@ export function Planner({
             {t('Salir', 'Sign out')}
           </button>
         ) : (
-          <Link href={`/${lang}`} className="btn-quiet -mr-4 font-normal">
-            {t('Salir', 'Exit')}
-          </Link>
+          <GoogleButton />
         )}
       </header>
 
       <main>
-        <div className="mt-4 flex flex-wrap items-end justify-between gap-x-8 gap-y-3 sm:mt-8">
-          <h1 className="text-7xl leading-[0.85] tracking-[-0.01em] first-letter:uppercase sm:text-8xl">
+        {habits.length > 0 && (
+          <TodayList
+            habits={habits}
+            today={today}
+            fresh={fresh}
+            onToggle={toggle}
+          />
+        )}
+        <div className={habits.length > 0 ? 'mt-14 sm:mt-20' : 'mt-4 sm:mt-8'}>
+          <MonthTitle className="text-6xl leading-[0.85] tracking-[-0.01em] first-letter:uppercase sm:text-7xl">
             {MONTHS[lang][month]}{' '}
             <span className="text-ink-soft font-normal">{year}</span>
-          </h1>
-          {habits.length > 0 && (
-            <p className="text-lg">
-              {t('Hoy', 'Today')}{' '}
-              <span className="bg-highlight text-on-highlight px-1.5 py-0.5 font-semibold tabular-nums">
-                {count.total
-                  ? t(
-                      `${count.done} de ${count.total}`,
-                      `${count.done} of ${count.total}`
-                    )
-                  : t('no toca ninguno', 'nothing due')}
-              </span>
-            </p>
-          )}
+          </MonthTitle>
         </div>
 
         <nav
@@ -392,8 +385,8 @@ export function Planner({
         ) : (
           <p className="bg-sheet border-ink border-y-2 px-3 py-10 text-lg">
             {t(
-              'La planilla está vacía. Escribe abajo tu primer hábito y márcalo hoy mismo.',
-              'Your sheet is empty. Write your first habit below and mark it today.'
+              'Escribe tu primer hábito y márcalo hoy mismo.',
+              'Write your first habit and mark it today.'
             )}
           </p>
         )}
@@ -508,7 +501,17 @@ export function Planner({
       </main>
 
       <footer className="border-rule mt-20 border-t pt-4">
-        <Preferences />
+        <div className="flex flex-wrap items-center gap-x-6">
+          {!actions && (
+            <Link
+              href={`/${lang}`}
+              className="flex min-h-11 items-center underline-offset-4 hover:underline"
+            >
+              {t('Ir al inicio', 'Go to homepage')}
+            </Link>
+          )}
+          <Preferences />
+        </div>
       </footer>
 
       {edited && (

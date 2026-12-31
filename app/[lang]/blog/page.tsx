@@ -31,8 +31,8 @@ export default async function Blog({ params }: Props) {
           </h1>
           <p className="mt-6 max-w-[38rem] text-xl leading-relaxed">
             {t(
-              'Guías cortas para empezar un hábito y sostenerlo, con las fuentes a la vista.',
-              'Short guides to starting a habit and keeping it, with sources in plain sight.'
+              'Guías cortas para empezar un hábito y sostenerlo, con sus fuentes.',
+              'Short guides to starting a habit and keeping it, with sources.'
             )}
           </p>
         </div>

@@ -47,7 +47,10 @@ export async function ogImage(title: string, lang: Lang) {
       >
         <div style={{ display: 'flex' }}>
           {title === siteName(lang)
-            ? tr(lang)('Planilla para tus hábitos', 'A habit tracker on paper')
+            ? tr(lang)(
+                'Una equis por cada día que cumples',
+                'One X for every day you do it'
+              )
             : siteName(lang)}
         </div>
         <div style={{ display: 'flex', background: '#fdfdfd' }}>

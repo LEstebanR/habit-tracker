@@ -19,8 +19,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       'Track your habits from Claude or ChatGPT'
     ),
     description: t(
-      'Conecta tu asistente a la planilla y marca hábitos conversando. Servidor MCP con acceso por Google, sin claves que copiar.',
-      'Connect your assistant to your sheet and mark habits by chatting. An MCP server with Google sign-in and no keys to copy.'
+      'Conecta tu asistente por MCP y marca tus hábitos conversando. Sin claves que copiar.',
+      'Connect your assistant over MCP and mark your habits by chatting. No keys to copy.'
     ),
     alternates: alternates('/conectar', lang),
   }
@@ -32,17 +32,13 @@ const PHRASES = {
     'Hoy leí y entrené',
     '¿Qué me falta por marcar?',
     'Ayer también caminé, se me olvidó anotarlo',
-    '¿Qué día de la semana fallo más?',
     'Agrega «Estudiar inglés», tres veces por semana',
-    'Compara noviembre con diciembre',
   ],
   en: [
     'I read and worked out today',
     'What’s left to mark?',
     'I walked yesterday too, I forgot to log it',
-    'Which day of the week do I miss most?',
     'Add “Study Spanish”, three times a week',
-    'Compare November with December',
   ],
 }
 
@@ -123,8 +119,8 @@ export default async function Connect({ params }: Props) {
             </h1>
             <p className="mt-6 max-w-[40rem] text-xl leading-relaxed">
               {t(
-                'Conecta Claude, ChatGPT u otro asistente a tu planilla. Le cuentas qué hiciste, él pone la equis y te muestra la semana ahí mismo.',
-                'Connect Claude, ChatGPT or another assistant to your sheet. Tell it what you did; it puts the X and shows you the week right there.'
+                'Le cuentas a Claude, ChatGPT u otro asistente qué hiciste y él pone la equis.',
+                'Tell Claude, ChatGPT or another assistant what you did, and it puts the X.'
               )}
             </p>
             <div className="mt-8 max-w-[44rem]">
@@ -197,20 +193,20 @@ export default async function Connect({ params }: Props) {
             <div className="max-w-[42rem] space-y-4 text-lg leading-relaxed">
               <p>
                 {t(
-                  'Ver tus hábitos, tu historial y tus rachas. Marcar y desmarcar días, crear hábitos, cambiarles el nombre o la meta y eliminarlos. Tiene instrucciones de preguntarte antes de borrar.',
-                  'See your habits, history and streaks. Mark and unmark days, create habits, rename them, change their goal and delete them. It’s instructed to ask you before deleting.'
+                  'Ver tus hábitos y tu historial, marcar días y crear, editar o eliminar hábitos. Tiene instrucciones de preguntarte antes de eliminar.',
+                  'See your habits and history, mark days, and create, edit or delete habits. It’s instructed to ask you before deleting.'
                 )}
               </p>
               <p>
                 {t(
-                  'Cada persona entra con su cuenta de Google y solo llega a su planilla. Lo que tu asistente consulte queda sujeto a las políticas de esa empresa.',
-                  'Each person signs in with their own Google account and only reaches their own sheet. Whatever your assistant reads is subject to that company’s policies.'
+                  'Solo llega a tu planilla. Lo que consulte queda sujeto a las políticas de la empresa del asistente.',
+                  'It only reaches your sheet. Whatever it reads is subject to the policies of the company behind it.'
                 )}
               </p>
               <p>
                 {t(
-                  'Lo desconectas cuando quieras desde esta página y pierde el acceso de inmediato.',
-                  'You can disconnect it from this page at any time and it loses access immediately.'
+                  'Puedes desconectarlo aquí cuando quieras y pierde el acceso de inmediato.',
+                  'Disconnect it here at any time and it loses access immediately.'
                 )}
               </p>
             </div>

@@ -40,8 +40,8 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
       template: `%s · ${siteName(lang)}`,
     },
     description: t(
-      'Planilla para el seguimiento de hábitos. Pon una equis cada día que cumples, lleva tus rachas y mira tu constancia en el año.',
-      'A habit tracker that works like a paper sheet. Put an X on every day you do it, keep your streaks and see your whole year.'
+      'Habit tracker gratis para el seguimiento de hábitos: pon una equis cada día que cumples, lleva tus rachas y mira cómo se llena tu año.',
+      'A free habit tracker that works like a paper sheet. Put an X on every day you do it, keep your streaks and watch your year fill in.'
     ),
     openGraph: {
       type: 'website',
