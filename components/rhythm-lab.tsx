@@ -33,6 +33,7 @@ export function RhythmLab() {
       id: 'ejemplo',
       name: 'Entrenar',
       perWeek,
+      weekdays: [],
       startsOn: START,
       days: DAYS.filter((d) => d.on).map((d) => d.day),
     },
@@ -52,7 +53,9 @@ export function RhythmLab() {
           cuentan distinto: un descanso planeado no rompe la racha.
         </p>
         <fieldset className="mt-10">
-          <legend className="mb-3">Entrenar: {frequencyLabel(perWeek)}</legend>
+          <legend className="mb-3">
+            Entrenar: {frequencyLabel({ perWeek, weekdays: [] })}
+          </legend>
           <div className="flex gap-1">
             {[1, 2, 3, 4, 5, 6, 7].map((n) => (
               <label
@@ -65,7 +68,7 @@ export function RhythmLab() {
                   value={n}
                   checked={n === perWeek}
                   onChange={() => setPerWeek(n)}
-                  aria-label={frequencyLabel(n)}
+                  aria-label={frequencyLabel({ perWeek: n, weekdays: [] })}
                   className="sr-only"
                 />
                 {n}

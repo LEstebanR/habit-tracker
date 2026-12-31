@@ -61,7 +61,10 @@ export default async function Authorize({
         <p>
           Vuelve a tu asistente y conéctalo otra vez. Si no funciona, revisa los
           pasos en{' '}
-          <Link href="/conectar" className="underline underline-offset-4">
+          <Link
+            href="/conectar"
+            className="underline decoration-2 underline-offset-4"
+          >
             Conectar un asistente
           </Link>
           .

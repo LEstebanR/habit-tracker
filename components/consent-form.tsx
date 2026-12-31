@@ -35,7 +35,7 @@ export function ConsentForm() {
         </button>
         <button
           type="button"
-          className="btn-quiet"
+          className="btn-line"
           disabled={state === 'busy'}
           onClick={() => answer(false)}
         >

@@ -11,6 +11,8 @@ model Habit {
   name      String
   /// Meta de veces por semana. 7 = todos los días.
   perWeek   Int      @default(7)
+  /// Días fijos, lunes = 0. Vacío si da igual cuáles.
+  weekdays  Int[]    @default([])
   /// Día local en que se empezó a llevar.
   startsOn  DateTime @db.Date
   createdAt DateTime @default(now())

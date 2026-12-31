@@ -1,3 +1,8 @@
+import {
+  registerAppResource,
+  registerAppTool,
+  RESOURCE_MIME_TYPE,
+} from '@modelcontextprotocol/ext-apps/server'
 import { McpServer } from '@modelcontextprotocol/server'
 import * as z from 'zod'
 
@@ -12,17 +17,28 @@ import {
   sameName,
   yearReport,
 } from './assistant'
-import { parts } from './dates'
-import { frequencyLabel, MAX_HABITS, MAX_NAME } from './habits'
+import { CARD_KEY, CARD_URI, makeCard, type Card } from './card'
+import { CARD_HTML, ICON } from './card.gen'
+import { parts, WEEKDAYS, type Day } from './dates'
+import {
+  DAILY,
+  frequencyLabel,
+  MAX_HABITS,
+  MAX_NAME,
+  type Habit,
+  type Schedule,
+} from './habits'
 import { SITE_NAME, SITE_URL } from './site'
 import * as store from './store'
 
 const INSTRUCTIONS = `${SITE_NAME} es una planilla de hábitos: cada día que la persona cumple un hábito se pone una equis.
 - Un día está marcado o no lo está. No hay cantidades, notas ni recordatorios.
-- Cada hábito tiene una meta de 1 a 7 veces por semana; 7 es todos los días. Los diarios llevan la racha en días y los demás en semanas con la meta cumplida.
+- Un hábito se hace a diario, en días fijos (weekdays) o cierto número de veces por semana, sin importar cuáles (perWeek). Los dos primeros llevan la racha en días; el último, en semanas con la meta cumplida.
+- En los días fijos, un día que no toca (due: false) no está pendiente ni rompe la racha.
 - Los hábitos se nombran como los escribió la persona. Si dudas de cuáles hay, usa get_day.
 - «Hoy» depende de la zona horaria de la persona: usa la fecha que devuelven las herramientas, no la tuya.
 - Marca solo lo que la persona dijo que hizo. Si algo no está en la planilla, pregunta antes de crearlo.
+- Los resultados se muestran en una tarjeta donde la persona puede marcar. No repitas la lista completa: comenta lo importante en una frase.
 - Que hoy falte por marcar no rompe una racha. No regañes por los huecos.`
 
 const DAY = z
@@ -46,12 +62,52 @@ const PER_WEEK = z
   .int()
   .min(1)
   .max(7)
-  .describe('Meta de veces por semana. 7 = todos los días.')
+  .describe(
+    'Veces por semana, cuando da igual qué días. 7 = todos los días. No lo combines con weekdays.'
+  )
+const WEEKDAY_LIST = z
+  .array(z.enum(WEEKDAYS))
+  .min(1)
+  .max(7)
+  .describe(
+    'Días fijos en que toca, como ["lunes", "miércoles"]. No lo combines con perWeek.'
+  )
 
-const reply = ({ text, data }: { text: string; data: object }) => ({
+/** Frecuencia pedida, o la que ya había si no se indicó ninguna. */
+function schedule(
+  perWeek: number | undefined,
+  weekdays: string[] | undefined,
+  current: Schedule
+): Schedule {
+  if (perWeek !== undefined && weekdays) {
+    throw new AssistantError(
+      'Usa weekdays (días fijos) o perWeek (veces por semana), no los dos.'
+    )
+  }
+  if (weekdays) {
+    const list = weekdays.map((name) =>
+      WEEKDAYS.findIndex((day) => day === name)
+    )
+    return { perWeek: list.length, weekdays: list }
+  }
+  return perWeek === undefined
+    ? { perWeek: current.perWeek, weekdays: current.weekdays }
+    : { perWeek, weekdays: [] }
+}
+
+type Reply = { text: string; data: object; card?: Card }
+
+const reply = ({ text, data, card }: Reply) => ({
   content: [{ type: 'text' as const, text }],
   structuredContent: data as Record<string, unknown>,
+  ...(card && { _meta: { [CARD_KEY]: card } }),
 })
+
+const week = (habits: Habit[], day: Day, today: Day, first?: string[]) =>
+  makeCard({ kind: 'week', habits, day, today, url: SITE_URL }, first)
+
+const year = (habits: Habit[], day: Day, today: Day) =>
+  makeCard({ kind: 'year', habits, day, today, url: SITE_URL })
 
 /** Los errores previsibles vuelven como texto, para que el asistente corrija. */
 const guard =
@@ -84,6 +140,9 @@ const WRITE = {
   openWorldHint: false,
 }
 
+/** La tarjeta que se muestra en la conversación, en los clientes que saben hacerlo. */
+const CARD = { ui: { resourceUri: CARD_URI } }
+
 /** Servidor MCP de una persona. Se crea uno por petición. */
 export function createServer(userId: string) {
   const server = new McpServer(
@@ -92,12 +151,13 @@ export function createServer(userId: string) {
       title: SITE_NAME,
       version: '1.0.0',
       websiteUrl: SITE_URL,
-      icons: [{ src: `${SITE_URL}/icon.svg`, mimeType: 'image/svg+xml' }],
+      icons: [{ src: ICON, mimeType: 'image/png', sizes: ['96x96'] }],
     },
     { instructions: INSTRUCTIONS }
   )
 
-  server.registerTool(
+  registerAppTool(
+    server,
     'get_day',
     {
       title: 'Ver un día',
@@ -105,14 +165,20 @@ export function createServer(userId: string) {
         'Muestra los hábitos de la persona y cuáles están marcados en un día, con el avance de esa semana y la racha. Sirve para «qué me falta hoy», «cómo voy» y para saber qué hábitos existen.',
       inputSchema: z.object({ day: DAY.optional() }),
       annotations: READ,
+      _meta: CARD,
     },
     guard(async ({ day }) => {
       const { habits, today } = await store.getPlanner(userId)
-      return reply(dayReport(habits, readDay(day, today), today))
+      const chosen = readDay(day, today)
+      return reply({
+        ...dayReport(habits, chosen, today),
+        card: week(habits, chosen, today),
+      })
     })
   )
 
-  server.registerTool(
+  registerAppTool(
+    server,
     'get_history',
     {
       title: 'Ver el historial',
@@ -128,6 +194,7 @@ export function createServer(userId: string) {
           .describe('Si se omite, van todos.'),
       }),
       annotations: READ,
+      _meta: CARD,
     },
     guard(async ({ from, to, habits: names }) => {
       const { habits, today } = await store.getPlanner(userId)
@@ -135,11 +202,15 @@ export function createServer(userId: string) {
       const chosen = names?.length
         ? [...new Set(names.map((name) => findHabit(habits, name)))]
         : habits
-      return reply(historyReport(chosen, start, end))
+      return reply({
+        ...historyReport(chosen, start, end),
+        card: year(chosen, end, today),
+      })
     })
   )
 
-  server.registerTool(
+  registerAppTool(
+    server,
     'get_year',
     {
       title: 'Ver la constancia del año',
@@ -155,14 +226,20 @@ export function createServer(userId: string) {
           .describe('El año en curso si se omite.'),
       }),
       annotations: READ,
+      _meta: CARD,
     },
-    guard(async ({ year }) => {
+    guard(async ({ year: asked }) => {
       const { habits, today } = await store.getPlanner(userId)
-      return reply(yearReport(habits, year ?? parts(today).year, today))
+      const shown = asked ?? parts(today).year
+      return reply({
+        ...yearReport(habits, shown, today),
+        card: year(habits, `${shown}-01-01`, today),
+      })
     })
   )
 
-  server.registerTool(
+  registerAppTool(
+    server,
     'mark_habits',
     {
       title: 'Marcar o desmarcar',
@@ -182,6 +259,7 @@ export function createServer(userId: string) {
           .describe('true (por defecto) marca; false quita la marca.'),
       }),
       annotations: WRITE,
+      _meta: CARD,
     },
     guard(async ({ habits: names, days: when, done = true }) => {
       const before = await store.getPlanner(userId)
@@ -222,37 +300,40 @@ export function createServer(userId: string) {
       return reply({
         text,
         data: { today: after.today, days, done, habits: list },
+        card: week(after.habits, days.at(-1)!, after.today, [...ids]),
       })
     })
   )
 
-  server.registerTool(
+  registerAppTool(
+    server,
     'create_habits',
     {
       title: 'Crear hábitos',
       description:
-        'Agrega uno o varios hábitos a la planilla. Si ya hay uno con el mismo nombre, no lo repite. Confirma con la persona el nombre y la meta si no los dijo.',
+        'Agrega uno o varios hábitos a la planilla. Si ya hay uno con el mismo nombre, no lo repite. Sin perWeek ni weekdays queda a diario. Confirma con la persona el nombre y la frecuencia si no los dijo.',
       inputSchema: z.object({
         habits: z
           .array(
             z.object({
               name: NAME,
-              perWeek: PER_WEEK.optional().describe(
-                'Meta de veces por semana, de 1 a 7. Todos los días (7) si se omite.'
-              ),
+              perWeek: PER_WEEK.optional(),
+              weekdays: WEEKDAY_LIST.optional(),
             })
           )
           .min(1)
           .max(20),
       }),
       annotations: WRITE,
+      _meta: CARD,
     },
     guard(async ({ habits: wanted }) => {
       const { habits, today } = await store.getPlanner(userId)
       const all = [...habits]
-      const created = []
-      const skipped = []
-      for (const { name, perWeek = 7 } of wanted) {
+      const created: Habit[] = []
+      const skipped: Habit[] = []
+      for (const { name, perWeek, weekdays } of wanted) {
+        const when = schedule(perWeek, weekdays, DAILY)
         if (!name.trim()) throw new AssistantError('El nombre está vacío.')
         const existing = all.find((h) => sameName(h.name, name))
         if (existing) {
@@ -268,46 +349,58 @@ export function createServer(userId: string) {
             }`
           )
         }
-        const habit = await store.createHabit(userId, { name, perWeek }, today)
+        const habit = await store.createHabit(userId, { name, ...when }, today)
         all.push(habit)
         created.push(habit)
       }
-      const label = (h: { name: string; perWeek: number }) =>
-        `${h.name} (${frequencyLabel(h.perWeek).toLowerCase()})`
+      const label = (h: Habit) =>
+        `${h.name} (${frequencyLabel(h).toLowerCase()})`
       const text = [
         created.length && `Creados: ${created.map(label).join(', ')}.`,
         skipped.length && `Ya existían: ${skipped.map(label).join(', ')}.`,
       ]
         .filter(Boolean)
         .join('\n')
-      const brief = (h: { id: string; name: string; perWeek: number }) => ({
+      const brief = (h: Habit) => ({
         id: h.id,
         name: h.name,
         perWeek: h.perWeek,
+        weekdays: h.weekdays.map((d) => WEEKDAYS[d]),
       })
       return reply({
         text,
         data: { created: created.map(brief), existing: skipped.map(brief) },
+        card: week(
+          all,
+          today,
+          today,
+          [...created, ...skipped].map((h) => h.id)
+        ),
       })
     })
   )
 
-  server.registerTool(
+  registerAppTool(
+    server,
     'update_habit',
     {
       title: 'Editar un hábito',
       description:
-        'Cambia el nombre o la meta semanal de un hábito. Las marcas se conservan; la racha se recalcula con la meta nueva.',
+        'Cambia el nombre o la frecuencia de un hábito. Las marcas se conservan; la racha se recalcula con la frecuencia nueva.',
       inputSchema: z.object({
         habit: HABIT,
         name: NAME.optional(),
         perWeek: PER_WEEK.optional(),
+        weekdays: WEEKDAY_LIST.optional(),
       }),
       annotations: WRITE,
+      _meta: CARD,
     },
-    guard(async ({ habit: ref, name, perWeek }) => {
-      if (name === undefined && perWeek === undefined) {
-        throw new AssistantError('Indica un nombre nuevo o una meta nueva.')
+    guard(async ({ habit: ref, name, perWeek, weekdays }) => {
+      if (name === undefined && perWeek === undefined && !weekdays) {
+        throw new AssistantError(
+          'Indica un nombre nuevo o una frecuencia nueva.'
+        )
       }
       if (name !== undefined && !name.trim()) {
         throw new AssistantError('El nombre está vacío.')
@@ -316,7 +409,7 @@ export function createServer(userId: string) {
       const habit = findHabit(habits, ref)
       await store.updateHabit(userId, habit.id, {
         name: name ?? habit.name,
-        perWeek: perWeek ?? habit.perWeek,
+        ...schedule(perWeek, weekdays, habit),
       })
       const after = await store.getPlanner(userId)
       const status = habitStatus(
@@ -326,6 +419,7 @@ export function createServer(userId: string) {
       return reply({
         text: `«${habit.name}» quedó como «${status.name}», ${status.goal.toLowerCase()}. Racha: ${status.streak}.`,
         data: { habit: status },
+        card: week(after.habits, today, today, [habit.id]),
       })
     })
   )
@@ -365,6 +459,41 @@ export function createServer(userId: string) {
         text: `«${habit.name}» se eliminó con sus ${marks} marcas.`,
         data: { ...data, deleted: true },
       })
+    })
+  )
+
+  // Solo la llama la tarjeta, cuando el cliente no le entrega los datos.
+  registerAppTool(
+    server,
+    'load_card',
+    {
+      title: 'Cargar la tarjeta',
+      description: 'Datos de la semana para la tarjeta.',
+      inputSchema: z.object({}),
+      annotations: READ,
+      _meta: { ui: { resourceUri: CARD_URI, visibility: ['app'] } },
+    },
+    guard(async () => {
+      const { habits, today } = await store.getPlanner(userId)
+      return reply({ text: '', data: {}, card: week(habits, today, today) })
+    })
+  )
+
+  const ui = { prefersBorder: true }
+  registerAppResource(
+    server,
+    'Planilla',
+    CARD_URI,
+    { description: 'La semana o el año de hábitos, para marcar ahí mismo.' },
+    async () => ({
+      contents: [
+        {
+          uri: CARD_URI,
+          mimeType: RESOURCE_MIME_TYPE,
+          text: CARD_HTML,
+          _meta: { ui },
+        },
+      ],
     })
   )
 

@@ -2,19 +2,16 @@
 
 import { useEffect, useId, useRef, useState } from 'react'
 
-import {
-  frequencyLabel,
-  MAX_NAME,
-  type Habit,
-  type HabitInput,
-} from '@/lib/habits'
+import { MAX_NAME, type Habit, type HabitInput } from '@/lib/habits'
+
+import { FrequencyField, readSchedule } from './frequency-field'
 
 function Fields({ habit }: { habit?: Habit }) {
   const id = useId()
   return (
     <>
-      <div className={habit ? undefined : 'min-w-0 flex-1 basis-60'}>
-        <label htmlFor={`${id}-name`} className="mb-1 block text-sm">
+      <div>
+        <label htmlFor={`${id}-name`} className="field-label">
           {habit ? 'Nombre' : 'Nuevo hábito'}
         </label>
         <input
@@ -29,23 +26,7 @@ function Fields({ habit }: { habit?: Habit }) {
           className="field"
         />
       </div>
-      <div className={habit ? undefined : 'basis-48'}>
-        <label htmlFor={`${id}-freq`} className="mb-1 block text-sm">
-          Frecuencia
-        </label>
-        <select
-          id={`${id}-freq`}
-          name="perWeek"
-          defaultValue={habit?.perWeek ?? 7}
-          className="field"
-        >
-          {[7, 6, 5, 4, 3, 2, 1].map((n) => (
-            <option key={n} value={n}>
-              {frequencyLabel(n)}
-            </option>
-          ))}
-        </select>
-      </div>
+      <FrequencyField habit={habit} />
     </>
   )
 }
@@ -54,7 +35,7 @@ const read = (form: HTMLFormElement): HabitInput => {
   const data = new FormData(form)
   return {
     name: String(data.get('name')).trim(),
-    perWeek: Number(data.get('perWeek')),
+    ...readSchedule(data),
   }
 }
 
@@ -64,19 +45,24 @@ export function AddHabit({
   onAdd: (input: HabitInput) => Promise<boolean>
 }) {
   const [busy, setBusy] = useState(false)
+  const [round, setRound] = useState(0)
   return (
     <form
-      className="flex flex-wrap items-end gap-3"
+      className="flex max-w-3xl flex-col gap-5"
       onSubmit={async (event) => {
         event.preventDefault()
-        const form = event.currentTarget
         setBusy(true)
-        if (await onAdd(read(form))) form.reset()
+        if (await onAdd(read(event.currentTarget))) setRound((n) => n + 1)
         setBusy(false)
       }}
     >
-      <Fields />
-      <button type="submit" disabled={busy} className="btn-primary min-w-28">
+      {/* Al agregar, los campos vuelven a empezar. */}
+      <Fields key={round} />
+      <button
+        type="submit"
+        disabled={busy}
+        className="btn-primary sm:self-start sm:px-8"
+      >
         {busy ? 'Agregando…' : 'Agregar'}
       </button>
     </form>
@@ -110,23 +96,23 @@ export function EditHabit({
       onClick={(event) => {
         if (event.target === dialog.current) dialog.current.close()
       }}
-      className="bg-sheet text-ink m-auto w-[min(30rem,calc(100vw-2rem))] rounded-[3px] p-0"
+      className="modal"
     >
       <form
-        className="p-5"
+        className="p-5 sm:p-7"
         onSubmit={(event) => {
           event.preventDefault()
           onSave(read(event.currentTarget))
           dialog.current?.close()
         }}
       >
-        <h2 id={title} className="mb-4 text-3xl leading-none">
+        <h2 id={title} className="mb-6 text-5xl leading-[0.9]">
           Editar hábito
         </h2>
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-5">
           <Fields habit={habit} />
         </div>
-        <div className="mt-6 flex flex-wrap gap-2">
+        <div className="mt-8 flex flex-wrap gap-2">
           <button type="submit" className="btn-primary">
             Guardar
           </button>
@@ -148,7 +134,10 @@ export function EditHabit({
           )}
         </div>
         {confirming && (
-          <div role="alert" className="border-rule mt-5 border-t pt-4">
+          <div
+            role="alert"
+            className="border-error mt-6 border-t-2 pt-4 text-lg"
+          >
             <p>
               Se borra el hábito con sus {habit.days.length} marcas. No se puede
               deshacer.
@@ -156,7 +145,7 @@ export function EditHabit({
             <button
               type="button"
               autoFocus
-              className="btn border-error text-error hover:bg-error/10 mt-3 border"
+              className="btn-danger mt-4"
               onClick={() => {
                 onDelete()
                 dialog.current?.close()

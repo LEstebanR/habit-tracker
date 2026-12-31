@@ -6,8 +6,8 @@ Una planilla para marcar hábitos cada día y ver la constancia del año.
 
 - **Hoja del mes** en pantallas grandes y **de la semana** en el celular. Cada casilla se marca y se desmarca, también en días pasados.
 - **Gráfico anual** como el de GitHub, para todos los hábitos o para uno.
-- **Frecuencia por hábito**: todos los días o de 1 a 6 veces por semana.
-- **Rachas** en días seguidos (hábitos diarios) o en semanas con la meta cumplida (los demás). El día o la semana en curso no rompe la racha hasta que termina.
+- **Frecuencia por hábito**: a diario, en días fijos (por ejemplo lunes, miércoles y viernes) o de 1 a 6 veces por semana.
+- **Rachas** en días (a diario y días fijos; los que no tocan se saltan) o en semanas con la meta cumplida (veces por semana). El día o la semana en curso no rompe la racha hasta que termina.
 - **[Blog](https://habit-tracker-mu-amber.vercel.app/blog)** con guías y una plantilla de 2027 para imprimir.
 - **[Asistentes](https://habit-tracker-mu-amber.vercel.app/conectar)**: Claude, ChatGPT y otros la manejan por MCP.
 - Entrada solo con Google. Modo claro y oscuro según el sistema.
@@ -64,6 +64,7 @@ https://habit-tracker-mu-amber.vercel.app/api/auth/callback/google
 app/          páginas, server actions (actions.ts) y ruta de auth
 components/   planilla, gráfico anual y formularios
 content/blog/ un archivo por artículo
+mcp-app/      tarjeta que ven los asistentes
 lib/          fechas, rachas, datos, MCP, auth y Prisma
 prisma/       esquema y migraciones
 ```
@@ -83,13 +84,14 @@ El sistema visual está en [DESIGN.md](DESIGN.md).
 | `get_year`      | Resumen del año por hábito y por mes                   |
 | `mark_habits`   | Marca o desmarca varios hábitos en varios días         |
 | `create_habits` | Crea uno o varios, sin repetir nombres                 |
-| `update_habit`  | Cambia nombre o meta                                   |
+| `update_habit`  | Cambia nombre o frecuencia                             |
 | `delete_habit`  | Elimina; sin `confirm` solo dice qué se perdería       |
 
 - Las tools están en `lib/mcp.ts`, sobre la misma capa de datos que la app (`lib/store.ts`). Toda función nueva de la app debería tener la suya.
+- En Claude, ChatGPT y otros clientes con MCP Apps, las respuestas salen como una tarjeta: la semana, donde se puede marcar, o el gráfico del año. Está en `mcp-app/`, usa los componentes de la app y se arma con `bun run card` (también al instalar y al compilar).
 - Los clientes se identifican con Client ID Metadata Documents o con registro dinámico.
 - «Hoy» sale de `User.timeZone`, que guarda el navegador al abrir la app o al dar permiso.
-- Probar en local: `npx @modelcontextprotocol/inspector` contra `http://localhost:3000/mcp`.
+- Probar en local: `bunx @modelcontextprotocol/inspector` contra `http://localhost:3000/mcp`.
 - Al cambiar de dominio, los asistentes conectados deben conectarse otra vez.
 
 ## Blog y SEO

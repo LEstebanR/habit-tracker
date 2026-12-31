@@ -86,19 +86,149 @@
 }
 
 @utility btn {
-  @apply inline-flex min-h-11 items-center justify-center rounded-[3px] px-4 text-base font-semibold transition-colors duration-150 disabled:opacity-50;
+  @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-[3px] px-4 text-base font-semibold transition-[background-color,color,border-color,translate] duration-150 active:not-disabled:translate-y-px disabled:opacity-50;
 }
 
+/* La acción principal va en la letra de los títulos, como un sello. */
 @utility btn-primary {
-  @apply btn bg-ink text-paper enabled:hover:bg-ink/85 enabled:active:bg-ink/75;
+  @apply btn bg-ink text-paper font-display hover:not-disabled:bg-ink/85 active:not-disabled:bg-ink/75 px-5 text-2xl leading-none font-bold;
+}
+
+@utility btn-line {
+  @apply btn border-ink hover:not-disabled:bg-ink hover:not-disabled:text-paper border-2;
+}
+
+@utility btn-danger {
+  @apply btn border-error text-error hover:not-disabled:bg-error hover:not-disabled:text-sheet border-2;
 }
 
 @utility btn-quiet {
-  @apply btn hover:bg-shade active:bg-rule;
+  @apply btn hover:bg-rule active:bg-rule-strong/50;
 }
 
+@utility btn-icon {
+  @apply btn hover:bg-rule active:bg-rule-strong/50 size-12 shrink-0 px-0;
+}
+
+@utility link {
+  @apply decoration-rule-strong inline-flex min-h-11 items-center underline decoration-2 underline-offset-[0.3em] transition-colors duration-150 hover:decoration-current;
+}
+
+/* Renglón de formulario impreso: caja fina y línea de tinta abajo. */
 @utility field {
-  @apply border-rule-strong bg-sheet text-ink min-h-11 w-full rounded-[3px] border px-3 text-base;
+  @apply border-rule-strong border-b-ink bg-sheet text-ink hover:border-ink focus-visible:border-ink block min-h-12 w-full rounded-t-[3px] border border-b-2 px-3 text-lg transition-colors duration-150 focus-visible:outline-offset-1;
+}
+
+@utility field-label {
+  @apply mb-1.5 block text-base font-semibold;
+}
+
+.select {
+  position: relative;
+  display: block;
+}
+
+.select select {
+  appearance: none;
+  padding-right: 3.75rem;
+  text-overflow: ellipsis;
+}
+
+.select-arrow {
+  position: absolute;
+  inset: 1px 1px 2px auto;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  border-left: 1px solid var(--rule-strong);
+  border-top-right-radius: 2px;
+  pointer-events: none;
+  transition: background-color 150ms;
+}
+
+.select:hover .select-arrow {
+  background: var(--shade);
+}
+
+.select-arrow svg {
+  transition: rotate 180ms var(--ease-pen);
+}
+
+/* Donde el navegador lo permite, la lista también es de papel.
+   En los demás se abre la lista propia del sistema. */
+@supports (appearance: base-select) {
+  .select select,
+  .select ::picker(select) {
+    appearance: base-select;
+  }
+
+  .select select {
+    display: flex;
+    align-items: center;
+  }
+
+  .select select::picker-icon {
+    display: none;
+  }
+
+  .select select:open + .select-arrow {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .select select:open + .select-arrow svg {
+    rotate: 180deg;
+  }
+
+  .select ::picker(select) {
+    box-shadow: 0 18px 36px -12px oklch(0.15 0.03 252 / 0.45);
+    min-width: anchor-size(width);
+    max-height: min(24rem, 60dvh);
+    margin-block: 4px;
+    padding: 0;
+    border: 0;
+    border-block: 2px solid var(--ink);
+    border-radius: 0;
+    background: var(--sheet);
+    color: var(--ink);
+  }
+
+  .select option {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 2.75rem;
+    padding: 0 0.75rem;
+    font-size: 1.125rem;
+    outline-offset: -2px;
+  }
+
+  .select option + option {
+    border-top: 1px solid var(--rule);
+  }
+
+  .select option:is(:hover, :focus-visible) {
+    background: var(--shade);
+  }
+
+  .select option:checked {
+    font-weight: 600;
+  }
+
+  .select option::checkmark {
+    order: 1;
+    margin-left: auto;
+    width: 1.125rem;
+    height: 1.125rem;
+    background: currentColor;
+    content: '';
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M5 5.5c4 3.6 9 8.800 14 13.500M18.500 4.800C14 9.500 9.500 14 5.500 19.500'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+  }
+}
+
+.checkbox {
+  @apply bg-sheet border-ink hover:bg-shade size-7 cursor-pointer appearance-none rounded-[2px] border-2 transition-colors duration-150;
 }
 
 .pen path {
@@ -486,6 +616,34 @@
   }
 }
 
-dialog::backdrop {
-  background: oklch(0.15 0.02 250 / 0.5);
+.modal {
+  @apply bg-sheet text-ink border-ink m-auto w-[min(32rem,calc(100vw-2rem))] border-y-2 p-0;
+  box-shadow: 0 30px 60px -20px oklch(0.1 0.02 252 / 0.6);
+}
+
+.modal::backdrop {
+  background: oklch(0.15 0.02 250 / 0.55);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .modal {
+    animation: place 240ms var(--ease-pen);
+  }
+
+  .modal::backdrop {
+    animation: fade 160ms;
+  }
+}
+
+@keyframes place {
+  from {
+    opacity: 0;
+    transform: translateY(1.25rem) rotate(-0.6deg);
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
 }

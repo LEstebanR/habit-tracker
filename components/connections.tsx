@@ -26,7 +26,7 @@ export function Connections({ connections }: { connections: Connection[] }) {
             </span>
             <button
               type="button"
-              className="btn-quiet text-error"
+              className="btn-danger my-1"
               aria-label={`Desconectar ${name}`}
               disabled={busy}
               onClick={() =>

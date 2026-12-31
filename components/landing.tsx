@@ -108,10 +108,7 @@ export function Landing({ today }: { today: Day }) {
               </p>
               <div className="flex flex-wrap items-start gap-3">
                 <GoogleButton />
-                <Link
-                  href="/demo"
-                  className="btn hover:bg-ink/10 active:bg-ink/15"
-                >
+                <Link href="/demo" className="btn-line">
                   Probar el demo
                 </Link>
               </div>

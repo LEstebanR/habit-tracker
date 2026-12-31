@@ -4,6 +4,9 @@ import { useState } from 'react'
 
 import { monthDays, MONTHS, parts, weekday, WEEKDAYS } from '@/lib/dates'
 
+import { Checkbox } from './checkbox'
+import { Select } from './select'
+
 const ROWS = 10
 
 function Sheet({
@@ -60,7 +63,7 @@ function Sheet({
                   value={name}
                   maxLength={60}
                   onChange={(event) => onName(row, event.target.value)}
-                  className="h-10 w-full bg-transparent pr-2"
+                  className="hover:bg-shade h-10 w-full bg-transparent pr-2 transition-colors duration-150 print:hover:bg-transparent"
                 />
               </td>
               {days.map((day) => (
@@ -91,10 +94,10 @@ export function PrintSheet({ year }: { year: number }) {
       {/* Solo esta página se imprime horizontal. */}
       <style>{`@page { size: landscape; margin: 10mm }`}</style>
       <div className="bg-highlight flex flex-wrap items-end gap-4 p-4 sm:px-6 print:hidden">
-        <label className="font-semibold">
-          Mes
-          <select
-            className="field mt-1 min-w-44 font-normal"
+        <label>
+          <span className="field-label">Mes</span>
+          <Select
+            className="min-w-56"
             value={month}
             onChange={(event) => setMonth(Number(event.target.value))}
           >
@@ -103,17 +106,14 @@ export function PrintSheet({ year }: { year: number }) {
                 {name[0].toUpperCase() + name.slice(1)} {year}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
-        <label className="flex min-h-11 items-center gap-2">
-          <input
-            type="checkbox"
-            className="accent-ink size-5"
-            checked={whole}
-            onChange={(event) => setWhole(event.target.checked)}
-          />
+        <Checkbox
+          checked={whole}
+          onChange={(event) => setWhole(event.target.checked)}
+        >
           Imprimir los doce meses
-        </label>
+        </Checkbox>
         <button
           type="button"
           className="btn-primary sm:ml-auto"

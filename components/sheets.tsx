@@ -8,7 +8,13 @@ import {
   addDays,
   type Day,
 } from '@/lib/dates'
-import { currentStreak, streakLabel, type Habit } from '@/lib/habits'
+import {
+  currentStreak,
+  isDue,
+  streakLabel,
+  weekCount,
+  type Habit,
+} from '@/lib/habits'
 
 import { Mark } from './mark'
 
@@ -43,14 +49,23 @@ function Cell({
   onToggle: SheetProps['onToggle']
   className: string
 }) {
-  if (day > today) return <span className={`block ${className}`} />
+  const due = isDue(habit, day)
+  // Raya corta: ese día no toca.
+  const rest = !due && !done && (
+    <span aria-hidden="true" className="h-0.5 w-2 bg-current opacity-35" />
+  )
+  if (day > today) {
+    return (
+      <span className={`grid place-items-center ${className}`}>{rest}</span>
+    )
+  }
   const isToday = day === today
   return (
     <button
       type="button"
       data-cell
       aria-pressed={done}
-      aria-label={`${habit.name}, ${longDay(day)}`}
+      aria-label={`${habit.name}, ${longDay(day)}${due ? '' : ', no toca'}`}
       onClick={() => onToggle(habit, day)}
       className={`grid place-items-center focus-visible:relative focus-visible:z-10 focus-visible:-outline-offset-2 ${className} ${
         isToday
@@ -59,6 +74,7 @@ function Cell({
       }`}
     >
       {done && <Mark day={day} fresh={fresh} delay={delay} />}
+      {rest}
     </button>
   )
 }
@@ -179,7 +195,7 @@ export function MonthSheet({
                 {days.filter((day) => done.has(day)).length}
               </td>
               <td className="pr-3 text-right whitespace-nowrap tabular-nums">
-                {streakLabel(currentStreak(habit, today), habit.perWeek)}
+                {streakLabel(currentStreak(habit, today), habit)}
               </td>
             </tr>
           )
@@ -226,7 +242,6 @@ export function WeekSheet({
       </div>
       {habits.map((habit, row) => {
         const done = marks.get(habit.id)!
-        const count = days.filter((day) => done.has(day)).length
         return (
           <div
             key={habit.id}
@@ -243,9 +258,9 @@ export function WeekSheet({
                 {habit.name}
               </span>
               <span className="text-ink-soft shrink-0 text-sm tabular-nums">
-                {count} de {habit.perWeek}
+                {weekCount(habit, start)} de {habit.perWeek}
                 <span aria-hidden="true"> · </span>
-                {streakLabel(currentStreak(habit, today), habit.perWeek)}
+                {streakLabel(currentStreak(habit, today), habit)}
               </span>
             </button>
             <div data-row className="border-rule grid grid-cols-7 border-t">

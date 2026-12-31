@@ -11,15 +11,23 @@ import {
 import {
   bestStreak,
   currentStreak,
+  dayCount,
+  frequencyLabel,
   parseHabitInput,
+  weekCount,
   yearGraph,
   type Habit,
 } from './habits'
 
-const habit = (perWeek: number, days: string[]): Habit => ({
+const habit = (
+  perWeek: number,
+  days: string[],
+  weekdays: number[] = []
+): Habit => ({
   id: 'h',
   name: 'Leer',
   perWeek,
+  weekdays,
   startsOn: '2026-01-01',
   days,
 })
@@ -84,6 +92,39 @@ describe('racha semanal', () => {
   })
 })
 
+describe('días fijos', () => {
+  // Lunes, miércoles y viernes; el 28 de diciembre de 2026 es lunes.
+  const lmv = (days: string[]) => habit(3, days, [0, 2, 4])
+  const days = ['2026-12-23', '2026-12-25', '2026-12-28', '2026-12-30']
+
+  it('no rompe la racha en los días que no tocan', () => {
+    expect(currentStreak(lmv(days), '2026-12-31')).toBe(4)
+    expect(currentStreak(lmv(days), '2027-01-01')).toBe(4)
+    expect(currentStreak(lmv(days), '2027-01-02')).toBe(0)
+    expect(bestStreak(lmv(days))).toBe(4)
+  })
+
+  it('una marca en otro día no suma ni rompe', () => {
+    const extra = lmv([...days, '2026-12-29'])
+    expect(currentStreak(extra, '2026-12-31')).toBe(4)
+    expect(weekCount(extra, '2026-12-31')).toBe(2)
+  })
+
+  it('solo cuenta los hábitos que tocan', () => {
+    const list = [lmv(days), habit(7, [])]
+    expect(dayCount(list, '2026-12-31')).toEqual({ done: 0, total: 1 })
+    expect(dayCount(list, '2026-12-30')).toEqual({ done: 1, total: 2 })
+    expect(yearGraph([lmv(days)], 2026)[364].total).toBe(0)
+  })
+
+  it('se nombran como se dicen', () => {
+    const label = (weekdays: number[]) =>
+      frequencyLabel({ perWeek: weekdays.length, weekdays })
+    expect(label([0, 2, 4])).toBe('Lunes, miércoles y viernes')
+    expect(label([0, 1, 2, 3, 4])).toBe('De lunes a viernes')
+  })
+})
+
 describe('gráfico del año', () => {
   it('ubica los días por semana y fila', () => {
     const graph = yearGraph([], 2027)
@@ -108,11 +149,29 @@ describe('gráfico del año', () => {
 
 describe('validación', () => {
   it('limpia el nombre y limita la frecuencia', () => {
-    expect(parseHabitInput({ name: '  Leer   algo ', perWeek: 3 })).toEqual({
+    expect(
+      parseHabitInput({ name: '  Leer   algo ', perWeek: 3, weekdays: [] })
+    ).toEqual({
       name: 'Leer algo',
       perWeek: 3,
+      weekdays: [],
     })
-    expect(() => parseHabitInput({ name: ' ', perWeek: 3 })).toThrow()
-    expect(() => parseHabitInput({ name: 'Leer', perWeek: 8 })).toThrow()
+    expect(() =>
+      parseHabitInput({ name: ' ', perWeek: 3, weekdays: [] })
+    ).toThrow()
+    expect(() =>
+      parseHabitInput({ name: 'Leer', perWeek: 8, weekdays: [] })
+    ).toThrow()
+  })
+
+  it('la meta sale de los días fijos, y los siete son a diario', () => {
+    const parse = (weekdays: number[]) =>
+      parseHabitInput({ name: 'Leer', perWeek: 1, weekdays })
+    expect(parse([4, 0, 0])).toMatchObject({ perWeek: 2, weekdays: [0, 4] })
+    expect(parse([0, 1, 2, 3, 4, 5, 6])).toMatchObject({
+      perWeek: 7,
+      weekdays: [],
+    })
+    expect(() => parse([7])).toThrow()
   })
 })

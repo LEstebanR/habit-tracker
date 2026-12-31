@@ -4,14 +4,17 @@ import {
   isDay,
   longDay,
   parts,
-  startOfWeek,
+  WEEKDAYS,
   type Day,
 } from './dates'
 import {
   bestStreak,
   currentStreak,
   frequencyLabel,
+  dayCount,
+  isDue,
   streakLabel,
+  weekCount,
   type Habit,
 } from './habits'
 
@@ -105,34 +108,35 @@ const between = (days: Day[], start: Day, end: Day) =>
 
 /** Cómo va un hábito en un día dado, con su semana y su racha a la fecha. */
 export function habitStatus(habit: Habit, day: Day) {
-  const week = startOfWeek(day)
   // La racha se mira desde ese día, sin contar lo que vino después.
   const past = { ...habit, days: habit.days.filter((d) => d <= day) }
   return {
     id: habit.id,
     name: habit.name,
-    goal: frequencyLabel(habit.perWeek),
+    goal: frequencyLabel(habit),
     perWeek: habit.perWeek,
+    weekdays: habit.weekdays.map((d) => WEEKDAYS[d]),
+    due: isDue(habit, day),
     done: habit.days.includes(day),
-    doneThisWeek: between(habit.days, week, addDays(week, 6)).length,
-    streak: streakLabel(currentStreak(past, day), habit.perWeek),
+    doneThisWeek: weekCount(habit, day),
+    streak: streakLabel(currentStreak(past, day), habit),
   }
 }
 
 export function dayReport(habits: Habit[], day: Day, today: Day) {
   const list = habits.map((habit) => habitStatus(habit, day))
-  const done = list.filter((h) => h.done).length
+  const { done, total } = dayCount(habits, day)
   const when = `${longDay(day)} de ${parts(day).year}${day === today ? ', hoy' : ''}`
   const text = list.length
     ? [
-        `${when} (${day}): ${done} de ${list.length} marcados.`,
+        `${when} (${day}): ${done} de ${total} marcados.`,
         ...list.map(
           (h) =>
-            `[${h.done ? 'x' : ' '}] ${h.name} · semana ${h.doneThisWeek} de ${h.perWeek} · racha ${h.streak}`
+            `[${h.done ? 'x' : h.due ? ' ' : '-'}] ${h.name}${h.due ? '' : ' (no toca ese día)'} · semana ${h.doneThisWeek} de ${h.perWeek} · racha ${h.streak}`
         ),
       ].join('\n')
     : `${when} (${day}). La planilla está vacía.`
-  return { text, data: { today, day, done, total: list.length, habits: list } }
+  return { text, data: { today, day, done, total, habits: list } }
 }
 
 export function historyReport(habits: Habit[], start: Day, end: Day) {
@@ -160,21 +164,21 @@ export function yearReport(habits: Habit[], year: number, today: Day) {
     return {
       id: habit.id,
       name: habit.name,
-      goal: frequencyLabel(habit.perWeek),
+      goal: frequencyLabel(habit),
       daysInYear: days.length,
       byMonth: Array.from(
         { length: 12 },
         (_, month) => days.filter((d) => parts(d).month === month).length
       ),
-      currentStreak: streakLabel(currentStreak(habit, today), habit.perWeek),
-      bestStreak: streakLabel(bestStreak(habit), habit.perWeek),
+      currentStreak: streakLabel(currentStreak(habit, today), habit),
+      bestStreak: streakLabel(bestStreak(habit), habit),
     }
   })
   const text = [
     `Constancia en ${year}. Las rachas son a hoy, ${today}. «Por mes» va de enero a diciembre.`,
     ...list.map(
       (h) =>
-        `- ${h.name} (${h.goal.toLowerCase()}): ${h.daysInYear} días · racha ${h.currentStreak} · mejor ${h.bestStreak} · por mes ${h.byMonth.join(' ')}`
+        `- ${h.name} (${h.goal.toLowerCase()}): ${h.daysInYear} ${h.daysInYear === 1 ? 'día' : 'días'} · racha ${h.currentStreak} · mejor ${h.bestStreak} · por mes ${h.byMonth.join(' ')}`
     ),
   ].join('\n')
   return { text, data: { year, today, habits: list } }

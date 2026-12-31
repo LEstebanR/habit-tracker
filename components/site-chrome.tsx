@@ -20,7 +20,7 @@ export const SiteHeader = () => (
       >
         Blog
       </Link>
-      <Link href="/" className="btn bg-ink text-paper hover:bg-ink/85">
+      <Link href="/" className="btn-primary">
         Abrir mi planilla
       </Link>
     </nav>

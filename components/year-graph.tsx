@@ -9,7 +9,8 @@ const LEVELS = [0, 1, 2, 3, 4] as const
 
 function describe({ day, done, total }: GraphDay, single: boolean) {
   const date = longDay(day)
-  if (single) return `${date}: ${done ? 'hecho' : 'sin marcar'}`
+  if (single && total) return `${date}: ${done ? 'hecho' : 'sin marcar'}`
+  if (single) return `${date}: no toca`
   if (!total) return `${date}: sin hábitos ese día`
   return `${date}: ${done} de ${total}`
 }
@@ -80,7 +81,7 @@ export function YearGraph({
                 d.day === today
                   ? 'outline-highlight outline-2 -outline-offset-1'
                   : ''
-              } ${d.day > today ? 'opacity-45' : ''}`}
+              } ${d.day > today || !d.total ? 'opacity-45' : ''}`}
               style={{
                 gridColumn: d.column + 1,
                 gridRow: d.row + 2,

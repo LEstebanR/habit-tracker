@@ -37,6 +37,7 @@ export async function getPlanner(userId: string) {
     id: row.id,
     name: row.name,
     perWeek: row.perWeek,
+    weekdays: row.weekdays,
     startsOn: fromDate(row.startsOn),
     days: row.entries.map((entry) => fromDate(entry.day)),
   }))

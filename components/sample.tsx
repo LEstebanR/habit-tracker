@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react'
 
 import { longDay, MONTHS, parts, startOfWeek, type Day } from '@/lib/dates'
-import { withMark, type Habit } from '@/lib/habits'
+import { dayCount, withMark, type Habit } from '@/lib/habits'
 
 import { PlayOnce } from './play-once'
 import { MonthSheet, WeekSheet } from './sheets'
@@ -28,7 +28,7 @@ function useSample({ habits: sample, today }: SampleProps) {
   }
 
   return {
-    done: habits.filter((h) => marks.get(h.id)!.has(today)).length,
+    ...dayCount(habits, today),
     sheet: { habits, marks, today, fresh, onToggle },
   }
 }
@@ -56,8 +56,8 @@ function Prompt({
 
 /** Hoja suelta del mes (o de la semana, en pantallas angostas). */
 export function SamplePage(props: SampleProps) {
-  const { done, sheet } = useSample(props)
-  const { today, habits } = props
+  const { done, total, sheet } = useSample(props)
+  const { today } = props
   const { year, month } = parts(today)
 
   return (
@@ -69,7 +69,7 @@ export function SamplePage(props: SampleProps) {
             <span className="text-ink-soft font-normal">{year}</span>
           </p>
           <p role="status">
-            <Prompt done={done} total={habits.length} today={today} />
+            <Prompt done={done} total={total} today={today} />
           </p>
         </div>
         <div className="sheet:block hidden">
@@ -85,8 +85,8 @@ export function SamplePage(props: SampleProps) {
 
 /** La vista de celular, usable dentro de su marco. */
 export function SamplePhone(props: SampleProps) {
-  const { done, sheet } = useSample(props)
-  const { today, habits } = props
+  const { done, total, sheet } = useSample(props)
+  const { today } = props
 
   return (
     <div className="phone">
@@ -97,7 +97,7 @@ export function SamplePhone(props: SampleProps) {
           </p>
           <p>
             <span className="bg-highlight text-on-highlight px-1.5 py-0.5 font-semibold">
-              {done} de {habits.length}
+              {done} de {total}
             </span>
           </p>
         </div>

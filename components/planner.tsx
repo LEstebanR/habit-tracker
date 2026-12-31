@@ -24,6 +24,7 @@ import {
 import {
   bestStreak,
   currentStreak,
+  dayCount,
   frequencyLabel,
   streakLabel,
   withMark,
@@ -31,7 +32,10 @@ import {
   type HabitInput,
 } from '@/lib/habits'
 
+import { Brand } from './brand'
+import { Chevron } from './chevron'
 import { AddHabit, EditHabit } from './habit-form'
+import { Select } from './select'
 import { MonthSheet, WeekSheet } from './sheets'
 import { YearGraph } from './year-graph'
 
@@ -51,9 +55,6 @@ function watchClock(notify: () => void) {
     document.removeEventListener('visibilitychange', notify)
   }
 }
-
-const NAV =
-  'hover:bg-rule grid size-11 place-items-center rounded-[3px] text-xl leading-none'
 
 /** Sin `actions` (demo) todo vive en memoria. */
 export function Planner({
@@ -115,7 +116,7 @@ export function Planner({
   const { year, month } = parts(cursor)
   const now = parts(today)
   const week = startOfWeek(cursor)
-  const doneToday = habits.filter((h) => marks.get(h.id)!.has(today)).length
+  const count = dayCount(habits, today)
   const selected = habits.find((h) => h.id === filter)
   const edited = habits.find((h) => h.id === editing)
   const graphHabits = useMemo(
@@ -189,6 +190,7 @@ export function Planner({
           ...h,
           name: habit.name,
           perWeek: habit.perWeek,
+          weekdays: habit.weekdays,
         })),
       `No se guardaron los cambios de «${habit.name}».`
     )
@@ -215,9 +217,11 @@ export function Planner({
 
   return (
     <div className="mx-auto max-w-[84rem] px-4 pb-24 sm:px-8">
-      <header className="flex min-h-14 items-center justify-between gap-4">
+      <header className="flex min-h-16 items-center justify-between gap-1">
         {actions ? (
-          <p className="font-semibold">Hoy también</p>
+          <p className="font-display text-3xl leading-none font-bold">
+            <Brand />
+          </p>
         ) : (
           <p>
             <strong>Demo.</strong> Los cambios no se guardan.
@@ -257,33 +261,32 @@ export function Planner({
             <p className="text-lg">
               Hoy{' '}
               <span className="bg-highlight text-on-highlight px-1.5 py-0.5 font-semibold tabular-nums">
-                {doneToday} de {habits.length}
+                {count.total
+                  ? `${count.done} de ${count.total}`
+                  : 'no toca ninguno'}
               </span>
             </p>
           )}
         </div>
 
-        <nav
-          aria-label="Meses"
-          className="sheet:flex mt-7 mb-2 hidden items-center"
-        >
+        <nav aria-label="Meses" className="sheet:flex mt-7 hidden items-end">
           <button
             type="button"
             aria-label={`Ir a ${year - 1}`}
-            className={NAV}
+            className="btn-icon"
             onClick={() => goToMonth(year - 1, month)}
           >
-            ←
+            <Chevron to="left" />
           </button>
           {MONTHS.map((name, m) => (
             <button
               key={name}
               type="button"
               aria-current={m === month ? 'true' : undefined}
-              className={`h-11 flex-1 rounded-[3px] capitalize ${
+              className={`font-display flex-1 rounded-t-[3px] text-2xl leading-none font-bold capitalize transition-colors duration-150 ${
                 m === month
-                  ? 'bg-ink text-paper'
-                  : `hover:bg-rule ${makeDay(year, m, 1) > today ? 'text-ink-soft' : ''}`
+                  ? 'bg-ink text-paper h-13'
+                  : `hover:bg-rule h-12 ${makeDay(year, m, 1) > today ? 'text-ink-soft font-normal' : ''}`
               }`}
               onClick={() => goToMonth(year, m)}
             >
@@ -293,40 +296,40 @@ export function Planner({
           <button
             type="button"
             aria-label={`Ir a ${year + 1}`}
-            className={NAV}
+            className="btn-icon"
             onClick={() => goToMonth(year + 1, month)}
           >
-            →
+            <Chevron to="right" />
           </button>
         </nav>
 
         <nav
           aria-label="Semanas"
-          className="sheet:hidden mt-5 mb-1 flex items-center"
+          className="sheet:hidden mt-4 flex min-h-14 items-center"
         >
           <button
             type="button"
             aria-label="Semana anterior"
-            className={`${NAV} -ml-3`}
+            className="btn-icon -ml-3"
             onClick={() => goTo(addDays(week, -7))}
           >
-            ←
+            <Chevron to="left" />
           </button>
-          <span className="tabular-nums">
+          <span className="font-display min-w-36 text-center text-2xl leading-none font-bold tabular-nums">
             {shortDay(week)} – {shortDay(addDays(week, 6))}
           </span>
           <button
             type="button"
             aria-label="Semana siguiente"
-            className={NAV}
+            className="btn-icon"
             onClick={() => goTo(addDays(week, 7))}
           >
-            →
+            <Chevron to="right" />
           </button>
           {week !== startOfWeek(today) && (
             <button
               type="button"
-              className="btn-quiet ml-auto"
+              className="link ml-auto"
               onClick={() => setPicked(null)}
             >
               Volver a hoy
@@ -336,7 +339,7 @@ export function Planner({
 
         <div role="status">
           {problem && (
-            <p className="border-error text-error mb-3 border px-3 py-2">
+            <p className="border-error bg-sheet text-error my-3 border-2 px-4 py-3 text-lg">
               {problem}
             </p>
           )}
@@ -358,7 +361,7 @@ export function Planner({
           </p>
         )}
 
-        <div className="mt-6">
+        <div className="mt-8">
           <AddHabit onAdd={add} />
         </div>
 
@@ -372,27 +375,26 @@ export function Planner({
                 <button
                   type="button"
                   aria-label={`Ver ${year - 1}`}
-                  className={`${NAV} sheet:hidden ml-auto`}
+                  className="btn-icon sheet:hidden ml-auto"
                   onClick={() => goToMonth(year - 1, month)}
                 >
-                  ←
+                  <Chevron to="left" />
                 </button>
                 <button
                   type="button"
                   aria-label={`Ver ${year + 1}`}
-                  className={`${NAV} sheet:hidden`}
+                  className="btn-icon sheet:hidden"
                   onClick={() => goToMonth(year + 1, month)}
                 >
-                  →
+                  <Chevron to="right" />
                 </button>
               </div>
-              <div className="w-full sm:w-64">
-                <label htmlFor="filtro" className="mb-1 block text-sm">
+              <div className="w-full sm:w-72">
+                <label htmlFor="filtro" className="field-label">
                   Mostrar
                 </label>
-                <select
+                <Select
                   id="filtro"
-                  className="field"
                   value={selected?.id ?? ''}
                   onChange={(event) => setFilter(event.target.value || null)}
                 >
@@ -402,16 +404,16 @@ export function Planner({
                       {habit.name}
                     </option>
                   ))}
-                </select>
+                </Select>
               </div>
             </div>
             <div className="mt-6">
               <YearGraph habits={graphHabits} year={year} today={today} />
             </div>
-            <table className="mt-10 w-full border-collapse text-left">
-              <thead className="text-ink-soft text-sm">
+            <table className="border-ink mt-10 w-full border-collapse border-y-2 text-left text-lg">
+              <thead className="text-base">
                 <tr className="border-rule-strong border-b">
-                  <th scope="col" className="py-2 font-normal">
+                  <th scope="col" className="py-2 pl-3 font-normal">
                     Hábito
                   </th>
                   <th
@@ -429,19 +431,22 @@ export function Planner({
                   >
                     Racha
                   </th>
-                  <th scope="col" className="py-2 text-right font-normal">
+                  <th scope="col" className="py-2 pr-3 text-right font-normal">
                     Mejor
                   </th>
                 </tr>
               </thead>
               <tbody className="tabular-nums">
                 {graphHabits.map((habit) => (
-                  <tr key={habit.id} className="border-rule border-b">
-                    <th scope="row" className="py-3 pr-3 font-normal">
+                  <tr
+                    key={habit.id}
+                    className="border-rule hover:bg-shade border-b transition-colors duration-150 last:border-b-0"
+                  >
+                    <th scope="row" className="py-3 pr-3 pl-3 font-semibold">
                       {habit.name}
                     </th>
                     <td className="hidden py-3 sm:table-cell">
-                      {frequencyLabel(habit.perWeek)}
+                      {frequencyLabel(habit)}
                     </td>
                     <td className="py-3 text-right">
                       {
@@ -450,10 +455,10 @@ export function Planner({
                       }
                     </td>
                     <td className="hidden py-3 pl-3 text-right sm:table-cell">
-                      {streakLabel(currentStreak(habit, today), habit.perWeek)}
+                      {streakLabel(currentStreak(habit, today), habit)}
                     </td>
-                    <td className="py-3 pl-3 text-right whitespace-nowrap">
-                      {streakLabel(bestStreak(habit), habit.perWeek)}
+                    <td className="px-3 py-3 text-right whitespace-nowrap">
+                      {streakLabel(bestStreak(habit), habit)}
                     </td>
                   </tr>
                 ))}

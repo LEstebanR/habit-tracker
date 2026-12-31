@@ -7,7 +7,7 @@ export default function NotFound() {
         Esta página no existe
       </h1>
       <p className="mt-8 flex flex-wrap gap-3">
-        <Link href="/" className="btn bg-ink text-paper hover:bg-ink/85">
+        <Link href="/" className="btn-primary">
           Ir al inicio
         </Link>
         <Link href="/blog" className="btn-quiet">

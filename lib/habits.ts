@@ -1,27 +1,66 @@
-import { addDays, startOfWeek, weekday, yearDays, type Day } from './dates'
+import {
+  addDays,
+  startOfWeek,
+  weekday,
+  WEEKDAYS,
+  yearDays,
+  type Day,
+} from './dates'
 
-export type Habit = {
-  id: string
-  name: string
+export type Schedule = {
   /** Veces por semana; 7 = todos los días. */
   perWeek: number
+  /** Días fijos, lunes = 0. Vacío si da igual cuáles. */
+  weekdays: number[]
+}
+
+export const DAILY: Schedule = { perWeek: 7, weekdays: [] }
+
+export type Habit = Schedule & {
+  id: string
+  name: string
   startsOn: Day
   days: Day[]
 }
 
-export type HabitInput = Pick<Habit, 'name' | 'perWeek'>
+export type HabitInput = Pick<Habit, 'name' | keyof Schedule>
 
 export const MAX_HABITS = 50
 export const MAX_NAME = 60
 
 export function parseHabitInput(input: HabitInput): HabitInput {
   const name = String(input.name).trim().replace(/\s+/g, ' ')
-  const perWeek = Number(input.perWeek)
   if (!name || name.length > MAX_NAME) throw new Error('Nombre no válido')
-  if (!Number.isInteger(perWeek) || perWeek < 1 || perWeek > 7) {
+  const weekdays = [...new Set((input.weekdays ?? []).map(Number))].sort()
+  const perWeek = weekdays.length || Number(input.perWeek)
+  if (
+    !Number.isInteger(perWeek) ||
+    perWeek < 1 ||
+    perWeek > 7 ||
+    weekdays.some((d) => !Number.isInteger(d) || d < 0 || d > 6)
+  ) {
     throw new Error('Frecuencia no válida')
   }
-  return { name, perWeek }
+  return { name, perWeek, weekdays: perWeek === 7 ? [] : weekdays }
+}
+
+/** Si el hábito toca ese día. Sin días fijos, toca cualquiera. */
+export const isDue = ({ weekdays }: Schedule, day: Day) =>
+  !weekdays.length || weekdays.includes(weekday(day))
+
+/** Lo que cuenta para «hoy 2 de 4»: lo que toca y lo que se hizo de más. */
+export function dayCount(habits: Habit[], day: Day) {
+  const done = habits.filter((h) => h.days.includes(day))
+  const total = habits.filter((h) => isDue(h, day) || done.includes(h))
+  return { done: done.length, total: total.length }
+}
+
+/** Avance hacia la meta de la semana de ese día. */
+export function weekCount(habit: Habit, day: Day) {
+  const from = startOfWeek(day)
+  const to = addDays(from, 6)
+  return habit.days.filter((d) => d >= from && d <= to && isDue(habit, d))
+    .length
 }
 
 export const withMark = (habit: Habit, day: Day, done: boolean): Habit => {
@@ -38,49 +77,74 @@ function goalWeeks(days: Iterable<Day>, perWeek: number) {
   return new Set([...counts].filter(([, n]) => n >= perWeek).map(([w]) => w))
 }
 
+/** Los diarios y los de días fijos llevan la racha en días; el resto, en semanas. */
+const countsDays = ({ perWeek, weekdays }: Schedule) =>
+  perWeek === 7 || weekdays.length > 0
+
+/** Periodos cumplidos y cómo pasar al siguiente o al anterior. */
+function periods(habit: Habit) {
+  if (!countsDays(habit)) {
+    return {
+      met: goalWeeks(habit.days, habit.perWeek),
+      move: (week: Day, way: 1 | -1) => addDays(week, way * 7),
+    }
+  }
+  return {
+    met: new Set(habit.days.filter((day) => isDue(habit, day))),
+    // Salta los días que no tocan.
+    move: (day: Day, way: 1 | -1) => {
+      do day = addDays(day, way)
+      while (!isDue(habit, day))
+      return day
+    },
+  }
+}
+
 /**
- * Los hábitos diarios se miden en días seguidos y los demás en semanas seguidas
- * con la meta cumplida. El periodo en curso suma si ya se cumplió, pero no
- * rompe la racha mientras siga abierto.
+ * El día o la semana en curso suma si ya se cumplió, pero no rompe la racha
+ * mientras siga abierto.
  */
 export function currentStreak(habit: Habit, today: Day) {
-  const daily = habit.perWeek === 7
-  const met = daily ? new Set(habit.days) : goalWeeks(habit.days, habit.perWeek)
-  const step = daily ? 1 : 7
-  let cursor = daily ? today : startOfWeek(today)
-  if (!met.has(cursor)) cursor = addDays(cursor, -step)
+  const { met, move } = periods(habit)
+  let cursor = countsDays(habit) ? today : startOfWeek(today)
+  if (!met.has(cursor)) cursor = move(cursor, -1)
 
   let count = 0
   while (met.has(cursor)) {
     count++
-    cursor = addDays(cursor, -step)
+    cursor = move(cursor, -1)
   }
   return count
 }
 
 export function bestStreak(habit: Habit) {
-  const daily = habit.perWeek === 7
-  const met = daily ? new Set(habit.days) : goalWeeks(habit.days, habit.perWeek)
-  const step = daily ? 1 : 7
+  const { met, move } = periods(habit)
   let best = 0
   for (const start of met) {
-    if (met.has(addDays(start, -step))) continue
-    let count = 1
-    while (met.has(addDays(start, count * step))) count++
+    if (met.has(move(start, -1))) continue
+    let count = 0
+    for (let day = start; met.has(day); day = move(day, 1)) count++
     best = Math.max(best, count)
   }
   return best
 }
 
-export const streakLabel = (count: number, perWeek: number) => {
-  const unit = perWeek === 7 ? 'día' : 'semana'
-  return `${count} ${unit}${count === 1 ? '' : 's'}`
-}
+export const streakLabel = (count: number, schedule: Schedule) =>
+  `${count} ${countsDays(schedule) ? 'día' : 'semana'}${count === 1 ? '' : 's'}`
 
-export const frequencyLabel = (perWeek: number) =>
-  perWeek === 7
-    ? 'Todos los días'
-    : `${perWeek} ${perWeek === 1 ? 'vez' : 'veces'} por semana`
+export function frequencyLabel({ perWeek, weekdays }: Schedule) {
+  if (perWeek === 7) return 'Todos los días'
+  const fixed = weekdays.join('')
+  if (fixed === '01234') return 'De lunes a viernes'
+  if (fixed === '56') return 'Sábados y domingos'
+  if (fixed) {
+    const names = new Intl.ListFormat('es').format(
+      weekdays.map((d) => WEEKDAYS[d])
+    )
+    return names[0].toUpperCase() + names.slice(1)
+  }
+  return `${perWeek} ${perWeek === 1 ? 'vez' : 'veces'} por semana`
+}
 
 export type GraphDay = {
   day: Day
@@ -94,17 +158,17 @@ export type GraphDay = {
 }
 
 export function yearGraph(habits: Habit[], year: number): GraphDay[] {
-  const sets = habits.map((h) => ({ from: h.startsOn, days: new Set(h.days) }))
+  const sets = habits.map((h) => ({ habit: h, days: new Set(h.days) }))
   const all = yearDays(year)
   const offset = weekday(all[0])
 
   return all.map((day, i) => {
     let done = 0
     let total = 0
-    for (const { from, days } of sets) {
+    for (const { habit, days } of sets) {
       const marked = days.has(day)
       if (marked) done++
-      if (marked || from <= day) total++
+      if (marked || (habit.startsOn <= day && isDue(habit, day))) total++
     }
     return {
       day,

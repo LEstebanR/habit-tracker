@@ -68,7 +68,7 @@ export default async function Connect() {
             </h1>
             <p className="mt-6 max-w-[40rem] text-xl leading-relaxed">
               Conecta Claude, ChatGPT u otro asistente a tu planilla. Le cuentas
-              qué hiciste y él pone la equis.
+              qué hiciste, él pone la equis y te muestra la semana ahí mismo.
             </p>
             <div className="mt-8 max-w-[44rem]">
               <CopyField label="Dirección del servidor MCP" value={MCP_URL} />

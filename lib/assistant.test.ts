@@ -12,7 +12,14 @@ import {
 import type { Habit } from './habits'
 
 const habit = (id: string, name: string, perWeek = 7, days: string[] = []) =>
-  ({ id, name, perWeek, startsOn: '2026-01-01', days }) satisfies Habit
+  ({
+    id,
+    name,
+    perWeek,
+    weekdays: [],
+    startsOn: '2026-01-01',
+    days,
+  }) satisfies Habit
 
 const habits = [
   habit('a', 'Leer 20 minutos', 7, ['2026-12-29', '2026-12-30', '2026-12-31']),

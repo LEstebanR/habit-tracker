@@ -1,5 +1,5 @@
 import { addDays, weekday, type Day } from './dates'
-import type { Habit } from './habits'
+import { isDue, type Habit } from './habits'
 
 // Pseudoaleatorio estable: el servidor y el navegador dibujan lo mismo.
 const noise = (a: number, b: number) => {
@@ -8,17 +8,30 @@ const noise = (a: number, b: number) => {
 }
 
 const SAMPLES = [
-  { name: 'Leer 20 minutos', perWeek: 7, odds: 0.86, since: 364 },
-  { name: 'Entrenar', perWeek: 4, odds: 0.78, since: 290 },
-  { name: 'Dormir antes de las 11', perWeek: 5, odds: 0.66, since: 210 },
-  { name: 'Practicar inglés', perWeek: 3, odds: 0.48, since: 120 },
+  { name: 'Leer 20 minutos', perWeek: 7, weekdays: [], odds: 0.86, since: 364 },
+  { name: 'Entrenar', perWeek: 4, weekdays: [], odds: 0.78, since: 290 },
+  {
+    name: 'Dormir antes de las 11',
+    perWeek: 5,
+    weekdays: [],
+    odds: 0.66,
+    since: 210,
+  },
+  {
+    name: 'Practicar inglés',
+    perWeek: 3,
+    weekdays: [0, 2, 4],
+    odds: 0.88,
+    since: 120,
+  },
 ]
 
 export function demoHabits(today: Day): Habit[] {
-  return SAMPLES.map(({ name, perWeek, odds, since }, h) => {
+  return SAMPLES.map(({ name, perWeek, weekdays, odds, since }, h) => {
     const days: Day[] = []
     for (let ago = since; ago >= 0; ago--) {
       const day = addDays(today, -ago)
+      if (!isDue({ perWeek, weekdays }, day)) continue
       const slump = Math.sin((ago + h * 17) / 23) * 0.18
       const weekend = weekday(day) > 4 ? 0.15 : 0
       const recent = ago > 0 && ago < 6 && h === 0 ? 1 : 0
@@ -32,6 +45,7 @@ export function demoHabits(today: Day): Habit[] {
       id: `demo-${h}`,
       name,
       perWeek,
+      weekdays,
       startsOn: addDays(today, -since),
       days,
     }

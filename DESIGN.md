@@ -36,8 +36,8 @@ Tokens OKLCH en `app/globals.css`, con modo oscuro propio según el sistema.
 
 ## Forma y espacio
 
-- Radio de 3 px en controles y 2 px en el gráfico. La hoja no tiene radio.
-- En la app, sin sombras: la estructura la dan las líneas. En la portada las hojas y el teléfono sí proyectan sombra (`page-shadow`).
+- Radio de 3 px en controles y 2 px en el gráfico y las casillas. La hoja no tiene radio.
+- En la app, sin sombras salvo en lo que flota (diálogo y lista desplegable): la estructura la dan las líneas. En la portada las hojas y el teléfono sí proyectan sombra (`page-shadow`).
 - La hoja abre y cierra con una línea de 2 px. Cada lunes lleva línea fuerte.
 
 ## Disposición
@@ -46,12 +46,27 @@ Tokens OKLCH en `app/globals.css`, con modo oscuro propio según el sistema.
 - Menos de 70rem: semana de lunes a domingo, de borde a borde, casillas de 48 px.
 - Gráfico anual: una columna por semana. En el celular se desplaza y abre en hoy.
 
+## Controles
+
+Son partes de la hoja, no piezas de una librería. Clases en `app/globals.css`; alto mínimo de 48 px, 44 en los enlaces.
+
+- **`btn-primary`:** bloque de tinta con la letra de los títulos. Una por zona.
+- **`btn-line` / `btn-danger`:** contorno de 2 px que se llena al pasar. **`btn-quiet` / `btn-icon`:** sin contorno.
+- **`field`:** renglón de formulario impreso, con línea de tinta abajo. Etiqueta siempre visible (`field-label`).
+- **`FrequencyField`:** tres opciones a la vista (a diario, días fijos, veces por semana) y, debajo, casillas con los días o el número. Nada escondido en una lista.
+- **`Select`:** la flecha va en su propia casilla. La lista es una hoja con la equis en la opción elegida; donde el navegador no lo permite, se abre la del sistema.
+- **`Checkbox`:** se marca con la equis.
+- **`modal`:** hoja con sus dos líneas de tinta.
+- **Meses:** separadores apoyados en la hoja; el actual sobresale.
+- **`Chevron`:** la única flecha, del mismo trazo que las equis.
+
 ## Estados y movimiento
 
 - Marcar es inmediato. Si falla el guardado, se revierte y se avisa.
-- En la app, la única animación es el trazo de la equis (190 ms).
+- En la app se animan el trazo de la equis (190 ms), la entrada del diálogo y el giro de la flecha del `select`.
 - Con `prefers-reduced-motion` todo aparece ya dibujado.
 - Días futuros: casilla vacía, sin botón.
+- Días que no tocan: raya corta. Se pueden marcar, pero no están pendientes.
 - Eliminar pide confirmación y dice cuántas marcas se pierden.
 
 ## Portada
@@ -66,6 +81,13 @@ Papel sobre una mesa de resaltador. Misma tinta, papel y amarillo que la app, pe
 6. **Cierre:** vuelve el resaltador.
 
 Reglas: lo que se muestra es siempre el producto, no una ilustración. Los títulos grandes son de pocas palabras. Las zonas de modo fijo usan `theme-light` o `theme-ink`. Con `prefers-reduced-motion` no hay recorrido: se muestra el año ya armado.
+
+## Asistentes (MCP)
+
+- `/conectar`, pública, con encabezado de resaltador y la dirección lista para copiar.
+- `/entrar` y `/autorizar` hacen una sola cosa. Al dar permiso se ve quién lo pide, a dónde vuelve y qué podrá hacer.
+- **Tarjeta en la conversación:** la hoja de la semana o el gráfico del año, con los mismos componentes, tipografías y modos claro y oscuro. Máximo seis hábitos y una sola salida, «Abrir mi planilla». Sin menús ni scroll vertical.
+- Las respuestas de las tools hablan como la app: cortas, sin felicitar ni regañar.
 
 ## Blog
 
