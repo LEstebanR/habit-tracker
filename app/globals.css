@@ -106,11 +106,19 @@
 
 /* Trazo de resaltador: más bajo que la caja del texto, no pisa otra línea. */
 .highlighter {
-  background: linear-gradient(
-    transparent 17%,
-    var(--highlight) 17% 86%,
-    transparent 86%
-  );
+  position: relative;
+  isolation: isolate;
+  display: inline-block;
+}
+
+.highlighter::before {
+  content: '';
+  position: absolute;
+  inset: 9% 0 -3%;
+  z-index: -1;
+  background: var(--highlight);
+  clip-path: polygon(0.6% 4%, 99.2% 0, 100% 95%, 0 100%);
+  transform-origin: left;
 }
 
 .pen path {
@@ -119,30 +127,90 @@
   fill: none;
 }
 
-.pen-fresh path {
-  stroke-dasharray: 1;
-  animation: draw 110ms var(--ease-pen) both;
+/* Cuadro del año: la casilla vacía queda debajo y la tinta entra encima. */
+.year-cell {
+  position: relative;
+  background: var(--level-0);
 }
 
-.pen-fresh path + path {
-  animation-delay: 80ms;
+.year-cell::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--fill);
+}
+
+.grow-line {
+  transform-origin: left;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .highlighter-draw::before {
+    animation: sweep 420ms 150ms var(--ease-pen) backwards;
+  }
+
+  /* Secuencias de la portada: ver components/in-view.tsx */
+  [data-view='wait'] :is(.pen, .grow-line) {
+    opacity: 0;
+  }
+
+  [data-view='wait'] .year-cell::after {
+    opacity: 0;
+  }
+
+  [data-view='play'] .pen path {
+    stroke-dasharray: 1;
+    animation: draw 110ms var(--d) var(--ease-pen) backwards;
+  }
+
+  [data-view='play'] .pen path + path {
+    animation-delay: calc(var(--d) + 80ms);
+  }
+
+  [data-view='play'] .year-cell::after {
+    animation: ink 260ms var(--d) var(--ease-pen) backwards;
+  }
+
+  [data-view='play'] .grow-line {
+    animation: sweep 260ms var(--d) var(--ease-pen) backwards;
+  }
+
+  /* La marca que pone la persona no espera turno. */
+  .pen.pen-fresh path {
+    stroke-dasharray: 1;
+    animation: draw 110ms var(--ease-pen) backwards;
+  }
+
+  .pen.pen-fresh path + path {
+    animation-delay: 80ms;
+  }
 }
 
 @keyframes draw {
+  /* Con puntas redondas, un trazo de largo cero deja un punto visible. */
   from {
     stroke-dashoffset: 1;
+    opacity: 0;
   }
-  to {
-    stroke-dashoffset: 0;
+  1% {
+    opacity: 1;
+  }
+}
+
+@keyframes sweep {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes ink {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
   }
 }
 
 dialog::backdrop {
   background: oklch(0.15 0.02 250 / 0.5);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .pen-fresh path {
-    animation: none;
-  }
 }

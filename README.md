@@ -1,8 +1,8 @@
-# Planilla de hábitos
+# Hoy también
 
 Una planilla para marcar hábitos cada día y ver la constancia del año.
 
-**[habit-tracker](https://habit-tracker-mu-amber.vercel.app)** · [demo sin cuenta](https://habit-tracker-mu-amber.vercel.app/demo)
+**[Abrir la app](https://habit-tracker-mu-amber.vercel.app)** · [demo sin cuenta](https://habit-tracker-mu-amber.vercel.app/demo)
 
 - **Hoja del mes** en pantallas grandes y **de la semana** en el celular. Cada casilla se marca y se desmarca, también en días pasados.
 - **Gráfico anual** como el de GitHub, para todos los hábitos o para uno.

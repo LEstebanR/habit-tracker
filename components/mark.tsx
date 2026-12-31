@@ -17,10 +17,13 @@ const STROKES = [
 export function Mark({
   day,
   fresh = false,
+  delay = 0,
   className = 'size-5',
 }: {
   day: Day
   fresh?: boolean
+  /** Turno del trazo cuando la hoja se llena sola, en ms. */
+  delay?: number
   className?: string
 }) {
   const [down, up] =
@@ -29,6 +32,7 @@ export function Mark({
     <svg
       viewBox="0 0 24 24"
       aria-hidden="true"
+      style={{ '--d': `${delay}ms` } as React.CSSProperties}
       className={`pen ${fresh ? 'pen-fresh' : ''} ${className}`}
     >
       <path d={down} pathLength={1} strokeWidth={3} />

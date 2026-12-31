@@ -17,9 +17,9 @@ const sofia = Sofia_Sans_Extra_Condensed({
 })
 
 export const metadata: Metadata = {
-  title: 'Planilla de hábitos',
+  title: 'Hoy también: planilla de hábitos',
   description:
-    'Una planilla para marcar tus hábitos cada día y ver tu constancia en el año.',
+    'Pon una equis cada día que cumples un hábito y mira cómo se llena tu año.',
 }
 
 export const viewport: Viewport = {

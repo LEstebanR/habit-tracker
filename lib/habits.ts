@@ -24,6 +24,11 @@ export function parseHabitInput(input: HabitInput): HabitInput {
   return { name, perWeek }
 }
 
+export const withMark = (habit: Habit, day: Day, done: boolean): Habit => {
+  const days = habit.days.filter((d) => d !== day)
+  return { ...habit, days: done ? [...days, day] : days }
+}
+
 function goalWeeks(days: Iterable<Day>, perWeek: number) {
   const counts = new Map<Day, number>()
   for (const day of days) {

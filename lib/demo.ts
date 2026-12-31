@@ -9,7 +9,7 @@ const noise = (a: number, b: number) => {
 
 const SAMPLES = [
   { name: 'Leer 20 minutos', perWeek: 7, odds: 0.86, since: 364 },
-  { name: 'Entrenar', perWeek: 4, odds: 0.62, since: 290 },
+  { name: 'Entrenar', perWeek: 4, odds: 0.78, since: 290 },
   { name: 'Dormir antes de las 11', perWeek: 5, odds: 0.66, since: 210 },
   { name: 'Practicar inglés', perWeek: 3, odds: 0.48, since: 120 },
 ]

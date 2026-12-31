@@ -2,8 +2,8 @@ import type { MetadataRoute } from 'next'
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'Planilla de hábitos',
-    short_name: 'Hábitos',
+    name: 'Hoy también',
+    short_name: 'Hoy también',
     lang: 'es',
     start_url: '/',
     display: 'standalone',

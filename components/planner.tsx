@@ -26,6 +26,7 @@ import {
   currentStreak,
   frequencyLabel,
   streakLabel,
+  withMark,
   type Habit,
   type HabitInput,
 } from '@/lib/habits'
@@ -48,11 +49,6 @@ function watchClock(notify: () => void) {
     clearInterval(timer)
     document.removeEventListener('visibilitychange', notify)
   }
-}
-
-const withMark = (habit: Habit, day: Day, done: boolean): Habit => {
-  const days = habit.days.filter((d) => d !== day)
-  return { ...habit, days: done ? [...days, day] : days }
 }
 
 const NAV =
@@ -211,7 +207,7 @@ export function Planner({
     <div className="mx-auto max-w-[84rem] px-4 pb-24 sm:px-8">
       <header className="flex min-h-14 items-center justify-between gap-4">
         {actions ? (
-          <p className="font-semibold">Planilla de hábitos</p>
+          <p className="font-semibold">Hoy también</p>
         ) : (
           <p>
             <strong>Demo.</strong> Los cambios no se guardan.

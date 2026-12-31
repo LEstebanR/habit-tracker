@@ -18,7 +18,8 @@ export type SheetProps = {
   today: Day
   fresh: string | null
   onToggle: (habit: Habit, day: Day) => void
-  onEdit: (habit: Habit) => void
+  /** Sin esto, los nombres son solo texto. */
+  onEdit?: (habit: Habit) => void
 }
 
 const initial = (day: Day) => 'LMXJVSD'[weekday(day)]
@@ -29,6 +30,7 @@ function Cell({
   today,
   done,
   fresh,
+  delay,
   onToggle,
   className,
 }: {
@@ -37,6 +39,7 @@ function Cell({
   today: Day
   done: boolean
   fresh: boolean
+  delay: number
   onToggle: SheetProps['onToggle']
   className: string
 }) {
@@ -55,7 +58,7 @@ function Cell({
           : 'hover:bg-rule'
       }`}
     >
-      {done && <Mark day={day} fresh={fresh} />}
+      {done && <Mark day={day} fresh={fresh} delay={delay} />}
     </button>
   )
 }
@@ -130,13 +133,13 @@ export function MonthSheet({
           >
             Mes
           </th>
-          <th scope="col" className="w-24 pr-3 text-right text-sm font-normal">
+          <th scope="col" className="w-28 pr-3 text-right text-sm font-normal">
             Racha
           </th>
         </tr>
       </thead>
       <tbody>
-        {habits.map((habit) => {
+        {habits.map((habit, row) => {
           const done = marks.get(habit.id)!
           return (
             <tr
@@ -145,20 +148,25 @@ export function MonthSheet({
               className="border-rule border-b last:border-b-0"
             >
               <th scope="row" className="p-0 text-left font-normal">
-                <button
-                  type="button"
-                  onClick={() => onEdit(habit)}
-                  title={`Editar ${habit.name}`}
-                  className="hover:bg-shade block h-10 w-full truncate px-3 text-left focus-visible:-outline-offset-2"
-                >
-                  {habit.name}
-                </button>
+                {onEdit ? (
+                  <button
+                    type="button"
+                    onClick={() => onEdit(habit)}
+                    title={`Editar ${habit.name}`}
+                    className="hover:bg-shade block h-10 w-full truncate px-3 text-left focus-visible:-outline-offset-2"
+                  >
+                    {habit.name}
+                  </button>
+                ) : (
+                  <span className="block truncate px-3">{habit.name}</span>
+                )}
               </th>
               {days.map((day, i) => (
                 <td key={day} className={column(day, i)}>
                   <Cell
                     className="h-10 w-full"
                     day={day}
+                    delay={i * 55 + row * 70}
                     done={done.has(day)}
                     fresh={fresh === habit.id + day}
                     habit={habit}
@@ -216,7 +224,7 @@ export function WeekSheet({
           </div>
         ))}
       </div>
-      {habits.map((habit) => {
+      {habits.map((habit, row) => {
         const done = marks.get(habit.id)!
         const count = days.filter((day) => done.has(day)).length
         return (
@@ -226,7 +234,8 @@ export function WeekSheet({
           >
             <button
               type="button"
-              onClick={() => onEdit(habit)}
+              disabled={!onEdit}
+              onClick={() => onEdit?.(habit)}
               aria-label={`Editar ${habit.name}`}
               className="flex min-h-11 w-full items-center justify-between gap-4 px-3 text-left focus-visible:-outline-offset-2"
             >
@@ -248,6 +257,7 @@ export function WeekSheet({
                   <Cell
                     className="h-12 w-full"
                     day={day}
+                    delay={i * 190 + row * 80}
                     done={done.has(day)}
                     fresh={fresh === habit.id + day}
                     habit={habit}

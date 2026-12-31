@@ -1,9 +1,11 @@
-# DESIGN.md: Planilla de hábitos
+# DESIGN.md: Hoy también
 
 ## Contexto
 
 - **Artefacto:** aplicación personal de uso diario, en celular y escritorio.
+- **Nombre:** Hoy también. «Hoy» va siempre con resaltador en la portada.
 - **Acción principal:** marcar hoy.
+- **Portada:** la hoja real, con la columna de hoy vacía para que la persona la marque.
 - **Adjetivos:** sobria, directa, de papel, constante.
 - **Rechaza:** tarjetas con ícono, XP, llamas, insignias y saludos.
 
@@ -48,7 +50,9 @@ Tokens OKLCH en `app/globals.css`, con modo oscuro propio según el sistema.
 ## Estados y movimiento
 
 - Marcar es inmediato. Si falla el guardado, se revierte y se avisa.
-- Única animación: el trazo de la equis (190 ms). Se quita con `prefers-reduced-motion`.
+- En la app, la única animación es el trazo de la equis (190 ms).
+- En la portada todo movimiento es escribir sobre papel, una sola vez: el resaltador pasa sobre «Hoy», la hoja se llena día por día, el año se entinta semana por semana y se subraya cada semana cumplida. Nada flota, rebota ni se repite.
+- Con `prefers-reduced-motion` todo aparece ya dibujado.
 - Días futuros: casilla vacía, sin botón.
 - Eliminar pide confirmación y dice cuántas marcas se pierden.
 

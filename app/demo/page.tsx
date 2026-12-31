@@ -4,7 +4,7 @@ import { Planner } from '@/components/planner'
 import { todayIn } from '@/lib/dates'
 import { demoHabits } from '@/lib/demo'
 
-export const metadata: Metadata = { title: 'Demo · Planilla de hábitos' }
+export const metadata: Metadata = { title: 'Demo · Hoy también' }
 export const dynamic = 'force-dynamic'
 
 export default function Demo() {
