@@ -1,12 +1,16 @@
 import Link from 'next/link'
 
+import { POSTS } from '@/lib/blog'
 import { addDays, makeDay, MONTHS, parts, weekday, type Day } from '@/lib/dates'
 import { demoHabits } from '@/lib/demo'
 import { yearGraph } from '@/lib/habits'
+import { absolute, SITE_NAME } from '@/lib/site'
 
 import { Depth } from './depth'
 import { GoogleButton } from './google-button'
+import { JsonLd } from './json-ld'
 import { LandingBar } from './landing-bar'
+import { PostList } from './post-list'
 import { RhythmLab } from './rhythm-lab'
 import { SamplePage, SamplePhone } from './sample'
 import { ZoomStory } from './zoom-story'
@@ -57,6 +61,29 @@ export function Landing({ today }: { today: Day }) {
 
   return (
     <div className="overflow-x-clip">
+      <JsonLd
+        data={{
+          '@graph': [
+            {
+              '@type': 'WebSite',
+              name: SITE_NAME,
+              url: absolute('/'),
+              inLanguage: 'es',
+            },
+            {
+              '@type': 'WebApplication',
+              name: SITE_NAME,
+              url: absolute('/'),
+              description:
+                'Planilla para el seguimiento de hábitos, con rachas y gráfico anual.',
+              applicationCategory: 'LifestyleApplication',
+              operatingSystem: 'Web',
+              inLanguage: 'es',
+              offers: { '@type': 'Offer', price: 0, priceCurrency: 'COP' },
+            },
+          ],
+        }}
+      />
       <LandingBar />
       <main>
         <section
@@ -71,9 +98,9 @@ export function Landing({ today }: { today: Day }) {
             </h1>
             <div className="sheet:mt-10 mt-7 flex flex-wrap items-center justify-between gap-x-16 gap-y-6">
               <p className="max-w-[45rem] text-xl leading-relaxed">
-                Una planilla para tus hábitos. Escribes lo que quieres sostener,
-                pones una equis cada día que lo haces y ves cómo se llena el
-                año.
+                Una planilla para el seguimiento de tus hábitos. Escribes lo que
+                quieres sostener, pones una equis cada día que lo haces y ves
+                cómo se llena el año.
               </p>
               <div className="flex flex-wrap items-start gap-3">
                 <GoogleButton />
@@ -127,6 +154,24 @@ export function Landing({ today }: { today: Day }) {
               ))}
             </dl>
           </div>
+        </section>
+
+        <section className="mx-auto max-w-[84rem] px-4 pb-24 sm:px-8 sm:pb-36">
+          <div className="mb-8 flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
+            <h2 className="text-6xl leading-[0.88] sm:text-8xl">
+              Para empezar bien
+            </h2>
+            <Link
+              href="/blog"
+              className="flex min-h-11 items-center text-lg font-semibold underline underline-offset-4"
+            >
+              Ver todo el blog
+            </Link>
+          </div>
+          <PostList
+            posts={POSTS.slice(0, 4).map((post) => post.meta)}
+            level="h3"
+          />
         </section>
 
         <section

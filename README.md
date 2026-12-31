@@ -8,6 +8,7 @@ Una planilla para marcar hábitos cada día y ver la constancia del año.
 - **Gráfico anual** como el de GitHub, para todos los hábitos o para uno.
 - **Frecuencia por hábito**: todos los días o de 1 a 6 veces por semana.
 - **Rachas** en días seguidos (hábitos diarios) o en semanas con la meta cumplida (los demás). El día o la semana en curso no rompe la racha hasta que termina.
+- **[Blog](https://habit-tracker-mu-amber.vercel.app/blog)** con guías y una plantilla de 2027 para imprimir.
 - Entrada solo con Google. Modo claro y oscuro según el sistema.
 
 ## Stack
@@ -34,7 +35,7 @@ bun dev
 | `DATABASE_URL`                             | Conexión de la app (en Neon, la del pooler)  |
 | `DIRECT_URL`                               | Conexión directa, la usan las migraciones    |
 | `BETTER_AUTH_SECRET`                       | Firma de sesiones: `openssl rand -base64 32` |
-| `BETTER_AUTH_URL`                          | URL pública de la app, sin `/` al final      |
+| `BETTER_AUTH_URL`                          | URL pública (auth, canónicas y sitemap)      |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Cliente de OAuth de Google                   |
 
 ### Credenciales de Google
@@ -61,6 +62,7 @@ https://habit-tracker-mu-amber.vercel.app/api/auth/callback/google
 ```
 app/          páginas, server actions (actions.ts) y ruta de auth
 components/   planilla, gráfico anual y formularios
+content/blog/ un archivo por artículo
 lib/          fechas, rachas, auth y Prisma
 prisma/       esquema y migraciones
 ```
@@ -68,6 +70,12 @@ prisma/       esquema y migraciones
 Un día es siempre un texto `YYYY-MM-DD` en el calendario de quien usa la app, y se guarda como `DATE`: así una marca hecha de noche no salta al día siguiente. Las rachas se calculan desde las marcas; no se guardan.
 
 El sistema visual está en [DESIGN.md](DESIGN.md).
+
+## Blog y SEO
+
+Para agregar un artículo, crea `content/blog/<slug>.tsx` con `meta` y el cuerpo, e inclúyelo en `POSTS` (`lib/blog.ts`). La página, la imagen para compartir, los datos estructurados y el sitemap salen de ahí. Al corregir uno, cambia su `updated`.
+
+Las URL canónicas usan `BETTER_AUTH_URL`: si cambias de dominio, actualízala y vuelve a desplegar.
 
 ## Deploy
 

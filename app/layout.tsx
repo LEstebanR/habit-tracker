@@ -4,6 +4,8 @@ import {
   Sofia_Sans_Extra_Condensed,
 } from 'next/font/google'
 
+import { SITE_NAME, SITE_URL } from '@/lib/site'
+
 import './globals.css'
 
 const atkinson = Atkinson_Hyperlegible_Next({
@@ -17,9 +19,16 @@ const sofia = Sofia_Sans_Extra_Condensed({
 })
 
 export const metadata: Metadata = {
-  title: 'Hoy también: planilla de hábitos',
+  metadataBase: new URL(SITE_URL),
+  applicationName: SITE_NAME,
+  title: {
+    default: 'Hoy también: habit tracker en español',
+    template: `%s · ${SITE_NAME}`,
+  },
   description:
-    'Pon una equis cada día que cumples un hábito y mira cómo se llena tu año.',
+    'Planilla para el seguimiento de hábitos. Pon una equis cada día que cumples, lleva tus rachas y mira tu constancia en el año.',
+  openGraph: { type: 'website', siteName: SITE_NAME, locale: 'es_CO' },
+  twitter: { card: 'summary_large_image' },
 }
 
 export const viewport: Viewport = {

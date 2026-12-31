@@ -62,9 +62,17 @@ Papel sobre una mesa de resaltador. Misma tinta, papel y amarillo que la app, pe
 2. **De un día a un año:** empieza con la lista de un día que se marca sola junto a su casilla del calendario; el scroll aleja la cámara a su mes, a los doce meses y al gráfico, donde cada día vuela a su cuadro. Un solo canvas (`zoom-story.tsx`).
 3. **Frecuencia:** franja de tinta con una meta que se puede cambiar; la racha se calcula con la lógica real.
 4. **Celular:** la vista semanal de verdad dentro de un marco.
-5. **Cierre:** vuelve el resaltador.
+5. **Lecturas:** cuatro artículos como renglones de la hoja.
+6. **Cierre:** vuelve el resaltador.
 
 Reglas: lo que se muestra es siempre el producto, no una ilustración. Los títulos grandes son de pocas palabras. Las zonas de modo fijo usan `theme-light` o `theme-ink`. Con `prefers-reduced-motion` no hay recorrido: se muestra el año ya armado.
+
+## Blog
+
+- Encabezado de resaltador con el título grande; el cuerpo, en papel, a 42rem y 19 px.
+- Cada artículo muestra algo del producto o un dato dibujado con casillas. Sin fotos de archivo.
+- Se responde en el primer párrafo. Toda cifra lleva su fuente enlazada.
+- Imagen para compartir: `lib/og.tsx`.
 
 ## Accesibilidad
 

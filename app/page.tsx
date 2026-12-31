@@ -1,3 +1,5 @@
+import type { Metadata } from 'next'
+
 import { createHabit, deleteHabit, setMark, updateHabit } from '@/app/actions'
 import { Landing } from '@/components/landing'
 import { Planner } from '@/components/planner'
@@ -6,6 +8,7 @@ import { fromDate, todayIn } from '@/lib/dates'
 import type { Habit } from '@/lib/habits'
 import { prisma } from '@/lib/prisma'
 
+export const metadata: Metadata = { alternates: { canonical: '/' } }
 export const dynamic = 'force-dynamic'
 
 export default async function Home() {

@@ -1,7 +1,9 @@
 'use client'
 
+import Link from 'next/link'
 import { useEffect, useState } from 'react'
 
+import { Brand } from './brand'
 import { GoogleButton } from './google-button'
 
 /** Aparece cuando el inicio y el cierre, que ya tienen botón, no están a la vista. */
@@ -33,11 +35,14 @@ export function LandingBar() {
           href="#inicio"
           className="font-display flex min-h-11 items-center text-3xl leading-none font-bold"
         >
-          <span className="bg-highlight text-on-highlight mr-1.5 px-1 pb-0.5">
-            Hoy
-          </span>
-          también
+          <Brand />
         </a>
+        <Link
+          href="/blog"
+          className="mr-3 ml-auto flex min-h-11 items-center px-2 font-semibold underline-offset-4 hover:underline sm:mr-5"
+        >
+          Blog
+        </Link>
         <GoogleButton />
       </div>
     </div>

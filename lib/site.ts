@@ -1,0 +1,8 @@
+export const SITE_NAME = 'Hoy también'
+
+/** La misma URL pública que usa la autenticación: al cambiar de dominio se cambia una vez. */
+export const SITE_URL = (
+  process.env.BETTER_AUTH_URL ?? 'http://localhost:3000'
+).replace(/\/$/, '')
+
+export const absolute = (path: string) => new URL(path, SITE_URL).toString()
