@@ -10,6 +10,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: absolute('/') },
     { url: absolute('/demo') },
+    { url: absolute('/conectar') },
     { url: absolute('/blog'), lastModified: newest },
     ...POSTS.map(({ meta }) => ({
       url: absolute(`/blog/${meta.slug}`),

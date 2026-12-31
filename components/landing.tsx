@@ -33,6 +33,10 @@ const FACTS = [
     'Como una app',
     'Agrégala a la pantalla de inicio y se abre sin barra de navegador, directo en tu semana.',
   ],
+  [
+    'Desde tu asistente',
+    'Le dices a Claude o a ChatGPT «hoy leí» y la equis aparece aquí.',
+  ],
   ['De noche', 'Sigue el modo claro u oscuro de tu sistema.'],
   [
     'Tus datos',
@@ -153,6 +157,12 @@ export function Landing({ today }: { today: Day }) {
                 </div>
               ))}
             </dl>
+            <Link
+              href="/conectar"
+              className="mt-5 inline-flex min-h-11 items-center text-lg font-semibold underline underline-offset-4"
+            >
+              Conectar un asistente
+            </Link>
           </div>
         </section>
 

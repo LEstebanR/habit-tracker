@@ -1,0 +1,57 @@
+'use client'
+
+import { useState, useTransition } from 'react'
+
+import { removeConnection } from '@/app/actions'
+import { shortDay, type Day } from '@/lib/dates'
+
+type Connection = { clientId: string; name: string; since: Day }
+
+export function Connections({ connections }: { connections: Connection[] }) {
+  const [list, setList] = useState(connections)
+  const [failed, setFailed] = useState(false)
+  const [busy, start] = useTransition()
+
+  return (
+    <>
+      <ul className="border-ink border-y-2">
+        {list.map(({ clientId, name, since }) => (
+          <li
+            key={clientId}
+            className="border-rule-strong flex flex-wrap items-center justify-between gap-x-6 border-b py-2 last:border-b-0"
+          >
+            <span className="text-lg">
+              <strong className="font-semibold">{name}</strong>{' '}
+              <span className="text-ink-soft">desde el {shortDay(since)}</span>
+            </span>
+            <button
+              type="button"
+              className="btn-quiet text-error"
+              aria-label={`Desconectar ${name}`}
+              disabled={busy}
+              onClick={() =>
+                start(async () => {
+                  try {
+                    await removeConnection(clientId)
+                    setList((all) => all.filter((c) => c.clientId !== clientId))
+                    setFailed(false)
+                  } catch {
+                    setFailed(true)
+                  }
+                })
+              }
+            >
+              Desconectar
+            </button>
+          </li>
+        ))}
+        {list.length === 0 && (
+          <li className="py-4 text-lg">Todavía no hay ninguno.</li>
+        )}
+      </ul>
+      <p role="status" className="text-error mt-3 empty:mt-0">
+        {failed && 'No se pudo desconectar. Inténtalo otra vez.'}
+      </p>
+    </>
+  )
+}

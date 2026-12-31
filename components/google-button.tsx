@@ -4,7 +4,7 @@ import { useState } from 'react'
 
 import { authClient } from '@/lib/auth-client'
 
-export function GoogleButton() {
+export function GoogleButton({ label = 'Abrir mi planilla' }) {
   const [state, setState] = useState<'idle' | 'busy' | 'failed'>('idle')
 
   async function enter() {
@@ -23,7 +23,7 @@ export function GoogleButton() {
         disabled={state === 'busy'}
         onClick={enter}
       >
-        {state === 'busy' ? 'Abriendo…' : 'Abrir mi planilla'}
+        {state === 'busy' ? 'Abriendo…' : label}
       </button>
       <p role="status" className="text-error mt-2 max-w-72 text-sm empty:mt-0">
         {state === 'failed' &&

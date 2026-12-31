@@ -9,6 +9,7 @@ Una planilla para marcar hábitos cada día y ver la constancia del año.
 - **Frecuencia por hábito**: todos los días o de 1 a 6 veces por semana.
 - **Rachas** en días seguidos (hábitos diarios) o en semanas con la meta cumplida (los demás). El día o la semana en curso no rompe la racha hasta que termina.
 - **[Blog](https://habit-tracker-mu-amber.vercel.app/blog)** con guías y una plantilla de 2027 para imprimir.
+- **[Asistentes](https://habit-tracker-mu-amber.vercel.app/conectar)**: Claude, ChatGPT y otros la manejan por MCP.
 - Entrada solo con Google. Modo claro y oscuro según el sistema.
 
 ## Stack
@@ -63,13 +64,33 @@ https://habit-tracker-mu-amber.vercel.app/api/auth/callback/google
 app/          páginas, server actions (actions.ts) y ruta de auth
 components/   planilla, gráfico anual y formularios
 content/blog/ un archivo por artículo
-lib/          fechas, rachas, auth y Prisma
+lib/          fechas, rachas, datos, MCP, auth y Prisma
 prisma/       esquema y migraciones
 ```
 
 Un día es siempre un texto `YYYY-MM-DD` en el calendario de quien usa la app, y se guarda como `DATE`: así una marca hecha de noche no salta al día siguiente. Las rachas se calculan desde las marcas; no se guardan.
 
 El sistema visual está en [DESIGN.md](DESIGN.md).
+
+## Servidor MCP
+
+`/mcp` es un servidor MCP remoto y la app es su propio servidor de OAuth (better-auth): cada persona entra con Google, da permiso en `/autorizar` y lo quita en `/conectar`.
+
+| Tool            | Qué hace                                               |
+| --------------- | ------------------------------------------------------ |
+| `get_day`       | Hábitos y marcas de un día, avance de la semana, racha |
+| `get_history`   | Días marcados entre dos fechas                         |
+| `get_year`      | Resumen del año por hábito y por mes                   |
+| `mark_habits`   | Marca o desmarca varios hábitos en varios días         |
+| `create_habits` | Crea uno o varios, sin repetir nombres                 |
+| `update_habit`  | Cambia nombre o meta                                   |
+| `delete_habit`  | Elimina; sin `confirm` solo dice qué se perdería       |
+
+- Las tools están en `lib/mcp.ts`, sobre la misma capa de datos que la app (`lib/store.ts`). Toda función nueva de la app debería tener la suya.
+- Los clientes se identifican con Client ID Metadata Documents o con registro dinámico.
+- «Hoy» sale de `User.timeZone`, que guarda el navegador al abrir la app o al dar permiso.
+- Probar en local: `npx @modelcontextprotocol/inspector` contra `http://localhost:3000/mcp`.
+- Al cambiar de dominio, los asistentes conectados deben conectarse otra vez.
 
 ## Blog y SEO
 

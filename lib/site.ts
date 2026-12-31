@@ -6,3 +6,6 @@ export const SITE_URL = (
 ).replace(/\/$/, '')
 
 export const absolute = (path: string) => new URL(path, SITE_URL).toString()
+
+/** Dirección que se pega en Claude, ChatGPT y demás. */
+export const MCP_URL = absolute('/mcp')

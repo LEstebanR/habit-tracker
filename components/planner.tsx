@@ -40,6 +40,7 @@ export type PlannerActions = {
   createHabit: (input: HabitInput, startsOn: Day) => Promise<Habit>
   updateHabit: (id: string, input: HabitInput) => Promise<void>
   deleteHabit: (id: string) => Promise<void>
+  saveTimeZone: (timeZone: string) => Promise<void>
 }
 
 function watchClock(notify: () => void) {
@@ -58,10 +59,12 @@ const NAV =
 export function Planner({
   habits: loaded,
   serverToday,
+  timeZone,
   actions,
 }: {
   habits: Habit[]
   serverToday: Day
+  timeZone?: string | null
   actions?: PlannerActions
 }) {
   const router = useRouter()
@@ -96,6 +99,13 @@ export function Planner({
     document.addEventListener('visibilitychange', refresh)
     return () => document.removeEventListener('visibilitychange', refresh)
   }, [router, synced])
+
+  // Los asistentes conectados necesitan saber qué día es «hoy» para la persona.
+  const storeZone = actions?.saveTimeZone
+  useEffect(() => {
+    const here = Intl.DateTimeFormat().resolvedOptions().timeZone
+    if (storeZone && here !== timeZone) storeZone(here).catch(() => {})
+  }, [storeZone, timeZone])
 
   const marks = useMemo(
     () => new Map(habits.map((h) => [h.id, new Set(h.days)])),
@@ -212,6 +222,11 @@ export function Planner({
           <p>
             <strong>Demo.</strong> Los cambios no se guardan.
           </p>
+        )}
+        {actions && (
+          <Link href="/conectar" className="btn-quiet ml-auto font-normal">
+            Conectar asistente
+          </Link>
         )}
         {actions ? (
           <button
