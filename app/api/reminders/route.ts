@@ -1,6 +1,8 @@
 import { timingSafeEqual } from 'node:crypto'
 
+import { LANGS } from '@/lib/i18n'
 import { sendReminders } from '@/lib/reminders'
+import { absolute } from '@/lib/site'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
@@ -17,5 +19,12 @@ export async function GET(request: Request) {
   ) {
     return new Response('No autorizado', { status: 401 })
   }
-  return Response.json(await sendReminders())
+  const result = await sendReminders()
+  // Una visita renueva la fecha de estas páginas aunque nadie las abra.
+  await Promise.allSettled(
+    LANGS.flatMap((lang) => [`/${lang}`, `/${lang}/demo`]).map((path) =>
+      fetch(absolute(path), { signal: AbortSignal.timeout(10_000) })
+    )
+  )
+  return Response.json(result)
 }

@@ -1,3 +1,4 @@
+import { getSessionCookie } from 'better-auth/cookies'
 import { NextResponse, type NextRequest } from 'next/server'
 
 import { asLang, isLang, localize, pickLang } from '@/lib/i18n'
@@ -20,6 +21,15 @@ function route(request: NextRequest, chosen?: string) {
   if (url.pathname !== pathname) {
     // Si depende de la persona, la respuesta no se puede guardar.
     return NextResponse.redirect(url, prefix === lang ? 308 : 307)
+  }
+  // Sin sesión no hay nada que consultar: la portada ya está lista en la CDN.
+  if (pathname === `/${lang}/portada`) {
+    url.pathname = `/${lang}`
+    return NextResponse.redirect(url, 308)
+  }
+  if (pathname === `/${lang}` && !getSessionCookie(request)) {
+    url.pathname = `/${lang}/portada`
+    return NextResponse.rewrite(url)
   }
   // Las carpetas de app/[lang] llevan el nombre en español.
   const folder = localize(pathname, 'es').replace(/^\/es/, `/${lang}`)

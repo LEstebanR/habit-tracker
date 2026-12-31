@@ -43,3 +43,6 @@ next-env.d.ts
 
 # tarjeta de los asistentes (bun run card)
 /lib/card.gen.ts
+
+# credenciales de Google
+client_secret*.json

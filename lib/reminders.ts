@@ -48,6 +48,9 @@ export function reminderText(habits: Habit[], today: Day, lang: Lang) {
   }
 }
 
+/** Dispositivos por persona: al pasarse salen los más antiguos. */
+const MAX_DEVICES = 10
+
 /** Los servicios de los navegadores. Sin esto, el servidor escribiría a cualquier dirección. */
 const PUSH_HOSTS =
   /^(fcm\.googleapis\.com|web\.push\.apple\.com|([\w-]+\.)*push\.services\.mozilla\.com|([\w-]+\.)*notify\.windows\.com)$/
@@ -95,6 +98,17 @@ export async function saveReminder(
       create: { endpoint, ...keys, userId },
       update: { ...keys, userId },
     })
+    const extra = await prisma.pushSubscription.findMany({
+      where: { userId, endpoint: { not: endpoint } },
+      orderBy: { createdAt: 'desc' },
+      skip: MAX_DEVICES - 1,
+      select: { endpoint: true },
+    })
+    if (extra.length) {
+      await prisma.pushSubscription.deleteMany({
+        where: { endpoint: { in: extra.map((e) => e.endpoint) } },
+      })
+    }
   }
   const { timeZone, today } = await getPlanner(userId)
   // Si la hora ya pasó, el primer aviso es mañana.

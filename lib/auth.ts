@@ -24,6 +24,8 @@ export const auth = betterAuth({
       clientSecret: process.env.HOYTAMBIEN_GOOGLE_CLIENT_SECRET ?? '',
     },
   },
+  // La app no usa los tokens de Google: que en la base no se puedan leer.
+  account: { encryptOAuthTokens: true },
   disabledPaths: ['/token'],
   plugins: [
     jwt({ disableSettingJwtHeader: true }),

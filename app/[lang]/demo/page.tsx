@@ -22,7 +22,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     alternates: alternates('/demo', lang),
   }
 }
-export const dynamic = 'force-dynamic'
+// Igual que la portada: lista en la CDN y al día cada hora.
+export const revalidate = 3600
 
 export default async function Demo({ params }: Props) {
   const lang = asLang((await params).lang)

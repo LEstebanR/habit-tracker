@@ -33,7 +33,7 @@ export const dynamic = 'force-dynamic'
 export default async function Home({ params }: Props) {
   const lang = asLang((await params).lang)
   const user = await getUser()
-  // Solo para el primer render; el navegador corrige a su zona horaria.
+  // Con una sesión vencida. Sin ninguna, proxy.ts muestra la de /portada.
   if (!user) return <Landing today={todayIn('America/Bogota')} lang={lang} />
 
   const planner = await getPlanner(user.id)
