@@ -212,11 +212,11 @@ export function Planner({
           </Link>
         </p>
       )}
-      {mode === 'local' && habits.length > 0 && (
+      {mode === 'local' && (
         <p className="text-ink-soft">
           {t(
-            'Por ahora solo está en este dispositivo.',
-            'For now it’s only on this device.'
+            'Sin cuenta, tu planilla solo se guarda en este navegador. Si borras sus datos, la pierdes.',
+            'Without an account, your sheet is only saved in this browser. If you clear its data, you lose it.'
           )}
         </p>
       )}

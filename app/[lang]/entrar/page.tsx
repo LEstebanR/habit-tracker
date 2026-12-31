@@ -72,6 +72,12 @@ export default async function SignIn({ params, searchParams }: Props) {
             {t('Probar sin cuenta', 'Try it without an account')}
           </Link>
         </div>
+        <p className="text-ink-soft mt-6">
+          {t(
+            'Sin cuenta, tu planilla solo se guarda en este navegador. Si borras sus datos, la pierdes. Puedes pasarla a tu cuenta cuando quieras.',
+            'Without an account, your sheet is only saved in this browser. If you clear its data, you lose it. You can move it to your account anytime.'
+          )}
+        </p>
       </Notice>
     </>
   )
