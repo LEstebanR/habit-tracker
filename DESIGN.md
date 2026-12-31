@@ -20,7 +20,7 @@ Una planilla impresa que se llena a mano: hábitos en filas, días en columnas, 
 - `marker`: el resaltador sobre texto tiene bordes desparejos y color parejo: una franja en medio parece un tachón.
 - `stamp`: al marcar lo último del día cae un sello de tinta con el nombre y la fecha. No mueve la lista.
 - `circled`: el bolígrafo encierra las rachas redondas (7, 21, 30, 66, 100, 200, 300 y 365 días).
-- `WeekRow`: seis equis y la casilla de hoy vacía, en la página que no existe y al pie.
+- `WeekRow`: seis equis y la casilla de hoy vacía, solo en la página que no existe.
 - Si la racha se corta, el renglón lo dice y sigue: «Hoy también cuenta».
 
 ## Tipografía
@@ -117,6 +117,10 @@ Reglas: lo que se muestra es siempre el producto, no una ilustración. Los títu
 - `entrar` y `autorizar` hacen una sola cosa. Al dar permiso se ve quién lo pide, a dónde vuelve y qué podrá hacer.
 - **Tarjeta en la conversación:** la hoja de la semana o el gráfico del año, con los mismos componentes, tipografías y modos claro y oscuro. Máximo seis hábitos y una sola salida, «Abrir mi planilla». Sin menús ni scroll vertical.
 - Las respuestas de las tools hablan como la app: cortas, sin felicitar ni regañar.
+
+## Pie
+
+- En el celular, los enlaces van en dos columnas; debajo, con una línea, quién la hace a la izquierda y el idioma a la derecha. Desde 80rem, todo en un renglón. Sin dibujos.
 
 ## Blog
 

@@ -33,10 +33,10 @@ import { GoogleButton } from './google-button'
 import { AddHabit, EditHabit } from './habit-form'
 import { useLang, useT } from './lang'
 import { PausedList } from './paused-list'
-import { LangSwitch, ThemeSwitch } from './preferences'
+import { ThemeSwitch } from './preferences'
 import { Select } from './select'
 import { MonthSheet, WeekSheet } from './sheets'
-import { MadeBy } from './site-chrome'
+import { Colophon } from './site-chrome'
 import { StartLink } from './start-link'
 import { TodayList } from './today-list'
 import {
@@ -493,21 +493,25 @@ export function Planner({
       </main>
 
       <footer className="border-rule sticky top-[100vh] mt-20 border-t py-4">
-        <div className="flex flex-wrap items-center gap-x-6">
-          <Link
-            href={localize('/instalar', lang)}
-            className="flex min-h-11 items-center underline-offset-4 hover:underline"
+        <div className="gap-x-8 sm:flex sm:items-center">
+          <nav
+            aria-label={t('Pie de página', 'Footer')}
+            className="grid grid-cols-2 gap-x-6 sm:flex sm:gap-x-8"
           >
-            {t('En tu celular', 'On your phone')}
-          </Link>
-          <Link
-            href={localize('/privacidad', lang)}
-            className="flex min-h-11 items-center underline-offset-4 hover:underline"
-          >
-            {t('Privacidad', 'Privacy')}
-          </Link>
-          <MadeBy lang={lang} />
-          <LangSwitch />
+            <Link
+              href={localize('/instalar', lang)}
+              className="flex min-h-11 items-center underline-offset-4 hover:underline"
+            >
+              {t('En tu celular', 'On your phone')}
+            </Link>
+            <Link
+              href={localize('/privacidad', lang)}
+              className="flex min-h-11 items-center underline-offset-4 hover:underline"
+            >
+              {t('Privacidad', 'Privacy')}
+            </Link>
+          </nav>
+          <Colophon lang={lang} className="sm:justify-start" />
         </div>
       </footer>
 
