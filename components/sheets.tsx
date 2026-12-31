@@ -165,7 +165,7 @@ export function MonthSheet({
           ))}
           <th
             scope="col"
-            className="border-l-rule-strong w-12 border-l pr-2 text-right text-sm font-normal"
+            className="border-l-rule-strong w-16 border-l pr-2 text-right text-sm font-normal"
           >
             {t('Mes', 'Month')}
           </th>
