@@ -2,8 +2,11 @@
 
 import { useState } from 'react'
 
+import { useT } from './lang'
+
 /** Texto para pegar en otro lado, con su botón. */
 export function CopyField({ label, value }: { label: string; value: string }) {
+  const t = useT()
   const [copied, setCopied] = useState(false)
   return (
     <div className="border-ink bg-sheet flex flex-wrap items-center gap-x-4 gap-y-2 border-2 p-2 pl-4">
@@ -22,7 +25,9 @@ export function CopyField({ label, value }: { label: string; value: string }) {
           setTimeout(() => setCopied(false), 2000)
         }}
       >
-        <span role="status">{copied ? 'Copiado' : 'Copiar'}</span>
+        <span role="status">
+          {copied ? t('Copiado', 'Copied') : t('Copiar', 'Copy')}
+        </span>
       </button>
     </div>
   )

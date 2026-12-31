@@ -4,15 +4,21 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 
 import { longDay, MONTHS, type Day } from '@/lib/dates'
 import { yearGraph, type GraphDay, type Habit } from '@/lib/habits'
+import { tr, type Lang } from '@/lib/i18n'
+
+import { useLang } from './lang'
 
 const LEVELS = [0, 1, 2, 3, 4] as const
 
-function describe({ day, done, total }: GraphDay, single: boolean) {
-  const date = longDay(day)
-  if (single && total) return `${date}: ${done ? 'hecho' : 'sin marcar'}`
-  if (single) return `${date}: no toca`
-  if (!total) return `${date}: sin hábitos ese día`
-  return `${date}: ${done} de ${total}`
+function describe({ day, done, total }: GraphDay, single: boolean, lang: Lang) {
+  const t = tr(lang)
+  const date = longDay(day, lang)
+  if (single && total)
+    return `${date}: ${done ? t('hecho', 'done') : t('sin marcar', 'not marked')}`
+  if (single) return `${date}: ${t('no toca', 'not due')}`
+  if (!total)
+    return `${date}: ${t('sin hábitos ese día', 'no habits that day')}`
+  return `${date}: ${done} ${t('de', 'of')} ${total}`
 }
 
 /** Constancia del año: una columna por semana, de lunes a domingo. */
@@ -25,11 +31,17 @@ export function YearGraph({
   year: number
   today: Day
 }) {
+  const lang = useLang()
+  const t = tr(lang)
   const scroller = useRef<HTMLDivElement>(null)
   const [active, setActive] = useState<Day | null>(null)
   const days = useMemo(() => yearGraph(habits, year), [habits, year])
   const single = habits.length === 1
   const marked = days.filter((d) => d.done > 0).length
+  const summary = t(
+    `${marked} ${marked === 1 ? 'día' : 'días'} con marcas`,
+    `${marked} ${marked === 1 ? 'day' : 'days'} with marks`
+  )
   const shown = days.find((d) => d.day === (active ?? today))
 
   // En pantallas angostas el año no cabe: se abre en la semana actual.
@@ -48,13 +60,13 @@ export function YearGraph({
       <div ref={scroller} className="relative overflow-x-auto pb-2">
         <div
           role="img"
-          aria-label={`${year}: ${marked} ${marked === 1 ? 'día' : 'días'} con marcas`}
+          aria-label={`${year}: ${summary}`}
           className="sheet:w-full sheet:[grid-template-columns:repeat(53,minmax(0,1fr))] grid w-max [grid-template-columns:repeat(53,13px)] gap-[3px]"
           onPointerOver={pick}
           onPointerDown={pick}
           onPointerLeave={() => setActive(null)}
         >
-          {MONTHS.map((name, month) => {
+          {MONTHS[lang].map((name, month) => {
             const first = days.find(
               (d) => Number(d.day.slice(5, 7)) === month + 1
             )!
@@ -93,11 +105,11 @@ export function YearGraph({
       </div>
       <div className="mt-2 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-sm">
         <p className="first-letter:uppercase">
-          {shown ? describe(shown, single) : `${marked} días con marcas`}
+          {shown ? describe(shown, single, lang) : summary}
         </p>
         {!single && (
           <p className="text-ink-soft flex items-center gap-1.5">
-            Menos
+            {t('Menos', 'Less')}
             {LEVELS.map((level) => (
               <span
                 key={level}
@@ -105,7 +117,7 @@ export function YearGraph({
                 style={{ background: `var(--level-${level})` }}
               />
             ))}
-            Más
+            {t('Más', 'More')}
           </p>
         )}
       </div>

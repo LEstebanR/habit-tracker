@@ -1,13 +1,18 @@
 import { addDays } from '@/lib/dates'
 
+import { tr, type Lang } from '@/lib/i18n'
+
 import { Mark } from './mark'
 
 /** Treinta días de un hábito con un hueco. */
-export function DayRow({ missing }: { missing: number }) {
+export function DayRow({ missing, lang }: { missing: number; lang: Lang }) {
   return (
     <div
       role="img"
-      aria-label={`Treinta días de un hábito: todos marcados menos el ${missing}`}
+      aria-label={tr(lang)(
+        `Treinta días de un hábito: todos marcados menos el ${missing}`,
+        `Thirty days of a habit: every day marked except day ${missing}`
+      )}
       className="border-rule-strong bg-sheet grid grid-cols-10 border-t border-l"
     >
       {Array.from({ length: 30 }, (_, i) => (

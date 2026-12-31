@@ -2,15 +2,15 @@
 
 Una planilla para marcar hábitos cada día y ver la constancia del año.
 
-**[Abrir la app](https://habit-tracker-mu-amber.vercel.app)** · [demo sin cuenta](https://habit-tracker-mu-amber.vercel.app/demo)
+**[Abrir la app](https://habitos.lesteban.dev)** · [demo sin cuenta](https://habitos.lesteban.dev/demo)
 
 - **Hoja del mes** en pantallas grandes y **de la semana** en el celular. Cada casilla se marca y se desmarca, también en días pasados.
 - **Gráfico anual** como el de GitHub, para todos los hábitos o para uno.
 - **Frecuencia por hábito**: a diario, en días fijos (por ejemplo lunes, miércoles y viernes) o de 1 a 6 veces por semana.
 - **Rachas** en días (a diario y días fijos; los que no tocan se saltan) o en semanas con la meta cumplida (veces por semana). El día o la semana en curso no rompe la racha hasta que termina.
-- **[Blog](https://habit-tracker-mu-amber.vercel.app/blog)** con guías y una plantilla de 2027 para imprimir.
-- **[Asistentes](https://habit-tracker-mu-amber.vercel.app/conectar)**: Claude, ChatGPT y otros la manejan por MCP.
-- Entrada solo con Google. Modo claro y oscuro según el sistema.
+- **[Blog](https://habitos.lesteban.dev/blog)** con guías y una plantilla de 2027 para imprimir.
+- **[Asistentes](https://habitos.lesteban.dev/conectar)**: Claude, ChatGPT y otros la manejan por MCP.
+- En español (`/es`) e inglés (`/en`), con modo claro y oscuro. Entrada solo con Google.
 
 ## Stack
 
@@ -45,7 +45,7 @@ En [Google Cloud → Credenciales](https://console.cloud.google.com/apis/credent
 
 ```
 http://localhost:3000/api/auth/callback/google
-https://habit-tracker-mu-amber.vercel.app/api/auth/callback/google
+https://habitos.lesteban.dev/api/auth/callback/google
 ```
 
 ## Comandos
@@ -63,7 +63,7 @@ https://habit-tracker-mu-amber.vercel.app/api/auth/callback/google
 ```
 app/          páginas, server actions (actions.ts) y ruta de auth
 components/   planilla, gráfico anual y formularios
-content/blog/ un archivo por artículo
+content/blog/ un archivo por artículo e idioma
 mcp-app/      tarjeta que ven los asistentes
 lib/          fechas, rachas, datos, MCP, auth y Prisma
 prisma/       esquema y migraciones
@@ -73,9 +73,16 @@ Un día es siempre un texto `YYYY-MM-DD` en el calendario de quien usa la app, y
 
 El sistema visual está en [DESIGN.md](DESIGN.md).
 
+## Idiomas y tema
+
+- Los dos textos van juntos donde se usan: `t('Hoy', 'Today')`, con `useT()` en componentes de cliente y `tr(lang)` en el resto. No hay archivos de traducción.
+- Toda página vive en `/es` o `/en`. `proxy.ts` completa la ruta cuando no trae idioma y corrige la que viene en el otro. Las que cambian de nombre (`/es/conectar`, `/en/connect`) están en `PATHS` (`lib/i18n.ts`).
+- El idioma y el tema se comparten con lesteban.dev por cookie, en `.lesteban.dev`: `le_lang` (`es`, `en`) y `le_theme` (`light`, `dark`, `system`). Solo se escriben al usar un selector. Ver `lib/preferences.ts`; si cambia algo ahí, debe cambiar también en el portafolio.
+- Los asistentes responden en `User.lang`, el último idioma en que se abrió la app.
+
 ## Servidor MCP
 
-`/mcp` es un servidor MCP remoto y la app es su propio servidor de OAuth (better-auth): cada persona entra con Google, da permiso en `/autorizar` y lo quita en `/conectar`.
+`/mcp` es un servidor MCP remoto y la app es su propio servidor de OAuth (better-auth): cada persona entra con Google, da permiso en `/es/autorizar` y lo quita en `/es/conectar`.
 
 | Tool            | Qué hace                                               |
 | --------------- | ------------------------------------------------------ |
@@ -96,9 +103,9 @@ El sistema visual está en [DESIGN.md](DESIGN.md).
 
 ## Blog y SEO
 
-Para agregar un artículo, crea `content/blog/<slug>.tsx` con `meta` y el cuerpo, e inclúyelo en `POSTS` (`lib/blog.ts`). La página, la imagen para compartir, los datos estructurados y el sitemap salen de ahí. Al corregir uno, cambia su `updated`.
+Para agregar un artículo, crea `content/blog/es/<slug>.tsx` y su versión en `content/blog/en/`, con `meta` y el cuerpo. Inclúyelos en `POSTS` (`lib/blog.ts`) y pon el par de rutas en `PATHS` (`lib/i18n.ts`). La versión en inglés se adapta a lo que se busca en inglés, no se traduce palabra por palabra. La página, la imagen para compartir, los datos estructurados y el sitemap salen de ahí. Al corregir uno, cambia su `updated`.
 
-Las URL canónicas usan `BETTER_AUTH_URL`: si cambias de dominio, actualízala y vuelve a desplegar.
+Las URL canónicas usan `BETTER_AUTH_URL`: si cambias de dominio, actualízala, ajusta las redirecciones de `next.config.ts` y vuelve a desplegar. `habits.lesteban.dev` y la dirección de `vercel.app` redirigen a la principal.
 
 ## Deploy
 

@@ -1,3 +1,5 @@
+import { tr, type Lang } from './i18n'
+
 /**
  * Un día es siempre un texto 'YYYY-MM-DD' en el calendario de la persona.
  * La aritmética se hace en UTC para que ningún cambio de hora la mueva.
@@ -6,30 +8,60 @@ export type Day = string
 
 const DAY_MS = 86_400_000
 
-export const MONTHS = [
-  'enero',
-  'febrero',
-  'marzo',
-  'abril',
-  'mayo',
-  'junio',
-  'julio',
-  'agosto',
-  'septiembre',
-  'octubre',
-  'noviembre',
-  'diciembre',
-]
+export const MONTHS: Record<Lang, string[]> = {
+  es: [
+    'enero',
+    'febrero',
+    'marzo',
+    'abril',
+    'mayo',
+    'junio',
+    'julio',
+    'agosto',
+    'septiembre',
+    'octubre',
+    'noviembre',
+    'diciembre',
+  ],
+  en: [
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'October',
+    'November',
+    'December',
+  ],
+}
 
-export const WEEKDAYS = [
-  'lunes',
-  'martes',
-  'miércoles',
-  'jueves',
-  'viernes',
-  'sábado',
-  'domingo',
-]
+export const WEEKDAYS: Record<Lang, string[]> = {
+  es: [
+    'lunes',
+    'martes',
+    'miércoles',
+    'jueves',
+    'viernes',
+    'sábado',
+    'domingo',
+  ],
+  en: [
+    'Monday',
+    'Tuesday',
+    'Wednesday',
+    'Thursday',
+    'Friday',
+    'Saturday',
+    'Sunday',
+  ],
+}
+
+/** Inicial de cada día, de lunes a domingo. */
+export const INITIALS: Record<Lang, string> = { es: 'LMXJVSD', en: 'MTWTFSS' }
 
 const pad = (n: number) => String(n).padStart(2, '0')
 
@@ -62,7 +94,7 @@ export function monthDays(year: number, month: number): Day[] {
 }
 
 export function yearDays(year: number): Day[] {
-  return MONTHS.flatMap((_, month) => monthDays(year, month))
+  return MONTHS.es.flatMap((_, month) => monthDays(year, month))
 }
 
 /** Hoy en la zona horaria del dispositivo, o en `timeZone` si se indica. */
@@ -83,12 +115,21 @@ export function isDay(value: unknown): value is Day {
   return !Number.isNaN(date.getTime()) && fromDate(date) === value
 }
 
-export const shortDay = (day: Day) => {
+export const shortDay = (day: Day, lang: Lang) => {
   const { month, date } = parts(day)
-  return `${date} ${MONTHS[month].slice(0, 3)}`
+  const name = MONTHS[lang][month].slice(0, 3)
+  return tr(lang)(`${date} ${name}`, `${name} ${date}`)
 }
 
-export const longDay = (day: Day) => {
+export const longDay = (day: Day, lang: Lang) => {
   const { month, date } = parts(day)
-  return `${WEEKDAYS[weekday(day)]} ${date} de ${MONTHS[month]}`
+  const name = MONTHS[lang][month]
+  const week = WEEKDAYS[lang][weekday(day)]
+  return tr(lang)(`${week} ${date} de ${name}`, `${week}, ${name} ${date}`)
+}
+
+export const fullDay = (day: Day, lang: Lang) => {
+  const { year, month, date } = parts(day)
+  const name = MONTHS[lang][month]
+  return tr(lang)(`${date} de ${name} de ${year}`, `${name} ${date}, ${year}`)
 }

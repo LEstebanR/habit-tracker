@@ -5,9 +5,13 @@ import { useState, useTransition } from 'react'
 import { removeConnection } from '@/app/actions'
 import { shortDay, type Day } from '@/lib/dates'
 
+import { useLang, useT } from './lang'
+
 type Connection = { clientId: string; name: string; since: Day }
 
 export function Connections({ connections }: { connections: Connection[] }) {
+  const lang = useLang()
+  const t = useT()
   const [list, setList] = useState(connections)
   const [failed, setFailed] = useState(false)
   const [busy, start] = useTransition()
@@ -22,12 +26,14 @@ export function Connections({ connections }: { connections: Connection[] }) {
           >
             <span className="text-lg">
               <strong className="font-semibold">{name}</strong>{' '}
-              <span className="text-ink-soft">desde el {shortDay(since)}</span>
+              <span className="text-ink-soft">
+                {t('desde el', 'since')} {shortDay(since, lang)}
+              </span>
             </span>
             <button
               type="button"
               className="btn-danger my-1"
-              aria-label={`Desconectar ${name}`}
+              aria-label={t(`Desconectar ${name}`, `Disconnect ${name}`)}
               disabled={busy}
               onClick={() =>
                 start(async () => {
@@ -41,16 +47,22 @@ export function Connections({ connections }: { connections: Connection[] }) {
                 })
               }
             >
-              Desconectar
+              {t('Desconectar', 'Disconnect')}
             </button>
           </li>
         ))}
         {list.length === 0 && (
-          <li className="py-4 text-lg">Todavía no hay ninguno.</li>
+          <li className="py-4 text-lg">
+            {t('Todavía no hay ninguno.', 'None yet.')}
+          </li>
         )}
       </ul>
       <p role="status" className="text-error mt-3 empty:mt-0">
-        {failed && 'No se pudo desconectar. Inténtalo otra vez.'}
+        {failed &&
+          t(
+            'No se pudo desconectar. Inténtalo otra vez.',
+            'Couldn’t disconnect. Try again.'
+          )}
       </p>
     </>
   )

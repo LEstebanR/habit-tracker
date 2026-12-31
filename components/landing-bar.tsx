@@ -5,9 +5,11 @@ import { useEffect, useState } from 'react'
 
 import { Brand } from './brand'
 import { GoogleButton } from './google-button'
+import { useLang } from './lang'
 
 /** Aparece cuando el inicio y el cierre, que ya tienen botón, no están a la vista. */
 export function LandingBar() {
+  const lang = useLang()
   const [on, setOn] = useState(false)
 
   useEffect(() => {
@@ -38,7 +40,7 @@ export function LandingBar() {
           <Brand />
         </a>
         <Link
-          href="/blog"
+          href={`/${lang}/blog`}
           className="mr-3 ml-auto flex min-h-11 items-center px-2 font-semibold underline-offset-4 hover:underline sm:mr-5"
         >
           Blog

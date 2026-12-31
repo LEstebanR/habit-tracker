@@ -1,6 +1,7 @@
 'use client'
 
 import {
+  INITIALS,
   longDay,
   monthDays,
   weekday,
@@ -16,6 +17,7 @@ import {
   type Habit,
 } from '@/lib/habits'
 
+import { useLang, useT } from './lang'
 import { Mark } from './mark'
 
 export type SheetProps = {
@@ -24,11 +26,11 @@ export type SheetProps = {
   today: Day
   fresh: string | null
   onToggle: (habit: Habit, day: Day) => void
+  /** Casilla (hábito + día) donde se insinúa la primera equis. */
+  hint?: string
   /** Sin esto, los nombres son solo texto. */
   onEdit?: (habit: Habit) => void
 }
-
-const initial = (day: Day) => 'LMXJVSD'[weekday(day)]
 
 function Cell({
   habit,
@@ -37,6 +39,7 @@ function Cell({
   done,
   fresh,
   delay,
+  hint,
   onToggle,
   className,
 }: {
@@ -46,9 +49,12 @@ function Cell({
   done: boolean
   fresh: boolean
   delay: number
+  hint: boolean
   onToggle: SheetProps['onToggle']
   className: string
 }) {
+  const lang = useLang()
+  const t = useT()
   const due = isDue(habit, day)
   // Raya corta: ese día no toca.
   const rest = !due && !done && (
@@ -65,7 +71,7 @@ function Cell({
       type="button"
       data-cell
       aria-pressed={done}
-      aria-label={`${habit.name}, ${longDay(day)}${due ? '' : ', no toca'}`}
+      aria-label={`${habit.name}, ${longDay(day, lang)}${due ? '' : t(', no toca', ', not due')}`}
       onClick={() => onToggle(habit, day)}
       className={`grid place-items-center focus-visible:relative focus-visible:z-10 focus-visible:-outline-offset-2 ${className} ${
         isToday
@@ -74,8 +80,19 @@ function Cell({
       }`}
     >
       {done && <Mark day={day} fresh={fresh} delay={delay} />}
+      {hint && !done && <Mark day={day} className="pen-hint size-5" />}
       {rest}
     </button>
+  )
+}
+
+/** La `key` reinicia su animación en la portada cuando la racha cambia. */
+function Streak({ habit, today }: { habit: Habit; today: Day }) {
+  const label = streakLabel(currentStreak(habit, today), habit, useLang())
+  return (
+    <span key={label} className="streak inline-block">
+      {label}
+    </span>
   )
 }
 
@@ -108,9 +125,12 @@ export function MonthSheet({
   marks,
   today,
   fresh,
+  hint,
   onToggle,
   onEdit,
 }: SheetProps & { year: number; month: number }) {
+  const lang = useLang()
+  const t = useT()
   const days = monthDays(year, month)
   const column = (day: Day, i: number) =>
     `${day === today ? 'bg-highlight text-on-highlight' : weekday(day) > 4 ? 'bg-shade' : ''} ${
@@ -125,18 +145,18 @@ export function MonthSheet({
       <thead>
         <tr className="border-rule-strong border-b">
           <th scope="col" className="w-52 px-3 text-left text-sm font-normal">
-            Hábito
+            {t('Hábito', 'Habit')}
           </th>
           {days.map((day, i) => (
             <th
               key={day}
               scope="col"
-              aria-label={longDay(day)}
+              aria-label={longDay(day, lang)}
               aria-current={day === today ? 'date' : undefined}
               className={`${column(day, i)} h-12 text-center font-normal`}
             >
               <span className="block text-xs leading-none opacity-70">
-                {initial(day)}
+                {INITIALS[lang][weekday(day)]}
               </span>
               <span className="font-display mt-0.5 block text-xl leading-none font-bold tabular-nums">
                 {i + 1}
@@ -147,10 +167,10 @@ export function MonthSheet({
             scope="col"
             className="border-l-rule-strong w-12 border-l pr-2 text-right text-sm font-normal"
           >
-            Mes
+            {t('Mes', 'Month')}
           </th>
           <th scope="col" className="w-28 pr-3 text-right text-sm font-normal">
-            Racha
+            {t('Racha', 'Streak')}
           </th>
         </tr>
       </thead>
@@ -168,7 +188,7 @@ export function MonthSheet({
                   <button
                     type="button"
                     onClick={() => onEdit(habit)}
-                    title={`Editar ${habit.name}`}
+                    title={t(`Editar ${habit.name}`, `Edit ${habit.name}`)}
                     className="hover:bg-shade block h-10 w-full truncate px-3 text-left focus-visible:-outline-offset-2"
                   >
                     {habit.name}
@@ -185,6 +205,7 @@ export function MonthSheet({
                     delay={i * 55 + row * 70}
                     done={done.has(day)}
                     fresh={fresh === habit.id + day}
+                    hint={hint === habit.id + day}
                     habit={habit}
                     onToggle={onToggle}
                     today={today}
@@ -195,7 +216,7 @@ export function MonthSheet({
                 {days.filter((day) => done.has(day)).length}
               </td>
               <td className="pr-3 text-right whitespace-nowrap tabular-nums">
-                {streakLabel(currentStreak(habit, today), habit)}
+                <Streak habit={habit} today={today} />
               </td>
             </tr>
           )
@@ -211,9 +232,12 @@ export function WeekSheet({
   marks,
   today,
   fresh,
+  hint,
   onToggle,
   onEdit,
 }: SheetProps & { start: Day }) {
+  const lang = useLang()
+  const t = useT()
   const days = Array.from({ length: 7 }, (_, i) => addDays(start, i))
   const column = (day: Day) =>
     day === today
@@ -232,7 +256,7 @@ export function WeekSheet({
             className={`py-2 text-center ${column(day)}`}
           >
             <span className="block text-sm leading-none">
-              {WEEKDAYS[weekday(day)].slice(0, 3)}
+              {WEEKDAYS[lang][weekday(day)].slice(0, 3)}
             </span>
             <span className="font-display mt-1 block text-3xl leading-none font-bold tabular-nums">
               {Number(day.slice(8))}
@@ -251,16 +275,16 @@ export function WeekSheet({
               type="button"
               disabled={!onEdit}
               onClick={() => onEdit?.(habit)}
-              aria-label={`Editar ${habit.name}`}
+              aria-label={t(`Editar ${habit.name}`, `Edit ${habit.name}`)}
               className="flex min-h-11 w-full items-center justify-between gap-4 px-3 text-left focus-visible:-outline-offset-2"
             >
               <span className="min-w-0 truncate font-semibold">
                 {habit.name}
               </span>
               <span className="text-ink-soft shrink-0 text-sm tabular-nums">
-                {weekCount(habit, start)} de {habit.perWeek}
+                {weekCount(habit, start)} {t('de', 'of')} {habit.perWeek}
                 <span aria-hidden="true"> · </span>
-                {streakLabel(currentStreak(habit, today), habit)}
+                <Streak habit={habit} today={today} />
               </span>
             </button>
             <div data-row className="border-rule grid grid-cols-7 border-t">
@@ -275,6 +299,7 @@ export function WeekSheet({
                     delay={i * 190 + row * 80}
                     done={done.has(day)}
                     fresh={fresh === habit.id + day}
+                    hint={hint === habit.id + day}
                     habit={habit}
                     onToggle={onToggle}
                     today={today}

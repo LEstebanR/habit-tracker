@@ -2,22 +2,12 @@
 
 import { useState } from 'react'
 
-import { WEEKDAYS } from '@/lib/dates'
+import { INITIALS, WEEKDAYS } from '@/lib/dates'
 import { DAILY, frequencyLabel, type Habit, type Schedule } from '@/lib/habits'
 
-const MODES = [
-  ['daily', 'A diario'],
-  ['days', 'Días fijos'],
-  ['times', 'Veces por semana'],
-] as const
+import { useLang, useT } from './lang'
 
-type Mode = (typeof MODES)[number][0]
-
-const HINTS: Record<Mode, string> = {
-  daily: 'La racha cuenta días seguidos.',
-  days: 'Los demás días no rompen la racha.',
-  times: 'Tú eliges cuáles días. La racha cuenta semanas cumplidas.',
-}
+type Mode = 'daily' | 'days' | 'times'
 
 const CELL =
   'border-rule-strong has-checked:bg-ink has-checked:text-paper has-checked:border-ink hover:not-has-checked:bg-shade has-focus-visible:outline-ink bg-sheet relative grid min-h-12 cursor-pointer place-items-center border transition-colors duration-150 has-focus-visible:z-10 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 not-first:-ml-px first:rounded-l-[3px] last:rounded-r-[3px]'
@@ -33,6 +23,8 @@ export function readSchedule(data: FormData): Schedule {
 }
 
 export function FrequencyField({ habit }: { habit?: Habit }) {
+  const lang = useLang()
+  const t = useT()
   const [mode, setMode] = useState<Mode>(
     habit?.weekdays.length
       ? 'days'
@@ -46,21 +38,41 @@ export function FrequencyField({ habit }: { habit?: Habit }) {
   const [times, setTimes] = useState(
     habit && habit.perWeek < 7 ? habit.perWeek : 3
   )
+  const modes: [Mode, string][] = [
+    ['daily', t('A diario', 'Daily')],
+    ['days', t('Días fijos', 'Set days')],
+    ['times', t('Veces por semana', 'Times a week')],
+  ]
+  const hint = {
+    daily: t(
+      'La racha cuenta días seguidos.',
+      'The streak counts days in a row.'
+    ),
+    days: t(
+      'Los demás días no rompen la racha.',
+      'Other days don’t break the streak.'
+    ),
+    times: t(
+      'Tú eliges cuáles días. La racha cuenta semanas cumplidas.',
+      'Any days you like. The streak counts weeks you hit the goal.'
+    ),
+  }[mode]
+  const choose = t('Elige al menos un día', 'Pick at least one day')
   const label =
     mode === 'daily'
-      ? frequencyLabel(DAILY)
+      ? frequencyLabel(DAILY, lang)
       : mode === 'times'
-        ? frequencyLabel({ perWeek: times, weekdays: [] })
+        ? frequencyLabel({ perWeek: times, weekdays: [] }, lang)
         : weekdays.length
-          ? frequencyLabel({ perWeek: weekdays.length, weekdays })
-          : 'Elige al menos un día'
+          ? frequencyLabel({ perWeek: weekdays.length, weekdays }, lang)
+          : choose
 
   return (
     <fieldset className="min-w-0">
-      <legend className="field-label">Frecuencia</legend>
+      <legend className="field-label">{t('Frecuencia', 'Frequency')}</legend>
       <div className="flex flex-wrap gap-x-4 gap-y-3">
         <div className="flex w-full sm:w-auto">
-          {MODES.map(([value, text]) => (
+          {modes.map(([value, text]) => (
             <label key={value} className={`${CELL} flex-auto px-2 sm:px-4`}>
               <input
                 type="radio"
@@ -77,10 +89,10 @@ export function FrequencyField({ habit }: { habit?: Habit }) {
         {mode === 'days' && (
           <div
             role="group"
-            aria-label="Días de la semana"
+            aria-label={t('Días de la semana', 'Days of the week')}
             className="flex w-full sm:w-auto"
           >
-            {WEEKDAYS.map((name, i) => (
+            {WEEKDAYS[lang].map((name, i) => (
               <label
                 key={name}
                 title={name}
@@ -89,9 +101,7 @@ export function FrequencyField({ habit }: { habit?: Habit }) {
                 <input
                   ref={(input) => {
                     if (i === 0) {
-                      input?.setCustomValidity(
-                        weekdays.length ? '' : 'Elige al menos un día'
-                      )
+                      input?.setCustomValidity(weekdays.length ? '' : choose)
                     }
                   }}
                   type="checkbox"
@@ -108,7 +118,7 @@ export function FrequencyField({ habit }: { habit?: Habit }) {
                   }
                   className="sr-only"
                 />
-                {'LMXJVSD'[i]}
+                {INITIALS[lang][i]}
               </label>
             ))}
           </div>
@@ -116,7 +126,7 @@ export function FrequencyField({ habit }: { habit?: Habit }) {
         {mode === 'times' && (
           <div
             role="group"
-            aria-label="Veces por semana"
+            aria-label={t('Veces por semana', 'Times a week')}
             className="flex w-full sm:w-auto"
           >
             {[1, 2, 3, 4, 5, 6].map((n) => (
@@ -139,7 +149,7 @@ export function FrequencyField({ habit }: { habit?: Habit }) {
         )}
       </div>
       <p role="status" className="text-ink-soft mt-2.5">
-        <span className="text-ink">{label}.</span> {HINTS[mode]}
+        <span className="text-ink">{label}.</span> {hint}
       </p>
     </fieldset>
   )

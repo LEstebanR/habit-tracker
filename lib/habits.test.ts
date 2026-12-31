@@ -119,7 +119,7 @@ describe('días fijos', () => {
 
   it('se nombran como se dicen', () => {
     const label = (weekdays: number[]) =>
-      frequencyLabel({ perWeek: weekdays.length, weekdays })
+      frequencyLabel({ perWeek: weekdays.length, weekdays }, 'es')
     expect(label([0, 2, 4])).toBe('Lunes, miércoles y viernes')
     expect(label([0, 1, 2, 3, 4])).toBe('De lunes a viernes')
   })

@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { addDays, makeDay, startOfWeek } from '@/lib/dates'
 import { currentStreak, frequencyLabel } from '@/lib/habits'
 
+import { useLang, useT } from './lang'
 import { Mark } from './mark'
 
 const WEEKS = [
@@ -27,11 +28,13 @@ const TODAY = DAYS[DAYS.length - 1].day
 
 /** La misma historia de marcas, leída con distintas metas semanales. */
 export function RhythmLab() {
+  const lang = useLang()
+  const t = useT()
   const [perWeek, setPerWeek] = useState(3)
   const streak = currentStreak(
     {
       id: 'ejemplo',
-      name: 'Entrenar',
+      name: '',
       perWeek,
       weekdays: [],
       startsOn: START,
@@ -40,21 +43,24 @@ export function RhythmLab() {
     TODAY
   )
   const daily = perWeek === 7
-  const unit = daily ? 'día' : 'semana'
+  const unit = daily ? t('día', 'day') : t('semana', 'week')
 
   return (
     <div className="sheet:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] grid gap-x-20 gap-y-14">
       <div>
         <h2 className="text-7xl leading-[0.86] tracking-[-0.01em] sm:text-9xl">
-          No todo se hace a diario
+          {t('No todo se hace a diario', 'Not everything is daily')}
         </h2>
         <p className="mt-6 max-w-[30rem] text-xl leading-relaxed">
-          Tú pones la meta de cada hábito. Cámbiala y mira cómo las mismas equis
-          cuentan distinto: un descanso planeado no rompe la racha.
+          {t(
+            'Tú pones la meta de cada hábito. Cámbiala y mira cómo las mismas equis cuentan distinto: un descanso planeado no rompe la racha.',
+            'You set the goal for each habit. Change it and see how the same X’s count differently: a planned rest day doesn’t break your streak.'
+          )}
         </p>
         <fieldset className="mt-10">
           <legend className="mb-3">
-            Entrenar: {frequencyLabel({ perWeek, weekdays: [] })}
+            {t('Entrenar', 'Work out')}:{' '}
+            {frequencyLabel({ perWeek, weekdays: [] }, lang)}
           </legend>
           <div className="flex gap-1">
             {[1, 2, 3, 4, 5, 6, 7].map((n) => (
@@ -68,7 +74,10 @@ export function RhythmLab() {
                   value={n}
                   checked={n === perWeek}
                   onChange={() => setPerWeek(n)}
-                  aria-label={frequencyLabel({ perWeek: n, weekdays: [] })}
+                  aria-label={frequencyLabel(
+                    { perWeek: n, weekdays: [] },
+                    lang
+                  )}
                   className="sr-only"
                 />
                 {n}
@@ -90,12 +99,15 @@ export function RhythmLab() {
             {unit}
             {streak === 1 ? '' : 's'}
             <br />
-            de racha
+            {t('de racha', 'in a row')}
           </span>
         </p>
         <div
           role="img"
-          aria-label="Ocho semanas de ejemplo con las que cumplen la meta resaltadas"
+          aria-label={t(
+            'Ocho semanas de ejemplo con las que cumplen la meta resaltadas',
+            'Eight sample weeks, with the ones that hit the goal highlighted'
+          )}
           className="mt-10 grid grid-cols-2 gap-x-3 gap-y-5 sm:gap-x-5"
         >
           {CELLS.map((week, w) => {

@@ -32,9 +32,13 @@ import {
   type HabitInput,
 } from '@/lib/habits'
 
+import { localize, type Lang } from '@/lib/i18n'
+
 import { Brand } from './brand'
 import { Chevron } from './chevron'
 import { AddHabit, EditHabit } from './habit-form'
+import { useLang, useT } from './lang'
+import { Preferences } from './preferences'
 import { Select } from './select'
 import { MonthSheet, WeekSheet } from './sheets'
 import { YearGraph } from './year-graph'
@@ -44,7 +48,7 @@ export type PlannerActions = {
   createHabit: (input: HabitInput, startsOn: Day) => Promise<Habit>
   updateHabit: (id: string, input: HabitInput) => Promise<void>
   deleteHabit: (id: string) => Promise<void>
-  saveTimeZone: (timeZone: string) => Promise<void>
+  saveDevice: (timeZone: string, lang: Lang) => Promise<void>
 }
 
 function watchClock(notify: () => void) {
@@ -61,14 +65,18 @@ export function Planner({
   habits: loaded,
   serverToday,
   timeZone,
+  savedLang,
   actions,
 }: {
   habits: Habit[]
   serverToday: Day
   timeZone?: string | null
+  savedLang?: string | null
   actions?: PlannerActions
 }) {
   const router = useRouter()
+  const lang = useLang()
+  const t = useT()
   const today = useSyncExternalStore(
     watchClock,
     () => todayIn(),
@@ -101,12 +109,14 @@ export function Planner({
     return () => document.removeEventListener('visibilitychange', refresh)
   }, [router, synced])
 
-  // Los asistentes conectados necesitan saber qué día es «hoy» para la persona.
-  const storeZone = actions?.saveTimeZone
+  // Los asistentes conectados necesitan saber el «hoy» y el idioma de la persona.
+  const saveDevice = actions?.saveDevice
   useEffect(() => {
     const here = Intl.DateTimeFormat().resolvedOptions().timeZone
-    if (storeZone && here !== timeZone) storeZone(here).catch(() => {})
-  }, [storeZone, timeZone])
+    if (saveDevice && (here !== timeZone || lang !== savedLang)) {
+      saveDevice(here, lang).catch(() => {})
+    }
+  }, [saveDevice, timeZone, lang, savedLang])
 
   const marks = useMemo(
     () => new Map(habits.map((h) => [h.id, new Set(h.days)])),
@@ -158,7 +168,10 @@ export function Planner({
     void save(
       (api) => api.setMark(habit.id, day, done),
       () => replace(habit.id, (h) => withMark(h, day, !done)),
-      `No se guardó la marca de «${habit.name}». Revisa la conexión e inténtalo otra vez.`
+      t(
+        `No se guardó la marca de «${habit.name}». Revisa la conexión e inténtalo otra vez.`,
+        `The mark for “${habit.name}” wasn’t saved. Check your connection and try again.`
+      )
     )
   }
 
@@ -177,7 +190,10 @@ export function Planner({
         setHabits((list) => [...list, habit])
       },
       () => {},
-      `No se pudo agregar «${input.name}». Inténtalo otra vez.`
+      t(
+        `No se pudo agregar «${input.name}». Inténtalo otra vez.`,
+        `“${input.name}” couldn’t be added. Try again.`
+      )
     )
   }
 
@@ -192,7 +208,10 @@ export function Planner({
           perWeek: habit.perWeek,
           weekdays: habit.weekdays,
         })),
-      `No se guardaron los cambios de «${habit.name}».`
+      t(
+        `No se guardaron los cambios de «${habit.name}».`,
+        `The changes to “${habit.name}” weren’t saved.`
+      )
     )
   }
 
@@ -202,7 +221,10 @@ export function Planner({
     void save(
       (api) => api.deleteHabit(habit.id),
       () => setHabits((list) => list.toSpliced(index, 0, habit)),
-      `No se pudo eliminar «${habit.name}».`
+      t(
+        `No se pudo eliminar «${habit.name}».`,
+        `“${habit.name}” couldn’t be deleted.`
+      )
     )
   }
 
@@ -224,12 +246,16 @@ export function Planner({
           </p>
         ) : (
           <p>
-            <strong>Demo.</strong> Los cambios no se guardan.
+            <strong>Demo.</strong>{' '}
+            {t('Los cambios no se guardan.', 'Changes aren’t saved.')}
           </p>
         )}
         {actions && (
-          <Link href="/conectar" className="btn-quiet ml-auto font-normal">
-            Conectar asistente
+          <Link
+            href={localize('/conectar', lang)}
+            className="btn-quiet ml-auto font-normal"
+          >
+            {t('Conectar asistente', 'Connect assistant')}
           </Link>
         )}
         {actions ? (
@@ -238,15 +264,18 @@ export function Planner({
             className="btn-quiet -mr-4 font-normal"
             onClick={async () => {
               const { error } = await authClient.signOut()
-              if (error) setProblem('No se pudo cerrar la sesión.')
-              else router.refresh()
+              if (error) {
+                setProblem(
+                  t('No se pudo cerrar la sesión.', 'Couldn’t sign out.')
+                )
+              } else router.refresh()
             }}
           >
-            Salir
+            {t('Salir', 'Sign out')}
           </button>
         ) : (
-          <Link href="/" className="btn-quiet -mr-4 font-normal">
-            Salir
+          <Link href={`/${lang}`} className="btn-quiet -mr-4 font-normal">
+            {t('Salir', 'Exit')}
           </Link>
         )}
       </header>
@@ -254,31 +283,37 @@ export function Planner({
       <main>
         <div className="mt-4 flex flex-wrap items-end justify-between gap-x-8 gap-y-3 sm:mt-8">
           <h1 className="text-7xl leading-[0.85] tracking-[-0.01em] first-letter:uppercase sm:text-8xl">
-            {MONTHS[month]}{' '}
+            {MONTHS[lang][month]}{' '}
             <span className="text-ink-soft font-normal">{year}</span>
           </h1>
           {habits.length > 0 && (
             <p className="text-lg">
-              Hoy{' '}
+              {t('Hoy', 'Today')}{' '}
               <span className="bg-highlight text-on-highlight px-1.5 py-0.5 font-semibold tabular-nums">
                 {count.total
-                  ? `${count.done} de ${count.total}`
-                  : 'no toca ninguno'}
+                  ? t(
+                      `${count.done} de ${count.total}`,
+                      `${count.done} of ${count.total}`
+                    )
+                  : t('no toca ninguno', 'nothing due')}
               </span>
             </p>
           )}
         </div>
 
-        <nav aria-label="Meses" className="sheet:flex mt-7 hidden items-end">
+        <nav
+          aria-label={t('Meses', 'Months')}
+          className="sheet:flex mt-7 hidden items-end"
+        >
           <button
             type="button"
-            aria-label={`Ir a ${year - 1}`}
+            aria-label={t(`Ir a ${year - 1}`, `Go to ${year - 1}`)}
             className="btn-icon"
             onClick={() => goToMonth(year - 1, month)}
           >
             <Chevron to="left" />
           </button>
-          {MONTHS.map((name, m) => (
+          {MONTHS[lang].map((name, m) => (
             <button
               key={name}
               type="button"
@@ -295,7 +330,7 @@ export function Planner({
           ))}
           <button
             type="button"
-            aria-label={`Ir a ${year + 1}`}
+            aria-label={t(`Ir a ${year + 1}`, `Go to ${year + 1}`)}
             className="btn-icon"
             onClick={() => goToMonth(year + 1, month)}
           >
@@ -304,23 +339,23 @@ export function Planner({
         </nav>
 
         <nav
-          aria-label="Semanas"
+          aria-label={t('Semanas', 'Weeks')}
           className="sheet:hidden mt-4 flex min-h-14 items-center"
         >
           <button
             type="button"
-            aria-label="Semana anterior"
+            aria-label={t('Semana anterior', 'Previous week')}
             className="btn-icon -ml-3"
             onClick={() => goTo(addDays(week, -7))}
           >
             <Chevron to="left" />
           </button>
           <span className="font-display min-w-36 text-center text-2xl leading-none font-bold tabular-nums">
-            {shortDay(week)} – {shortDay(addDays(week, 6))}
+            {shortDay(week, lang)} – {shortDay(addDays(week, 6), lang)}
           </span>
           <button
             type="button"
-            aria-label="Semana siguiente"
+            aria-label={t('Semana siguiente', 'Next week')}
             className="btn-icon"
             onClick={() => goTo(addDays(week, 7))}
           >
@@ -332,7 +367,7 @@ export function Planner({
               className="link ml-auto"
               onClick={() => setPicked(null)}
             >
-              Volver a hoy
+              {t('Volver a hoy', 'Back to today')}
             </button>
           )}
         </nav>
@@ -356,8 +391,10 @@ export function Planner({
           </>
         ) : (
           <p className="bg-sheet border-ink border-y-2 px-3 py-10 text-lg">
-            La planilla está vacía. Escribe abajo tu primer hábito y márcalo hoy
-            mismo.
+            {t(
+              'La planilla está vacía. Escribe abajo tu primer hábito y márcalo hoy mismo.',
+              'Your sheet is empty. Write your first habit below and mark it today.'
+            )}
           </p>
         )}
 
@@ -370,11 +407,11 @@ export function Planner({
             <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
               <div className="flex items-center">
                 <h2 id="constancia" className="text-5xl leading-none">
-                  Constancia en {year}
+                  {t(`Constancia en ${year}`, `Your ${year}`)}
                 </h2>
                 <button
                   type="button"
-                  aria-label={`Ver ${year - 1}`}
+                  aria-label={t(`Ver ${year - 1}`, `Show ${year - 1}`)}
                   className="btn-icon sheet:hidden ml-auto"
                   onClick={() => goToMonth(year - 1, month)}
                 >
@@ -382,7 +419,7 @@ export function Planner({
                 </button>
                 <button
                   type="button"
-                  aria-label={`Ver ${year + 1}`}
+                  aria-label={t(`Ver ${year + 1}`, `Show ${year + 1}`)}
                   className="btn-icon sheet:hidden"
                   onClick={() => goToMonth(year + 1, month)}
                 >
@@ -391,14 +428,16 @@ export function Planner({
               </div>
               <div className="w-full sm:w-72">
                 <label htmlFor="filtro" className="field-label">
-                  Mostrar
+                  {t('Mostrar', 'Show')}
                 </label>
                 <Select
                   id="filtro"
                   value={selected?.id ?? ''}
                   onChange={(event) => setFilter(event.target.value || null)}
                 >
-                  <option value="">Todos los hábitos</option>
+                  <option value="">
+                    {t('Todos los hábitos', 'All habits')}
+                  </option>
                   {habits.map((habit) => (
                     <option key={habit.id} value={habit.id}>
                       {habit.name}
@@ -414,25 +453,25 @@ export function Planner({
               <thead className="text-base">
                 <tr className="border-rule-strong border-b">
                   <th scope="col" className="py-2 pl-3 font-normal">
-                    Hábito
+                    {t('Hábito', 'Habit')}
                   </th>
                   <th
                     scope="col"
                     className="hidden py-2 font-normal sm:table-cell"
                   >
-                    Frecuencia
+                    {t('Frecuencia', 'Frequency')}
                   </th>
                   <th scope="col" className="py-2 text-right font-normal">
-                    Días en {year}
+                    {t(`Días en ${year}`, `Days in ${year}`)}
                   </th>
                   <th
                     scope="col"
                     className="hidden py-2 text-right font-normal sm:table-cell"
                   >
-                    Racha
+                    {t('Racha', 'Streak')}
                   </th>
                   <th scope="col" className="py-2 pr-3 text-right font-normal">
-                    Mejor
+                    {t('Mejor', 'Best')}
                   </th>
                 </tr>
               </thead>
@@ -446,7 +485,7 @@ export function Planner({
                       {habit.name}
                     </th>
                     <td className="hidden py-3 sm:table-cell">
-                      {frequencyLabel(habit)}
+                      {frequencyLabel(habit, lang)}
                     </td>
                     <td className="py-3 text-right">
                       {
@@ -455,10 +494,10 @@ export function Planner({
                       }
                     </td>
                     <td className="hidden py-3 pl-3 text-right sm:table-cell">
-                      {streakLabel(currentStreak(habit, today), habit)}
+                      {streakLabel(currentStreak(habit, today), habit, lang)}
                     </td>
                     <td className="px-3 py-3 text-right whitespace-nowrap">
-                      {streakLabel(bestStreak(habit), habit)}
+                      {streakLabel(bestStreak(habit), habit, lang)}
                     </td>
                   </tr>
                 ))}
@@ -467,6 +506,10 @@ export function Planner({
           </section>
         )}
       </main>
+
+      <footer className="border-rule mt-20 border-t pt-4">
+        <Preferences />
+      </footer>
 
       {edited && (
         <EditHabit

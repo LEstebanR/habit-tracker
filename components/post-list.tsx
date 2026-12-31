@@ -1,13 +1,16 @@
 import Link from 'next/link'
 
 import type { PostMeta } from '@/lib/blog'
+import type { Lang } from '@/lib/i18n'
 
 /** Artículos como renglones de la planilla. */
 export function PostList({
   posts,
+  lang,
   level: Heading = 'h2',
 }: {
   posts: PostMeta[]
+  lang: Lang
   level?: 'h2' | 'h3'
 }) {
   return (
@@ -19,7 +22,7 @@ export function PostList({
         >
           <Heading className="font-display text-4xl leading-none font-bold text-balance sm:text-5xl">
             <Link
-              href={`/blog/${slug}`}
+              href={`/${lang}/blog/${slug}`}
               className="after:absolute after:inset-0"
             >
               {title}

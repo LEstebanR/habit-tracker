@@ -2,9 +2,10 @@
 
 import { useState } from 'react'
 
-import { monthDays, MONTHS, parts, weekday, WEEKDAYS } from '@/lib/dates'
+import { INITIALS, monthDays, MONTHS, parts, weekday } from '@/lib/dates'
 
 import { Checkbox } from './checkbox'
+import { useLang, useT } from './lang'
 import { Select } from './select'
 
 const ROWS = 10
@@ -20,20 +21,22 @@ function Sheet({
   names: string[]
   onName: (row: number, name: string) => void
 }) {
+  const lang = useLang()
+  const t = useT()
   const days = monthDays(year, month)
   const weekend = (day: string) => (weekday(day) > 4 ? 'bg-shade' : '')
 
   return (
     <div className="print-page overflow-x-auto p-4 sm:p-6">
       <p className="font-display text-4xl leading-none font-bold first-letter:uppercase">
-        {MONTHS[month]}{' '}
+        {MONTHS[lang][month]}{' '}
         <span className="text-ink-soft font-normal">{year}</span>
       </p>
       <table className="border-ink mt-4 w-full min-w-[56rem] table-fixed border-collapse border-y-2">
         <thead>
           <tr>
             <th scope="col" className="w-48 text-left font-normal">
-              Hábito
+              {t('Hábito', 'Habit')}
             </th>
             {days.map((day) => (
               <th
@@ -45,9 +48,7 @@ function Sheet({
                   aria-hidden="true"
                   className="text-ink-soft block text-xs font-normal"
                 >
-                  {weekday(day) === 2
-                    ? 'X'
-                    : WEEKDAYS[weekday(day)][0].toUpperCase()}
+                  {INITIALS[lang][weekday(day)]}
                 </span>
                 <span className="font-display text-lg">{parts(day).date}</span>
               </th>
@@ -59,7 +60,7 @@ function Sheet({
             <tr key={row} className="border-rule-strong h-10 border-t">
               <td>
                 <input
-                  aria-label={`Hábito ${row + 1}, ${MONTHS[month]}`}
+                  aria-label={`${t('Hábito', 'Habit')} ${row + 1}, ${MONTHS[lang][month]}`}
                   value={name}
                   maxLength={60}
                   onChange={(event) => onName(row, event.target.value)}
@@ -82,6 +83,8 @@ function Sheet({
 
 /** Planilla en papel: se escriben los hábitos y se imprime un mes o el año. */
 export function PrintSheet({ year }: { year: number }) {
+  const lang = useLang()
+  const t = useT()
   const [month, setMonth] = useState(0)
   const [names, setNames] = useState<string[]>(() => Array(ROWS).fill(''))
   const [whole, setWhole] = useState(false)
@@ -95,13 +98,13 @@ export function PrintSheet({ year }: { year: number }) {
       <style>{`@page { size: landscape; margin: 10mm }`}</style>
       <div className="bg-highlight flex flex-wrap items-end gap-4 p-4 sm:px-6 print:hidden">
         <label>
-          <span className="field-label">Mes</span>
+          <span className="field-label">{t('Mes', 'Month')}</span>
           <Select
             className="min-w-56"
             value={month}
             onChange={(event) => setMonth(Number(event.target.value))}
           >
-            {MONTHS.map((name, i) => (
+            {MONTHS[lang].map((name, i) => (
               <option key={name} value={i}>
                 {name[0].toUpperCase() + name.slice(1)} {year}
               </option>
@@ -112,18 +115,18 @@ export function PrintSheet({ year }: { year: number }) {
           checked={whole}
           onChange={(event) => setWhole(event.target.checked)}
         >
-          Imprimir los doce meses
+          {t('Imprimir los doce meses', 'Print all twelve months')}
         </Checkbox>
         <button
           type="button"
           className="btn-primary sm:ml-auto"
           onClick={() => window.print()}
         >
-          Imprimir o guardar en PDF
+          {t('Imprimir o guardar en PDF', 'Print or save as PDF')}
         </button>
       </div>
       <div className="bg-sheet">
-        {MONTHS.map((name, i) => {
+        {MONTHS[lang].map((name, i) => {
           const onScreen = i === month
           if (!onScreen && !whole) return null
           return (

@@ -22,7 +22,7 @@ Una planilla impresa que se llena a mano: hábitos en filas, días en columnas, 
 
 ## Color
 
-Tokens OKLCH en `app/globals.css`, con modo oscuro propio según el sistema.
+Tokens OKLCH en `app/globals.css`, con modo oscuro propio: sigue al sistema hasta que la persona elige.
 
 | Token                  | Uso                                                    |
 | ---------------------- | ------------------------------------------------------ |
@@ -73,7 +73,7 @@ Son partes de la hoja, no piezas de una librería. Clases en `app/globals.css`; 
 
 Papel sobre una mesa de resaltador. Misma tinta, papel y amarillo que la app, pero con escala y profundidad.
 
-1. **Inicio:** el marcador inunda la pantalla a pasadas, las hojas caen y la de este mes se llena sola. Se inclinan con el puntero y el scroll. La columna de hoy queda vacía para que la persona la marque.
+1. **Inicio:** el marcador inunda la pantalla a pasadas, las hojas caen y la de este mes se llena en orden: se escriben los hábitos, entra la tinta de izquierda a derecha y, al llegar a hoy, baja el resaltador y aparecen las rachas. Una equis tenue insinúa la primera casilla. Al completar el día, las hojas de atrás se abren. Todo se inclina con el puntero y el scroll.
 2. **De un día a un año:** empieza con la lista de un día que se marca sola junto a su casilla del calendario; el scroll aleja la cámara a su mes, a los doce meses y al gráfico, donde cada día vuela a su cuadro. Un solo canvas (`zoom-story.tsx`).
 3. **Frecuencia:** franja de tinta con una meta que se puede cambiar; la racha se calcula con la lógica real.
 4. **Celular:** la vista semanal de verdad dentro de un marco.
@@ -82,10 +82,16 @@ Papel sobre una mesa de resaltador. Misma tinta, papel y amarillo que la app, pe
 
 Reglas: lo que se muestra es siempre el producto, no una ilustración. Los títulos grandes son de pocas palabras. Las zonas de modo fijo usan `theme-light` o `theme-ink`. Con `prefers-reduced-motion` no hay recorrido: se muestra el año ya armado.
 
+## Idioma y tema
+
+- Selectores de texto, sin íconos ni banderas: dicen a qué se cambia («English», «Modo oscuro»). Van arriba en la portada y al pie en todas las páginas.
+- «Hoy también» no se traduce; en inglés se explica en la primera frase.
+- La semana empieza en lunes en los dos idiomas.
+
 ## Asistentes (MCP)
 
-- `/conectar`, pública, con encabezado de resaltador y la dirección lista para copiar.
-- `/entrar` y `/autorizar` hacen una sola cosa. Al dar permiso se ve quién lo pide, a dónde vuelve y qué podrá hacer.
+- `/es/conectar`, pública, con encabezado de resaltador y la dirección lista para copiar.
+- `entrar` y `autorizar` hacen una sola cosa. Al dar permiso se ve quién lo pide, a dónde vuelve y qué podrá hacer.
 - **Tarjeta en la conversación:** la hoja de la semana o el gráfico del año, con los mismos componentes, tipografías y modos claro y oscuro. Máximo seis hábitos y una sola salida, «Abrir mi planilla». Sin menús ni scroll vertical.
 - Las respuestas de las tools hablan como la app: cortas, sin felicitar ni regañar.
 

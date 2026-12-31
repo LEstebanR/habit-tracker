@@ -3,6 +3,7 @@
 import { getUser } from '@/lib/auth'
 import type { Day } from '@/lib/dates'
 import type { Habit, HabitInput } from '@/lib/habits'
+import { asLang, type Lang } from '@/lib/i18n'
 import * as store from '@/lib/store'
 
 async function requireUserId() {
@@ -30,8 +31,8 @@ export async function deleteHabit(id: string) {
   await store.deleteHabit(await requireUserId(), id)
 }
 
-export async function saveTimeZone(timeZone: string) {
-  await store.saveTimeZone(await requireUserId(), String(timeZone))
+export async function saveDevice(timeZone: string, lang: Lang) {
+  await store.saveDevice(await requireUserId(), String(timeZone), asLang(lang))
 }
 
 export async function removeConnection(clientId: string) {

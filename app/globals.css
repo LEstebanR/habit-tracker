@@ -5,6 +5,15 @@
   color-scheme: light dark;
 }
 
+/* Lo elegido en el selector; sin elegir, manda el sistema. */
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
 /* Los tokens se declaran también en las zonas de modo fijo de la portada para
    que light-dark() se resuelva con el color-scheme de cada una. */
 :root,
@@ -301,15 +310,35 @@
 }
 
 .page-2 {
-  --turn: 2.2deg;
+  /* Las hojas de atrás se abren en abanico al bajar y al completar el día. */
+  --turn: calc(2.2deg + (var(--s, 0.5) - 0.5) * 9deg + var(--fan, 0deg));
   --dy: -1.5rem;
   filter: brightness(0.97);
 }
 
 .page-3 {
-  --turn: -3.4deg;
+  --turn: calc(-3.4deg - (var(--s, 0.5) - 0.5) * 11deg - var(--fan, 0deg));
   --dy: -1.9rem;
   filter: brightness(0.93);
+}
+
+@property --fan {
+  syntax: '<angle>';
+  inherits: true;
+  initial-value: 0deg;
+}
+
+.desk {
+  transition: --fan 520ms var(--ease-pen);
+}
+
+.desk:has([data-full]) {
+  --fan: 1.4deg;
+}
+
+/* La primera equis, insinuada: con movimiento se dibuja tres veces y se queda. */
+.pen-hint {
+  opacity: 0.22;
 }
 
 .phone-stage {
@@ -551,7 +580,7 @@
     animation: rise 260ms var(--ease-pen);
   }
 
-  /* Secuencias de la portada: ver components/in-view.tsx */
+  /* Secuencias de la portada: ver components/play-once.tsx */
   [data-view='play'] .pen path {
     stroke-dasharray: 1;
     animation: draw 110ms calc(1100ms + var(--d)) var(--ease-pen) backwards;
@@ -559,6 +588,70 @@
 
   [data-view='play'] .pen path + path {
     animation-delay: calc(1180ms + var(--d));
+  }
+
+  /* La hoja del inicio, en orden: se escriben los hábitos, entra la tinta de
+     izquierda a derecha y, al llegar a hoy, baja el resaltador. */
+  [data-view='play'] {
+    --ink-at: 1900ms;
+  }
+
+  /* En el mes, hoy queda más a la derecha que en la semana. */
+  @media (width >= 70rem) {
+    [data-view='play'] {
+      --ink-at: 2350ms;
+    }
+  }
+
+  [data-view='play'] [data-row] > th > *,
+  [data-view='play'] :has(> [data-row]) > button {
+    animation: write 420ms calc(860ms + var(--row, 0) * 110ms) linear backwards;
+  }
+
+  [data-view='play'] :is(tr, div):nth-child(2) {
+    --row: 1;
+  }
+
+  [data-view='play'] :is(tr, div):nth-child(3) {
+    --row: 2;
+  }
+
+  [data-view='play'] :is(tr, div):nth-child(4) {
+    --row: 3;
+  }
+
+  [data-view='play']
+    :is(td, th, [data-row] > div, [aria-current]).bg-highlight {
+    animation: soak 240ms calc(var(--ink-at) + var(--row, 0) * 130ms)
+      var(--ease-pen) backwards;
+  }
+
+  .desk .streak,
+  .phone .streak {
+    animation: rise 260ms var(--ease-pen) backwards;
+  }
+
+  [data-view='play'] .streak {
+    animation-delay: calc(var(--ink-at) + 420ms + var(--row, 0) * 110ms);
+  }
+
+  .desk .wipe {
+    animation: write 420ms var(--ease-pen) backwards;
+  }
+
+  [data-view='play'] .wipe {
+    animation-delay: calc(var(--ink-at) + 900ms);
+  }
+
+  .pen-hint path {
+    stroke-dasharray: 1;
+    animation: hint 1900ms 200ms 3 backwards;
+  }
+
+  [data-view='play'] .pen-hint path,
+  [data-view='play'] .pen-hint path + path {
+    animation: none;
+    opacity: 0;
   }
 
   .day-list:not([data-on]) .pen {
@@ -593,6 +686,42 @@
   }
   1% {
     opacity: 1;
+  }
+}
+
+@keyframes write {
+  from {
+    clip-path: inset(-10% 100% -10% 0);
+  }
+  to {
+    clip-path: inset(-10% 0 -10% 0);
+  }
+}
+
+@keyframes soak {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes hint {
+  0% {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  5% {
+    opacity: 1;
+  }
+  35%,
+  75% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
   }
 }
 

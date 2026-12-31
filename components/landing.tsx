@@ -4,6 +4,7 @@ import { POSTS } from '@/lib/blog'
 import { addDays, makeDay, MONTHS, parts, weekday, type Day } from '@/lib/dates'
 import { demoHabits } from '@/lib/demo'
 import { yearGraph } from '@/lib/habits'
+import { localize, tr, type Lang } from '@/lib/i18n'
 import { absolute, SITE_NAME } from '@/lib/site'
 
 import { Depth } from './depth'
@@ -11,8 +12,10 @@ import { GoogleButton } from './google-button'
 import { JsonLd } from './json-ld'
 import { LandingBar } from './landing-bar'
 import { PostList } from './post-list'
+import { Preferences } from './preferences'
 import { RhythmLab } from './rhythm-lab'
 import { SamplePage, SamplePhone } from './sample'
+import { SiteFooter } from './site-chrome'
 import { ZoomStory } from './zoom-story'
 
 /** El último viernes entre el 19 y el 25: siempre hay mes y semana que mostrar. */
@@ -24,25 +27,46 @@ function sampleDay(today: Day): Day {
   return day
 }
 
-const FACTS = [
-  [
-    'Si se te olvidó marcar',
-    'Vuelves a ese día y pones la equis. También puedes quitarla.',
-  ],
-  [
-    'Como una app',
-    'Agrégala a la pantalla de inicio y se abre sin barra de navegador, directo en tu semana.',
-  ],
-  [
-    'Desde tu asistente',
-    'Le dices a Claude o a ChatGPT «hoy leí» y la equis aparece aquí.',
-  ],
-  ['De noche', 'Sigue el modo claro u oscuro de tu sistema.'],
-  [
-    'Tus datos',
-    'Entras con Google y ves las mismas marcas en todos tus dispositivos.',
-  ],
-]
+const facts = (lang: Lang): [string, string][] => {
+  const t = tr(lang)
+  return [
+    [
+      t('Si se te olvidó marcar', 'If you forgot to mark'),
+      t(
+        'Vuelves a ese día y pones la equis. También puedes quitarla.',
+        'Go back to that day and put the X. You can take it off, too.'
+      ),
+    ],
+    [
+      t('Como una app', 'Like an app'),
+      t(
+        'Agrégala a la pantalla de inicio y se abre sin barra de navegador, directo en tu semana.',
+        'Add it to your home screen and it opens without the browser bar, straight to your week.'
+      ),
+    ],
+    [
+      t('Desde tu asistente', 'From your assistant'),
+      t(
+        'Le dices a Claude o a ChatGPT «hoy leí» y la equis aparece aquí.',
+        'Tell Claude or ChatGPT “I read today” and the X shows up here.'
+      ),
+    ],
+    [
+      t('De noche', 'At night'),
+      t(
+        'Sigue el modo claro u oscuro de tu sistema, o el que tú elijas.',
+        'It follows your system’s light or dark mode, or the one you choose.'
+      ),
+    ],
+    [
+      t('Tus datos', 'Your data'),
+      t(
+        'Entras con Google y ves las mismas marcas en todos tus dispositivos.',
+        'Sign in with Google and see the same marks on all your devices.'
+      ),
+    ],
+  ]
+}
 
 const Flood = () => (
   <div aria-hidden="true" className="flood">
@@ -52,15 +76,16 @@ const Flood = () => (
   </div>
 )
 
-export function Landing({ today }: { today: Day }) {
+export function Landing({ today, lang }: { today: Day; lang: Lang }) {
+  const t = tr(lang)
   const day = sampleDay(today)
-  const sample = demoHabits(day).map((habit) => ({
+  const sample = demoHabits(day, lang).map((habit) => ({
     ...habit,
     days: habit.days.filter((d) => d !== day),
   }))
   // El último año completo, para que en enero el ejemplo no salga vacío.
   const year = parts(today).year - 1
-  const graph = yearGraph(demoHabits(makeDay(year, 11, 31)), year)
+  const graph = yearGraph(demoHabits(makeDay(year, 11, 31), lang), year)
   const { month } = parts(day)
 
   return (
@@ -71,18 +96,20 @@ export function Landing({ today }: { today: Day }) {
             {
               '@type': 'WebSite',
               name: SITE_NAME,
-              url: absolute('/'),
-              inLanguage: 'es',
+              url: absolute(`/${lang}`),
+              inLanguage: lang,
             },
             {
               '@type': 'WebApplication',
               name: SITE_NAME,
-              url: absolute('/'),
-              description:
+              url: absolute(`/${lang}`),
+              description: t(
                 'Planilla para el seguimiento de hábitos, con rachas y gráfico anual.',
+                'A habit tracker that works like a paper sheet, with streaks and a year graph.'
+              ),
               applicationCategory: 'LifestyleApplication',
               operatingSystem: 'Web',
-              inLanguage: 'es',
+              inLanguage: lang,
               offers: { '@type': 'Offer', price: 0, priceCurrency: 'COP' },
             },
           ],
@@ -96,29 +123,31 @@ export function Landing({ today }: { today: Day }) {
           className="theme-light relative isolate overflow-hidden"
         >
           <Flood />
-          <Depth className="hero mx-auto max-w-[100rem] px-4 pt-8 sm:px-8">
+          <Depth className="hero mx-auto max-w-[100rem] px-4 pt-3 sm:px-8">
+            <Preferences className="mb-2 justify-end font-semibold" />
             <h1 className="hero-title">
               Hoy <span className="sheet:inline block">también</span>
             </h1>
             <div className="sheet:mt-10 mt-7 flex flex-wrap items-center justify-between gap-x-16 gap-y-6">
               <p className="max-w-[45rem] text-xl leading-relaxed">
-                Una planilla para el seguimiento de tus hábitos. Escribes lo que
-                quieres sostener, pones una equis cada día que lo haces y ves
-                cómo se llena el año.
+                {t(
+                  'Una planilla para el seguimiento de tus hábitos. Escribes lo que quieres sostener, pones una equis cada día que lo haces y ves cómo se llena el año.',
+                  'Spanish for “today, too”. A sheet for tracking your habits: write down what you want to keep up, put an X on every day you do it and watch the year fill in.'
+                )}
               </p>
               <div className="flex flex-wrap items-start gap-3">
                 <GoogleButton />
-                <Link href="/demo" className="btn-line">
-                  Probar el demo
+                <Link href={`/${lang}/demo`} className="btn-line">
+                  {t('Probar el demo', 'Try the demo')}
                 </Link>
               </div>
             </div>
             <div className="desk">
               <div aria-hidden="true" className="page page-3">
-                {MONTHS[(month + 10) % 12]}
+                {MONTHS[lang][(month + 10) % 12]}
               </div>
               <div aria-hidden="true" className="page page-2">
-                {MONTHS[(month + 11) % 12]}
+                {MONTHS[lang][(month + 11) % 12]}
               </div>
               <div className="page-1">
                 <SamplePage habits={sample} today={day} />
@@ -141,10 +170,10 @@ export function Landing({ today }: { today: Day }) {
           </Depth>
           <div>
             <h2 className="text-7xl leading-[0.86] tracking-[-0.01em] sm:text-9xl">
-              Se marca con el pulgar
+              {t('Se marca con el pulgar', 'All it takes is a thumb')}
             </h2>
             <dl className="border-ink mt-10 border-t-2">
-              {FACTS.map(([term, text]) => (
+              {facts(lang).map(([term, text]) => (
                 <div
                   key={term}
                   className="border-rule-strong grid gap-x-8 gap-y-1 border-b py-5 sm:grid-cols-[11rem_1fr]"
@@ -155,10 +184,10 @@ export function Landing({ today }: { today: Day }) {
               ))}
             </dl>
             <Link
-              href="/conectar"
+              href={localize('/conectar', lang)}
               className="mt-5 inline-flex min-h-11 items-center text-lg font-semibold underline underline-offset-4"
             >
-              Conectar un asistente
+              {t('Conectar un asistente', 'Connect an assistant')}
             </Link>
           </div>
         </section>
@@ -166,17 +195,18 @@ export function Landing({ today }: { today: Day }) {
         <section className="mx-auto max-w-[84rem] px-4 pb-24 sm:px-8 sm:pb-36">
           <div className="mb-8 flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
             <h2 className="text-6xl leading-[0.88] sm:text-8xl">
-              Para empezar bien
+              {t('Para empezar bien', 'A good start')}
             </h2>
             <Link
-              href="/blog"
+              href={`/${lang}/blog`}
               className="flex min-h-11 items-center text-lg font-semibold underline underline-offset-4"
             >
-              Ver todo el blog
+              {t('Ver todo el blog', 'See the whole blog')}
             </Link>
           </div>
           <PostList
-            posts={POSTS.slice(0, 4).map((post) => post.meta)}
+            lang={lang}
+            posts={POSTS[lang].slice(0, 4).map((post) => post.meta)}
             level="h3"
           />
         </section>
@@ -187,13 +217,16 @@ export function Landing({ today }: { today: Day }) {
         >
           <div className="mx-auto flex max-w-[100rem] flex-col gap-8 px-4 pt-20 pb-10 sm:px-8 sm:pt-28">
             <div className="flex flex-wrap items-center gap-x-8 gap-y-5">
-              <p className="text-xl">Con un solo hábito alcanza.</p>
+              <p className="text-xl">
+                {t('Con un solo hábito alcanza.', 'One habit is enough.')}
+              </p>
               <GoogleButton />
             </div>
-            <h2 className="closing-title">Empieza hoy</h2>
+            <h2 className="closing-title">{t('Empieza hoy', 'Start today')}</h2>
           </div>
         </section>
       </main>
+      <SiteFooter lang={lang} />
     </div>
   )
 }

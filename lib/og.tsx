@@ -3,10 +3,12 @@ import { join } from 'node:path'
 
 import { ImageResponse } from 'next/og'
 
+import { tr, type Lang } from './i18n'
+
 export const ogSize = { width: 1200, height: 630 }
 
 /** Imagen para compartir: resaltador, tinta y una fila de equis. */
-export async function ogImage(title: string) {
+export async function ogImage(title: string, lang: Lang) {
   const font = await readFile(
     join(process.cwd(), 'assets/SofiaSansExtraCondensed-Bold.ttf')
   )
@@ -44,7 +46,7 @@ export async function ogImage(title: string) {
       >
         <div style={{ display: 'flex' }}>
           {title === 'Hoy también'
-            ? 'Planilla para tus hábitos'
+            ? tr(lang)('Planilla para tus hábitos', 'A habit tracker on paper')
             : 'Hoy también'}
         </div>
         <div style={{ display: 'flex', background: '#fdfdfd' }}>

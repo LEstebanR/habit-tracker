@@ -1,5 +1,6 @@
 import type { Day } from './dates'
 import type { Habit } from './habits'
+import type { Lang } from './i18n'
 
 export const CARD_URI = 'ui://hoy-tambien/planilla.html'
 
@@ -8,6 +9,7 @@ export const CARD_KEY = 'hoy-tambien/card'
 
 export type Card = {
   kind: 'week' | 'year'
+  lang: Lang
   today: Day
   /** Día que abre la semana, o cualquier día del año que se muestra. */
   day: Day

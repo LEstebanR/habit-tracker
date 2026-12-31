@@ -6,6 +6,7 @@ import {
   yearDays,
   type Day,
 } from './dates'
+import { tr, type Lang } from './i18n'
 
 export type Schedule = {
   /** Veces por semana; 7 = todos los días. */
@@ -129,21 +130,33 @@ export function bestStreak(habit: Habit) {
   return best
 }
 
-export const streakLabel = (count: number, schedule: Schedule) =>
-  `${count} ${countsDays(schedule) ? 'día' : 'semana'}${count === 1 ? '' : 's'}`
+export function streakLabel(count: number, schedule: Schedule, lang: Lang) {
+  const t = tr(lang)
+  const unit = countsDays(schedule) ? t('día', 'day') : t('semana', 'week')
+  return `${count} ${unit}${count === 1 ? '' : 's'}`
+}
 
-export function frequencyLabel({ perWeek, weekdays }: Schedule) {
-  if (perWeek === 7) return 'Todos los días'
+export function frequencyLabel({ perWeek, weekdays }: Schedule, lang: Lang) {
+  const t = tr(lang)
+  if (perWeek === 7) return t('Todos los días', 'Every day')
   const fixed = weekdays.join('')
-  if (fixed === '01234') return 'De lunes a viernes'
-  if (fixed === '56') return 'Sábados y domingos'
+  if (fixed === '01234') return t('De lunes a viernes', 'Weekdays')
+  if (fixed === '56') return t('Sábados y domingos', 'Weekends')
   if (fixed) {
-    const names = new Intl.ListFormat('es').format(
-      weekdays.map((d) => WEEKDAYS[d])
+    const names = new Intl.ListFormat(lang).format(
+      weekdays.map((d) => WEEKDAYS[lang][d])
     )
     return names[0].toUpperCase() + names.slice(1)
   }
-  return `${perWeek} ${perWeek === 1 ? 'vez' : 'veces'} por semana`
+  return perWeek === 1
+    ? t('1 vez por semana', 'Once a week')
+    : t(`${perWeek} veces por semana`, `${perWeek} times a week`)
+}
+
+/** Para usarla dentro de una frase: en inglés los días van con mayúscula. */
+export const inlineFrequency = (schedule: Schedule, lang: Lang) => {
+  const label = frequencyLabel(schedule, lang)
+  return schedule.weekdays.length && lang === 'en' ? label : label.toLowerCase()
 }
 
 export type GraphDay = {

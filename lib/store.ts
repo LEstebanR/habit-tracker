@@ -5,6 +5,7 @@ import {
   type Habit,
   type HabitInput,
 } from './habits'
+import { asLang, type Lang } from './i18n'
 import { prisma } from './prisma'
 
 /**
@@ -27,6 +28,7 @@ export async function getPlanner(userId: string) {
     where: { id: userId },
     select: {
       timeZone: true,
+      lang: true,
       habits: {
         include: { entries: { select: { day: true } } },
         orderBy: { createdAt: 'asc' },
@@ -44,13 +46,23 @@ export async function getPlanner(userId: string) {
   return {
     habits,
     timeZone: user.timeZone,
+    lang: user.lang,
     today: todayIn(user.timeZone ?? DEFAULT_TIME_ZONE),
   }
 }
 
-export async function saveTimeZone(userId: string, timeZone: string) {
+/** Lo que los asistentes necesitan saber de la persona: su «hoy» y su idioma. */
+export async function saveDevice(userId: string, timeZone: string, lang: Lang) {
   todayIn(timeZone) // Falla si la zona no existe.
-  await prisma.user.update({ where: { id: userId }, data: { timeZone } })
+  await prisma.user.update({ where: { id: userId }, data: { timeZone, lang } })
+}
+
+export async function getLang(userId: string): Promise<Lang> {
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { lang: true },
+  })
+  return asLang(user?.lang)
 }
 
 export async function setMarks(

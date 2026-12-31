@@ -1,59 +1,61 @@
 import Link from 'next/link'
 
-import { Brand } from './brand'
+import { localize, tr, type Lang } from '@/lib/i18n'
 
-export const SiteHeader = () => (
+import { Brand } from './brand'
+import { Preferences } from './preferences'
+
+export const SiteHeader = ({ lang }: { lang: Lang }) => (
   <header className="theme-light bg-highlight print:hidden">
     <nav
-      aria-label="Principal"
+      aria-label={tr(lang)('Principal', 'Main')}
       className="mx-auto flex h-20 max-w-[84rem] items-center gap-6 px-4 sm:px-8"
     >
       <Link
-        href="/"
+        href={`/${lang}`}
         className="font-display flex min-h-11 items-center text-3xl leading-none font-bold"
       >
         Hoy también
       </Link>
       <Link
-        href="/blog"
+        href={`/${lang}/blog`}
         className="ml-auto flex min-h-11 items-center font-semibold underline-offset-4 hover:underline"
       >
         Blog
       </Link>
-      <Link href="/" className="btn-primary">
-        Abrir mi planilla
+      <Link href={`/${lang}`} className="btn-primary">
+        {tr(lang)('Abrir mi planilla', 'Open my sheet')}
       </Link>
     </nav>
   </header>
 )
 
-export const SiteFooter = () => (
-  <footer className="border-rule border-t print:hidden">
-    <div className="mx-auto flex max-w-[84rem] flex-wrap items-center gap-x-8 px-4 py-8 sm:px-8">
-      <Link
-        href="/"
-        className="font-display mr-auto flex min-h-11 items-center text-3xl leading-none font-bold"
-      >
-        <Brand />
-      </Link>
-      <Link
-        href="/blog"
-        className="flex min-h-11 items-center underline-offset-4 hover:underline"
-      >
-        Blog
-      </Link>
-      <Link
-        href="/conectar"
-        className="flex min-h-11 items-center underline-offset-4 hover:underline"
-      >
-        Conectar un asistente
-      </Link>
-      <Link
-        href="/demo"
-        className="flex min-h-11 items-center underline-offset-4 hover:underline"
-      >
-        Probar el demo
-      </Link>
-    </div>
-  </footer>
-)
+export function SiteFooter({ lang }: { lang: Lang }) {
+  const t = tr(lang)
+  return (
+    <footer className="border-rule border-t print:hidden">
+      <div className="mx-auto flex max-w-[84rem] flex-wrap items-center gap-x-8 px-4 py-8 sm:px-8">
+        <Link
+          href={`/${lang}`}
+          className="font-display flex min-h-11 w-full items-center text-3xl leading-none font-bold sm:mr-auto sm:w-auto"
+        >
+          <Brand />
+        </Link>
+        {[
+          ['/blog', 'Blog'],
+          ['/conectar', t('Conectar un asistente', 'Connect an assistant')],
+          ['/demo', t('Probar el demo', 'Try the demo')],
+        ].map(([path, text]) => (
+          <Link
+            key={path}
+            href={localize(path, lang)}
+            className="flex min-h-11 items-center underline-offset-4 hover:underline"
+          >
+            {text}
+          </Link>
+        ))}
+        <Preferences className="border-rule max-sm:mt-3 max-sm:w-full max-sm:border-t max-sm:pt-3 sm:border-l sm:pl-8" />
+      </div>
+    </footer>
+  )
+}

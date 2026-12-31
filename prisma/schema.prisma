@@ -49,6 +49,8 @@ model User {
   habits             Habit[]
   /// Zona horaria del dispositivo: define qué día es «hoy» fuera de la app.
   timeZone           String?
+  /// Idioma en que usa la app; en él le responden los asistentes.
+  lang               String?
   oauthclients       OauthClient[]
   oauthrefreshtokens OauthRefreshToken[]
   oauthaccesstokens  OauthAccessToken[]

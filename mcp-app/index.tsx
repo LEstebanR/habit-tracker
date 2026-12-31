@@ -8,6 +8,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 
 import { Brand } from '@/components/brand'
+import { LangProvider, useLang, useT } from '@/components/lang'
 import { WeekSheet } from '@/components/sheets'
 import { YearGraph } from '@/components/year-graph'
 import { CARD_KEY, type Card } from '@/lib/card'
@@ -20,6 +21,7 @@ import {
   withMark,
   type Habit,
 } from '@/lib/habits'
+import { asLang, tr } from '@/lib/i18n'
 
 type Result = { isError?: boolean; _meta?: Record<string, unknown> }
 
@@ -71,6 +73,8 @@ function Week({
   setCard: React.Dispatch<React.SetStateAction<Card | null>>
 }) {
   const { habits, today, day } = card
+  const lang = useLang()
+  const t = useT()
   const [fresh, setFresh] = useState<string | null>(null)
   const [problem, setProblem] = useState<string | null>(null)
   const marks = useMemo(
@@ -105,7 +109,10 @@ function Week({
     } catch {
       apply(habit.id, on, !done)
       setProblem(
-        `No se guardó la marca de «${habit.name}». Inténtalo otra vez.`
+        t(
+          `No se guardó la marca de «${habit.name}». Inténtalo otra vez.`,
+          `The mark for “${habit.name}” wasn’t saved. Try again.`
+        )
       )
       return
     }
@@ -115,7 +122,10 @@ function Week({
         content: [
           {
             type: 'text',
-            text: `La persona ${done ? 'marcó' : 'desmarcó'} «${habit.name}» el ${longDay(on)} (${on}) desde la tarjeta.`,
+            text: t(
+              `La persona ${done ? 'marcó' : 'desmarcó'} «${habit.name}» el ${longDay(on, lang)} (${on}) desde la tarjeta.`,
+              `The person ${done ? 'marked' : 'unmarked'} “${habit.name}” on ${longDay(on, lang)} (${on}) from the card.`
+            ),
           },
         ],
       })
@@ -126,16 +136,19 @@ function Week({
     <>
       <header className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1 px-3 pb-3">
         <h1 className="text-5xl leading-[0.85] first-letter:uppercase">
-          {MONTHS[month]}{' '}
+          {MONTHS[lang][month]}{' '}
           <span className="text-ink-soft font-normal">{year}</span>
         </h1>
         {!card.more && (
           <p>
-            Hoy{' '}
+            {t('Hoy', 'Today')}{' '}
             <span className="bg-highlight text-on-highlight px-1.5 py-0.5 font-semibold tabular-nums">
               {count.total
-                ? `${count.done} de ${count.total}`
-                : 'no toca ninguno'}
+                ? t(
+                    `${count.done} de ${count.total}`,
+                    `${count.done} of ${count.total}`
+                  )
+                : t('no toca ninguno', 'nothing due')}
             </span>
           </p>
         )}
@@ -159,10 +172,12 @@ function Week({
 
 function Year({ card: { habits, today, day } }: { card: Card }) {
   const { year } = parts(day)
+  const lang = useLang()
+  const t = useT()
   return (
     <div className="px-3">
       <h1 className="pb-4 text-5xl leading-[0.85]">
-        {habits.length === 1 ? habits[0].name : 'Constancia'}{' '}
+        {habits.length === 1 ? habits[0].name : t('Constancia', 'Your year')}{' '}
         <span className="text-ink-soft font-normal">{year}</span>
       </h1>
       <YearGraph habits={habits} year={year} today={today} />
@@ -170,19 +185,19 @@ function Year({ card: { habits, today, day } }: { card: Card }) {
         <thead className="text-sm">
           <tr className="border-rule-strong border-b">
             <th scope="col" className="py-1.5 font-normal">
-              Hábito
+              {t('Hábito', 'Habit')}
             </th>
             <th scope="col" className="py-1.5 pl-3 text-right font-normal">
-              Días
+              {t('Días', 'Days')}
             </th>
             <th scope="col" className="py-1.5 pl-3 text-right font-normal">
-              Racha
+              {t('Racha', 'Streak')}
             </th>
             <th
               scope="col"
               className="hidden py-1.5 pl-3 text-right font-normal sm:table-cell"
             >
-              Mejor
+              {t('Mejor', 'Best')}
             </th>
           </tr>
         </thead>
@@ -196,10 +211,10 @@ function Year({ card: { habits, today, day } }: { card: Card }) {
                 {habit.days.filter((d) => d.startsWith(`${year}-`)).length}
               </td>
               <td className="py-2 pl-3 text-right whitespace-nowrap">
-                {streakLabel(currentStreak(habit, today), habit)}
+                {streakLabel(currentStreak(habit, today), habit, lang)}
               </td>
               <td className="hidden py-2 pl-3 text-right whitespace-nowrap sm:table-cell">
-                {streakLabel(bestStreak(habit), habit)}
+                {streakLabel(bestStreak(habit), habit, lang)}
               </td>
             </tr>
           ))}
@@ -211,46 +226,66 @@ function Year({ card: { habits, today, day } }: { card: Card }) {
 
 function Root() {
   const { app, card, setCard, failed } = useCard()
+  // Antes de tener datos solo se conoce el idioma del cliente.
+  const lang = card?.lang ?? asLang(navigator.language.slice(0, 2))
+  const t = tr(lang)
+  useEffect(() => {
+    document.documentElement.lang = lang
+  }, [lang])
 
   if (failed) {
     return (
       <p className="p-4">
-        No se pudo mostrar la planilla. La respuesta está en el texto.
+        {t(
+          'No se pudo mostrar la planilla. La respuesta está en el texto.',
+          'The sheet couldn’t be shown. The answer is in the text.'
+        )}
       </p>
     )
   }
   if (!app || !card) {
     return (
-      <div aria-busy="true" aria-label="Cargando la planilla" className="py-4">
+      <div
+        aria-busy="true"
+        aria-label={t('Cargando la planilla', 'Loading the sheet')}
+        className="py-4"
+      >
         <div className="bg-rule mx-3 mb-3 h-10 w-44" />
         <div className="border-ink bg-sheet h-64 border-y-2" />
       </div>
     )
   }
   return (
-    <div className="bg-paper py-4">
-      {card.habits.length === 0 ? (
-        <p className="border-ink bg-sheet border-y-2 px-3 py-8 text-lg">
-          La planilla está vacía. Dile a tu asistente qué hábito quieres llevar.
-        </p>
-      ) : card.kind === 'week' ? (
-        <Week app={app} card={card} setCard={setCard} />
-      ) : (
-        <Year card={card} />
-      )}
-      <footer className="mt-2 flex items-center justify-between gap-4 px-3">
-        <span className="font-display text-2xl leading-none font-bold">
-          <Brand />
-        </span>
-        <button
-          type="button"
-          className="link"
-          onClick={() => void app.openLink({ url: card.url })}
-        >
-          {card.more ? `Ver ${card.more} más` : 'Abrir mi planilla'}
-        </button>
-      </footer>
-    </div>
+    <LangProvider lang={lang}>
+      <div className="bg-paper py-4">
+        {card.habits.length === 0 ? (
+          <p className="border-ink bg-sheet border-y-2 px-3 py-8 text-lg">
+            {t(
+              'La planilla está vacía. Dile a tu asistente qué hábito quieres llevar.',
+              'The sheet is empty. Tell your assistant which habit you want to track.'
+            )}
+          </p>
+        ) : card.kind === 'week' ? (
+          <Week app={app} card={card} setCard={setCard} />
+        ) : (
+          <Year card={card} />
+        )}
+        <footer className="mt-2 flex items-center justify-between gap-4 px-3">
+          <span className="font-display text-2xl leading-none font-bold">
+            <Brand />
+          </span>
+          <button
+            type="button"
+            className="link"
+            onClick={() => void app.openLink({ url: card.url })}
+          >
+            {card.more
+              ? t(`Ver ${card.more} más`, `See ${card.more} more`)
+              : t('Abrir mi planilla', 'Open my sheet')}
+          </button>
+        </footer>
+      </div>
+    </LangProvider>
   )
 }
 

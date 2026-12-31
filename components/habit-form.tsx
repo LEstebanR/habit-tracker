@@ -5,21 +5,23 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { MAX_NAME, type Habit, type HabitInput } from '@/lib/habits'
 
 import { FrequencyField, readSchedule } from './frequency-field'
+import { useT } from './lang'
 
 function Fields({ habit }: { habit?: Habit }) {
   const id = useId()
+  const t = useT()
   return (
     <>
       <div>
         <label htmlFor={`${id}-name`} className="field-label">
-          {habit ? 'Nombre' : 'Nuevo hábito'}
+          {habit ? t('Nombre', 'Name') : t('Nuevo hábito', 'New habit')}
         </label>
         <input
           id={`${id}-name`}
           name="name"
           required
           pattern=".*\S.*"
-          title="Escribe un nombre"
+          title={t('Escribe un nombre', 'Enter a name')}
           maxLength={MAX_NAME}
           autoComplete="off"
           defaultValue={habit?.name}
@@ -44,6 +46,7 @@ export function AddHabit({
 }: {
   onAdd: (input: HabitInput) => Promise<boolean>
 }) {
+  const t = useT()
   const [busy, setBusy] = useState(false)
   const [round, setRound] = useState(0)
   return (
@@ -63,7 +66,7 @@ export function AddHabit({
         disabled={busy}
         className="btn-primary sm:self-start sm:px-8"
       >
-        {busy ? 'Agregando…' : 'Agregar'}
+        {busy ? t('Agregando…', 'Adding…') : t('Agregar', 'Add')}
       </button>
     </form>
   )
@@ -82,6 +85,7 @@ export function EditHabit({
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const title = useId()
+  const t = useT()
   const [confirming, setConfirming] = useState(false)
 
   useEffect(() => {
@@ -107,21 +111,21 @@ export function EditHabit({
         }}
       >
         <h2 id={title} className="mb-6 text-5xl leading-[0.9]">
-          Editar hábito
+          {t('Editar hábito', 'Edit habit')}
         </h2>
         <div className="flex flex-col gap-5">
           <Fields habit={habit} />
         </div>
         <div className="mt-8 flex flex-wrap gap-2">
           <button type="submit" className="btn-primary">
-            Guardar
+            {t('Guardar', 'Save')}
           </button>
           <button
             type="button"
             className="btn-quiet"
             onClick={() => dialog.current?.close()}
           >
-            Cancelar
+            {t('Cancelar', 'Cancel')}
           </button>
           {!confirming && (
             <button
@@ -129,7 +133,7 @@ export function EditHabit({
               className="btn-quiet text-error ml-auto"
               onClick={() => setConfirming(true)}
             >
-              Eliminar
+              {t('Eliminar', 'Delete')}
             </button>
           )}
         </div>
@@ -139,8 +143,10 @@ export function EditHabit({
             className="border-error mt-6 border-t-2 pt-4 text-lg"
           >
             <p>
-              Se borra el hábito con sus {habit.days.length} marcas. No se puede
-              deshacer.
+              {t(
+                `Se borra el hábito con sus ${habit.days.length} marcas. No se puede deshacer.`,
+                `This deletes the habit and its ${habit.days.length} marks. It can’t be undone.`
+              )}
             </p>
             <button
               type="button"
@@ -151,7 +157,7 @@ export function EditHabit({
                 dialog.current?.close()
               }}
             >
-              Eliminar definitivamente
+              {t('Eliminar definitivamente', 'Delete for good')}
             </button>
           </div>
         )}

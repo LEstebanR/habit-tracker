@@ -11,26 +11,12 @@ import {
   WEEKDAYS,
   makeDay,
 } from '@/lib/dates'
+import { sampleNames } from '@/lib/demo'
 import type { GraphDay } from '@/lib/habits'
+import { watchTheme } from '@/lib/preferences'
 
+import { useLang, useT } from './lang'
 import { Mark, STROKES, strokeFor } from './mark'
-
-const STEPS = [
-  { title: 'Un día', text: 'Marcas lo que hiciste y sigues con lo tuyo.' },
-  { title: 'Un mes', text: 'Ya se ve el ritmo. También los huecos.' },
-  { title: 'Doce meses', text: 'Cada equis sigue donde la pusiste.' },
-  {
-    title: 'Un año',
-    text: 'Cada cuadro es un día. Mientras más intenso, más hábitos cumpliste.',
-  },
-]
-
-const HABITS = [
-  'Leer 20 minutos',
-  'Entrenar',
-  'Dormir antes de las 11',
-  'Practicar inglés',
-]
 
 const MONTH_W = 8.8
 const MONTH_H = 8.8
@@ -55,6 +41,38 @@ function zoom(a: Camera, b: Camera, t: number): Camera {
  * día vuela a su lugar en el gráfico del año.
  */
 export function ZoomStory({ days }: { days: GraphDay[] }) {
+  const lang = useLang()
+  const t = useT()
+  const steps = [
+    {
+      title: t('Un día', 'One day'),
+      text: t(
+        'Marcas lo que hiciste y sigues con lo tuyo.',
+        'Mark what you did and get on with your day.'
+      ),
+    },
+    {
+      title: t('Un mes', 'One month'),
+      text: t(
+        'Ya se ve el ritmo. También los huecos.',
+        'You can see the rhythm. The gaps, too.'
+      ),
+    },
+    {
+      title: t('Doce meses', 'Twelve months'),
+      text: t(
+        'Cada equis sigue donde la pusiste.',
+        'Every X is still where you put it.'
+      ),
+    },
+    {
+      title: t('Un año', 'One year'),
+      text: t(
+        'Cada cuadro es un día. Mientras más intenso, más hábitos cumpliste.',
+        'Each square is a day. The darker it is, the more habits you kept.'
+      ),
+    },
+  ]
   const section = useRef<HTMLElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const frameBox = useRef<HTMLDivElement>(null)
@@ -69,7 +87,6 @@ export function ZoomStory({ days }: { days: GraphDay[] }) {
     if (!root || !board || !ctx) return
 
     const still = matchMedia('(prefers-reduced-motion: reduce)')
-    const dark = matchMedia('(prefers-color-scheme: dark)')
     const paths = STROKES.map((pair) => pair.map((d) => new Path2D(d)))
     let width = 0
     let height = 0
@@ -254,7 +271,7 @@ export function ZoomStory({ days }: { days: GraphDay[] }) {
           ctx.fillStyle = colors['ink-soft']
           ctx.font = `700 ${size * 1.05}px ${font}`
           ctx.textBaseline = 'alphabetic'
-          const name = MONTHS[m]
+          const name = MONTHS[lang][m]
           ctx.fillText(
             name[0].toUpperCase() + name.slice(1),
             x,
@@ -306,7 +323,7 @@ export function ZoomStory({ days }: { days: GraphDay[] }) {
             ctx.globalAlpha = 1 - span(toMonth, 0, 0.5)
             ctx.textAlign = 'right'
             ctx.font = `700 ${s * 0.1}px ${font}`
-            const name = WEEKDAYS[weekday(d.day)]
+            const name = WEEKDAYS[lang][weekday(d.day)]
             ctx.fillText(
               name[0].toUpperCase() + name.slice(1),
               x + s * 0.94,
@@ -366,7 +383,7 @@ export function ZoomStory({ days }: { days: GraphDay[] }) {
           const first = days.find((d) => parts(d.day).month === m)!
           const column = first.column + (first.row ? 1 : 0)
           const { x, y } = spot(column, 0)
-          ctx.fillText(MONTHS[m].slice(0, 3), x, y - 10)
+          ctx.fillText(MONTHS[lang][m].slice(0, 3), x, y - 10)
         }
         ctx.restore()
       }
@@ -401,35 +418,38 @@ export function ZoomStory({ days }: { days: GraphDay[] }) {
     const observer = new ResizeObserver(reset)
     observer.observe(board)
     addEventListener('scroll', wake, { passive: true })
-    dark.addEventListener('change', reset)
+    const unwatchTheme = watchTheme(reset)
     still.addEventListener('change', reset)
     return () => {
       cancelAnimationFrame(frame)
       observer.disconnect()
       removeEventListener('scroll', wake)
-      dark.removeEventListener('change', reset)
+      unwatchTheme()
       still.removeEventListener('change', reset)
     }
-  }, [days])
+  }, [days, lang])
 
   return (
     <section
       ref={section}
-      aria-label="De un día a un año"
+      aria-label={t('De un día a un año', 'From one day to one year')}
       className="relative h-[520vh] motion-reduce:h-lvh"
     >
       <div className="sticky top-0 h-lvh overflow-hidden">
         <canvas
           ref={canvas}
           role="img"
-          aria-label="Una equis en un día, que se aleja hasta mostrar un año de marcas como un gráfico de cuadros."
+          aria-label={t(
+            'Una equis en un día, que se aleja hasta mostrar un año de marcas como un gráfico de cuadros.',
+            'An X on a single day, zooming out to show a year of marks as a grid of squares.'
+          )}
           className="absolute inset-0 size-full"
         />
         <div
           ref={frameBox}
           className="relative mx-auto h-svh max-w-[84rem] px-4 pt-20 sm:px-8 sm:pt-24"
         >
-          {STEPS.map(({ title, text }, i) => (
+          {steps.map(({ title, text }, i) => (
             <div
               key={title}
               aria-hidden={i !== step}
@@ -447,7 +467,7 @@ export function ZoomStory({ days }: { days: GraphDay[] }) {
                   data-on={entered || undefined}
                   className="day-list border-ink mt-5 border-y-2 sm:mt-10"
                 >
-                  {HABITS.map((habit, row) => (
+                  {sampleNames(lang).map((habit, row) => (
                     <li
                       key={habit}
                       className="border-rule-strong bg-sheet flex h-11 items-center justify-between border-b pl-3 text-lg last:border-b-0 sm:h-16 sm:text-xl"

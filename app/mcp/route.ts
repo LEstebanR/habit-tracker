@@ -4,7 +4,7 @@ import { createMcpHandler } from '@modelcontextprotocol/server'
 import { auth, MCP_SCOPE } from '@/lib/auth'
 import { createServer } from '@/lib/mcp'
 import { absolute, MCP_URL } from '@/lib/site'
-import { isConnected } from '@/lib/store'
+import { getLang, isConnected } from '@/lib/store'
 
 const unauthorized = () =>
   Response.json(
@@ -34,7 +34,8 @@ const serve = requireMcpAuth(
     ) {
       return unauthorized()
     }
-    return createMcpHandler(() => createServer(userId)).fetch(request)
+    const lang = await getLang(userId)
+    return createMcpHandler(() => createServer(userId, lang)).fetch(request)
   },
   {
     resource: MCP_URL,

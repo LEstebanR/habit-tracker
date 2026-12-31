@@ -4,7 +4,6 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: 'Hoy también',
     short_name: 'Hoy también',
-    lang: 'es',
     start_url: '/',
     display: 'standalone',
     background_color: '#f4f7f8',
