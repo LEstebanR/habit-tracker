@@ -8,24 +8,21 @@ import { LangSwitch, ThemeSwitch } from './preferences'
 import { PublicLink } from './public-link'
 import { StartLink } from './start-link'
 
-/** Quién la hace y el idioma: el último renglón de los dos pies. */
-export const Colophon = ({
+/** Quién la hace: cierra los dos pies, sola en su renglón en el celular. */
+export const MadeBy = ({
   lang,
   className = '',
 }: {
   lang: Lang
   className?: string
 }) => (
-  <div
-    className={`flex flex-wrap items-center justify-between gap-x-8 ${className}`}
-  >
+  <div className={className}>
     <a
       href={`https://www.lesteban.dev/${lang}`}
-      className="flex min-h-11 items-center underline-offset-4 hover:underline"
+      className="inline-flex min-h-11 items-center underline-offset-4 hover:underline"
     >
       {tr(lang)('Hecho con ❤️ por LEsteban', 'Made with ❤️ by LEsteban')}
     </a>
-    <LangSwitch />
   </div>
 )
 
@@ -96,8 +93,9 @@ export function SiteFooter({ lang, signedIn }: Chrome) {
               {text}
             </Link>
           ))}
+          <LangSwitch />
         </nav>
-        <Colophon
+        <MadeBy
           lang={lang}
           className="border-rule mt-5 border-t pt-3 xl:mt-0 xl:border-0 xl:pt-0"
         />

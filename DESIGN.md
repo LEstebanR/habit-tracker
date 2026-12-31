@@ -120,7 +120,7 @@ Reglas: lo que se muestra es siempre el producto, no una ilustración. Los títu
 
 ## Pie
 
-- En el celular, los enlaces van en dos columnas; debajo, con una línea, quién la hace a la izquierda y el idioma a la derecha. Desde 80rem, todo en un renglón. Sin dibujos.
+- En el celular, los enlaces y el idioma van en dos columnas; debajo, tras una línea, quién la hace, sola. Desde 80rem, todo en un renglón. Sin dibujos.
 
 ## Blog
 

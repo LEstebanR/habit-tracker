@@ -33,10 +33,10 @@ import { GoogleButton } from './google-button'
 import { AddHabit, EditHabit } from './habit-form'
 import { useLang, useT } from './lang'
 import { PausedList } from './paused-list'
-import { ThemeSwitch } from './preferences'
+import { LangSwitch, ThemeSwitch } from './preferences'
 import { Select } from './select'
 import { MonthSheet, WeekSheet } from './sheets'
-import { Colophon } from './site-chrome'
+import { MadeBy } from './site-chrome'
 import { StartLink } from './start-link'
 import { TodayList } from './today-list'
 import {
@@ -496,7 +496,7 @@ export function Planner({
         <div className="gap-x-8 sm:flex sm:items-center">
           <nav
             aria-label={t('Pie de página', 'Footer')}
-            className="grid grid-cols-2 gap-x-6 sm:flex sm:gap-x-8"
+            className="flex flex-wrap gap-x-8"
           >
             <Link
               href={localize('/instalar', lang)}
@@ -510,8 +510,9 @@ export function Planner({
             >
               {t('Privacidad', 'Privacy')}
             </Link>
+            <LangSwitch />
           </nav>
-          <Colophon lang={lang} className="sm:justify-start" />
+          <MadeBy lang={lang} />
         </div>
       </footer>
 
