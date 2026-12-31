@@ -303,13 +303,13 @@
 /* Tinta de sello: marco doble y manchas donde no agarró. */
 .stamp {
   /* Flota: completar el día no mueve la lista. */
-  @apply font-display pointer-events-none absolute right-1 bottom-0 grid justify-items-center gap-1 border-[3px] px-3 pt-1.5 pb-2 font-bold whitespace-nowrap uppercase sm:right-auto sm:bottom-1 sm:left-full sm:ml-8 sm:px-4;
+  @apply font-display pointer-events-none absolute right-1 bottom-0 grid gap-1 border-[3px] px-2.5 py-1.5 text-center text-[1.375rem] leading-none font-bold whitespace-nowrap uppercase max-[24rem]:right-0 max-[24rem]:px-2 max-[24rem]:text-lg max-[21.5rem]:hidden sm:right-auto sm:bottom-1 sm:left-full sm:ml-8 sm:px-3 sm:text-[1.75rem];
   rotate: -5deg;
   outline: 1px solid currentColor;
   outline-offset: 3px;
   border-radius: 3px;
   letter-spacing: 0.02em;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='140'%3E%3Cfilter id='n' x='0' y='0' width='1' height='1'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.35' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 9 0 0 0 -2.6'/%3E%3C/filter%3E%3Crect width='240' height='140' filter='url(%23n)'/%3E%3C/svg%3E")
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='140'%3E%3Cfilter id='n' x='0' y='0' width='1' height='1'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.35' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 9 0 0 0 -2.1'/%3E%3C/filter%3E%3Crect width='240' height='140' filter='url(%23n)'/%3E%3C/svg%3E")
     center / 240px 140px;
   mask-clip: no-clip;
 }
