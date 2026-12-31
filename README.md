@@ -36,15 +36,15 @@ bun dev
 
 ### Variables de entorno
 
-| Variable                                   | Para qué                                           |
-| ------------------------------------------ | -------------------------------------------------- |
-| `DATABASE_URL`                             | Conexión de la app (en Neon, la del pooler)        |
-| `DIRECT_URL`                               | Conexión directa, la usan las migraciones          |
-| `BETTER_AUTH_SECRET`                       | Firma de sesiones: `openssl rand -base64 32`       |
-| `BETTER_AUTH_URL`                          | URL pública (auth, canónicas y sitemap)            |
-| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Cliente de OAuth de Google                         |
-| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`    | Recordatorios: `bunx web-push generate-vapid-keys` |
-| `CRON_SECRET`                              | Protege `/api/reminders`: `openssl rand -hex 32`   |
+| Variable                                                         | Para qué                                           |
+| ---------------------------------------------------------------- | -------------------------------------------------- |
+| `DATABASE_URL`                                                   | Conexión de la app (en Neon, la del pooler)        |
+| `DIRECT_URL`                                                     | Conexión directa, la usan las migraciones          |
+| `BETTER_AUTH_SECRET`                                             | Firma de sesiones: `openssl rand -base64 32`       |
+| `BETTER_AUTH_URL`                                                | URL pública (auth, canónicas y sitemap)            |
+| `HOYTAMBIEN_GOOGLE_CLIENT_ID`, `HOYTAMBIEN_GOOGLE_CLIENT_SECRET` | Cliente de OAuth de Google                         |
+| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`                          | Recordatorios: `bunx web-push generate-vapid-keys` |
+| `CRON_SECRET`                                                    | Protege `/api/reminders`: `openssl rand -hex 32`   |
 
 ### Credenciales de Google
 
